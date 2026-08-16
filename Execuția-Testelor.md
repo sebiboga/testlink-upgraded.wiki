@@ -91,6 +91,106 @@ Fără Build reference = imposibil să știi ce a fost testat!
 3. Alege test din lista
    - ⚠️ Build e inherited de la Plan!
 
+## 📦 Utilizare Inventory Data la Execuție
+
+**IMPORTANT:** TestLink Inventory conține test data pe care o folosești la execuție!
+
+### Ce Este Inventory?
+
+```
+Inventory = Test Data Repository
+
+Conține:
+├─ Test Accounts (testuser@example.com / pass123)
+├─ API Credentials (API keys, endpoints)
+├─ Test Data Sets (customers, products)
+├─ Test Files (PDFs, CSVs, images)
+└─ Outras test data (URLs, phone numbers, etc)
+```
+
+### Cum Accesezi Inventory?
+
+**Înainte de a executa test:**
+
+1. **Plan → View Inventory**
+2. Selectează ce data trebuie
+3. **Copy** credentials/data
+4. **Folosești** în test case (ca input)
+
+### Exemplu Real:
+
+```
+Test Case: TC-050 (Transfer Bani)
+
+Precondițiuni:
+- "User must be logged in"
+
+Step 1: Login
+├─ Deschide login page
+├─ Username: [From Inventory]
+│  └─ testuser.001@banking.app
+├─ Password: [From Inventory]
+│  └─ SecurePass123!
+└─ Click Login
+
+Step 2: Go to Transfer
+├─ Click Transfers menu
+└─ Enter amount
+
+Step 3: Enter Destination
+├─ Destination Account: [From Inventory]
+│  └─ testuser.002@banking.app
+└─ Click Continue
+
+Step 4: Confirm
+├─ Review transfer details
+└─ Click Confirm
+
+Expected Result:
+├─ Transfer successful
+├─ Money transferred
+└─ Confirmation email sent
+```
+
+### Inventory Workflow:
+
+```
+Inventory Define (Before Testing):
+├─ TestUser_001: testuser001@test.com / pass123
+├─ TestUser_002: testuser002@test.com / pass456
+└─ TestAccount: $5,000 balance
+
+Test Execution (During Testing):
+├─ Step 1: Login with TestUser_001
+├─ Step 2: Transfer to TestUser_002
+└─ Step 3: Verify both accounts updated
+
+Inventory Cleanup (After Testing):
+├─ Reset TestUser_001 balance: $5,000
+├─ Reset TestUser_002 balance: $5,000
+└─ Prepare for next test run
+```
+
+### Best Practice: Link Test Case to Inventory
+
+Documentează care inventory data e folosit:
+
+```
+Test Case: TC-050
+
+Inventory Items Used:
+├─ SourceAccount: BankingApp_TestUser_001
+├─ DestinationAccount: BankingApp_TestUser_002
+└─ TransferAmount: $100
+
+This ensures:
+✅ Consistent test data
+✅ Traceable execution
+✅ Easy to refresh
+```
+
+---
+
 ## Executarea Unui Test
 
 ### Pasul 1: Deschide Test Case
