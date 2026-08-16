@@ -148,3 +148,4 @@
 **🎯 Documentația COMPLETĂ - Nimic nu lipsește! Toată informația are în Wiki! 🚀**
 
 **Gata să înveți? Porneste cu [Ce este TestLink](Ce-este-TestLink)!**
+
