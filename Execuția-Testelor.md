@@ -56,6 +56,66 @@ Fără Build reference = imposibil să știi ce a fost testat!
 
 ---
 
+## 🖥️ Platform - MANDATORY pentru Test Execution!
+
+**CRITICAL:** Fiecare test se execută pe o **PLATFORM SPECIFICĂ**!
+
+```
+Test Plan Platforms:
+├─ Windows 10 + Chrome 120
+├─ macOS 13 + Safari 17
+├─ iOS 17 + Safari
+└─ Android 13 + Chrome
+
+Fiecare Test Case se execută pe TOATE platformele!
+
+TC-001 (Login):
+├─ Windows: PASS ✅
+├─ macOS: PASS ✅
+├─ iOS: PASS ✅
+└─ Android: FAIL ❌ (autofill bug)
+
+Rezultate DIFERITE per platform!
+```
+
+### De ce Platform e Important?
+
+```
+Exemplu Real:
+
+Test: TC-050 (Transfer Money)
+
+Pe Desktop (Windows + Chrome):
+├─ Result: PASS ✅
+├─ Performance: 5 seconds
+└─ All buttons visible
+
+Pe Mobile (iOS + Safari):
+├─ Result: FAIL ❌
+├─ Issue: "Keyboard covers input field"
+├─ Performance: 8 seconds
+└─ Button layout: Broken
+
+Same test = DIFFERENT results!
+```
+
+### Platform-Specific Issues
+
+```
+Platform Matrix:
+
+Test Case | Windows | macOS | iOS | Android
+-----------|---------|-------|-----|--------
+TC-001    | PASS    | PASS  | FAIL| PASS
+TC-002    | PASS    | FAIL  | PASS| PASS
+TC-050    | PASS    | PASS  | FAIL| FAIL
+TC-100    | FAIL    | PASS  | PASS| PASS
+
+Each platform can have different issues!
+```
+
+---
+
 ## Accesare Teste pentru Execuție
 
 ### Metoda 1: Din Plan (Recomandată)
@@ -64,11 +124,41 @@ Fără Build reference = imposibil să știi ce a fost testat!
 2. Mergi la **Planuri de Test**
 3. Selectează planul ție atribuit
    - ✅ Plan auto-selectează Build (v1.5.0 RC1)
-4. Vezi lista test cases-urilor
-5. Apasă pe test pentru a executa
-   - ✅ Test se execută pe Build-ul planului
+   - ✅ Plan liste CARE platforme (Windows, macOS, iOS)
+4. **SELECTEAZĂ PLATFORM** pe care testezi:
+   ```
+   Platforms în Plan:
+   [ ] Windows 10 + Chrome
+   [ ] macOS 13 + Safari
+   [✓] iOS 17 + Safari  ← YOU SELECTED THIS
+   [ ] Android 13 + Chrome
+   ```
+5. Vezi lista test cases-urilor pentru ACEA platform
+6. Apasă pe test pentru a executa
 
-**Avantaj:** Build-ul e auto-selectat! Nu uiți versiunea!
+**Important:** Platform determines WHERE test runs!
+
+### Metoda 2: Din Dashboard
+
+1. Login
+2. **Dashboard** arată:
+   - Teste atribuite ție
+   - Plan asociat (cu Build + Platforms)
+   - Deadline-uri
+   - Teste pendente
+3. Click pe test
+   - Te cere: "Pe care platform testezi?"
+4. Select platform → Execute test
+
+### Metoda 3: Directă (Advanced)
+
+1. Mergi la **Test Execution**
+2. **TREBUIE** selectezi:
+   - Plan (auto-selectează Build)
+   - **Platform** (MANDATORY!)
+   - Status (Not Run, etc)
+3. Alege test din lista
+   - ⚠️ Test va rula pe ACEA platform!
 
 ### Metoda 2: Din Dashboard
 
@@ -399,34 +489,58 @@ Alternate: Re-executa mâine după fix
 - Dependență pe alt test
 - Mediu de test inaccessibil
 
-## Rezultate Salvate per Build
+## Rezultate Salvate per Build × Platform
 
-**Fiecare rezultat test e salvat cu Build info:**
+**Fiecare rezultat test e salvat cu Build + Platform info:**
 
 ```
-TC-001 Execution History:
+TC-001 (Login) - Full Execution Matrix:
 
-Build v1.4.0:
-├─ Date: 2024-01-15
+Build v1.5.0 RC1:
+
+Platform: Windows 10 + Chrome
+├─ Date: 2024-02-10
 ├─ Result: PASS ✅
 ├─ Duration: 5 min
 └─ Tester: Maria
 
-Build v1.5.0 RC1:
+Platform: macOS 13 + Safari
 ├─ Date: 2024-02-10
-├─ Result: FAIL ❌ (bug found)
-├─ Duration: 3 min
-├─ Bug: BUG-2024-0045
+├─ Result: PASS ✅
+├─ Duration: 5 min
 └─ Tester: Ion
 
-Build v1.5.0 RC2:
-├─ Date: 2024-02-12
-├─ Result: PASS ✅ (bug fixed)
-├─ Duration: 5 min
+Platform: iOS 17 + Safari
+├─ Date: 2024-02-10
+├─ Result: FAIL ❌ (autofill bug)
+├─ Duration: 3 min
+├─ Bug: BUG-2024-0050
 └─ Tester: Alexandra
+
+Platform: Android 13 + Chrome
+├─ Date: 2024-02-10
+├─ Result: PASS ✅
+├─ Duration: 5 min
+└─ Tester: Vasile
 ```
 
-**Avantaj:** Urmărești cum e testul pe FIECARE versiune!
+**Matrix View:**
+
+```
+Build v1.5.0 RC1
+
+Platform | Result | Duration | Tester | Notes
+----------|--------|----------|--------|--------
+Windows   | PASS ✅| 5 min   | Maria  | Smooth
+macOS     | PASS ✅| 5 min   | Ion    | Smooth
+iOS       | FAIL ❌| 3 min   | Alex   | Autofill issue
+Android   | PASS ✅| 5 min   | Vasile | Smooth
+```
+
+**Avantaj:** 
+- Same test different results per platform
+- Platform-specific bugs identified
+- Coverage tracking per platform
 
 ---
 
