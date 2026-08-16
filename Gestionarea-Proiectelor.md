@@ -51,6 +51,101 @@ Descriere: Noua versiune pentru iOS și Android cu UI modernă
 Platforma Implicită: Android 12+
 ```
 
+## ⚙️ Configurare Feature-uri Proiect
+
+**IMPORTANT:** La criere proiect poți activa/dezactiva feature-uri:
+
+### Feature Flags Disponibile:
+
+| Feature | Descriere | Default | Opțional |
+|---------|-----------|---------|----------|
+| **Requirements** | Gestionare cerințe | Enabled | Can disable |
+| **Inventory** | Gestionare inventar | Enabled | Can disable |
+| **Test Priority** | Prioritate test cases | Enabled | Can disable |
+| **Platforms** | Gestionare platforme | Enabled | Can disable |
+| **Custom Fields** | Câmpuri personalizate | Enabled | Can disable |
+
+### De ce Dezactiva Feature-uri?
+
+```
+Exemplu: Proiect Simple (fără Requirements)
+
+Organizație mică
+├─ Nu au Requirements management
+├─ Doar Test Cases + Execution
+├─ Simplu și rapid
+└─ Dezactivează: Requirements, Inventory
+
+Vs
+
+Proiect Complex (cu Requirements)
+├─ Trebuie traceabilitate completă
+├─ Requirement → Test Case → Execution
+├─ Rapoarte de coverage
+└─ Activează: Requirements, Inventory
+```
+
+### How to Configure (At Creation):
+
+1. **Proiecte → Creare Proiect Nou**
+2. Completează Base Info (Nume, Cheie, etc)
+3. **Expand: Feature Configuration**
+   ```
+   ☑ Requirements Management
+   ☑ Inventory Management
+   ☑ Test Priority
+   ☑ Platforms
+   ☑ Custom Fields
+   ```
+4. **Uncheck** ce feature-uri NU vrei
+5. Apasă **Creare Proiect**
+
+### Schimbă Configuration Apoi:
+
+Dacă ai schimbat mintea după criere:
+
+1. **Proiect → Setări**
+2. **Feature Configuration**
+3. Enable/Disable ce vrei
+4. **Salvează**
+
+### Exemplu Proiect Minimal:
+
+```
+Nume: Simple Testing Project
+Cheie: SIMPLE
+
+Features ENABLED:
+✅ Test Cases
+✅ Test Execution
+✅ Platforms
+
+Features DISABLED:
+❌ Requirements
+❌ Inventory
+❌ Custom Fields
+
+Result: Clean, fast, minimal overhead
+```
+
+### Exemplu Proiect Enterprise:
+
+```
+Nume: Enterprise Banking v2.0
+Cheie: EBANK
+
+Features ENABLED:
+✅ Requirements (traceability)
+✅ Test Cases
+✅ Test Plans
+✅ Test Execution
+✅ Inventory (test data management)
+✅ Custom Fields (bank-specific data)
+✅ Platforms (multiple environments)
+
+Result: Full-featured, comprehensive tracking
+```
+
 ## Vizualizare Proiecte
 
 ### Pentru Tester/Viewer:
