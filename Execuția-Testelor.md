@@ -28,33 +28,68 @@ Adaugă note și evidență (dacă FAIL)
 Raportează bug (dacă FAIL)
 ```
 
+## ⚠️ Build - MANDATORY pentru Test Execution!
+
+**IMPORTANT:** Fiecare test execution este OBLIGATORIU executat împotriva unui **Build specific**!
+
+```
+Test Plan LINKED TO Build
+    ↓
+Selectezi Plan → Auto-selectează Build asociat
+    ↓
+Execuți test → Împotriva Build-ului planului
+    ↓
+Rezultat SALVAT → "TC-001 PASS on v1.5.0 RC1"
+```
+
+### De ce Build e Mandatory?
+
+```
+Exemplu: TC-001 (Login)
+
+Pe v1.4.0: PASS ✅ (old version)
+Pe v1.5.0 RC1: FAIL ❌ (bug introduced)
+Pe v1.5.0 RC2: PASS ✅ (bug fixed)
+
+Fără Build reference = imposibil să știi ce a fost testat!
+```
+
+---
+
 ## Accesare Teste pentru Execuție
 
-### Metoda 1: Din Plan
+### Metoda 1: Din Plan (Recomandată)
 
 1. Login ca Tester
 2. Mergi la **Planuri de Test**
 3. Selectează planul ție atribuit
+   - ✅ Plan auto-selectează Build (v1.5.0 RC1)
 4. Vezi lista test cases-urilor
 5. Apasă pe test pentru a executa
+   - ✅ Test se execută pe Build-ul planului
+
+**Avantaj:** Build-ul e auto-selectat! Nu uiți versiunea!
 
 ### Metoda 2: Din Dashboard
 
 1. Login
 2. **Dashboard** arată:
    - Teste atribuite ție
+   - Plan asociat (cu Build info)
    - Deadline-uri
    - Teste pendente
 3. Click pe test pentru a executa
+   - ✅ Build e setat din plan
 
-### Metoda 3: Directă
+### Metoda 3: Directă (Advanced)
 
 1. Mergi la **Test Execution**
-2. Selectează:
-   - Plan
+2. **TREBUIE** selectezi:
+   - Plan (auto-selectează Build)
    - Platform
    - Status (Not Run, etc)
 3. Alege test din lista
+   - ⚠️ Build e inherited de la Plan!
 
 ## Executarea Unui Test
 
@@ -264,6 +299,37 @@ Alternate: Re-executa mâine după fix
 - Dependență pe alt test
 - Mediu de test inaccessibil
 
+## Rezultate Salvate per Build
+
+**Fiecare rezultat test e salvat cu Build info:**
+
+```
+TC-001 Execution History:
+
+Build v1.4.0:
+├─ Date: 2024-01-15
+├─ Result: PASS ✅
+├─ Duration: 5 min
+└─ Tester: Maria
+
+Build v1.5.0 RC1:
+├─ Date: 2024-02-10
+├─ Result: FAIL ❌ (bug found)
+├─ Duration: 3 min
+├─ Bug: BUG-2024-0045
+└─ Tester: Ion
+
+Build v1.5.0 RC2:
+├─ Date: 2024-02-12
+├─ Result: PASS ✅ (bug fixed)
+├─ Duration: 5 min
+└─ Tester: Alexandra
+```
+
+**Avantaj:** Urmărești cum e testul pe FIECARE versiune!
+
+---
+
 ## Tracked Metrics Durante Execuție
 
 TestLink urmărește automat:
@@ -273,7 +339,7 @@ TestLink urmărește automat:
 - ✅ **Duration** - Cât a durat (vs estimare)
 - ✅ **Tester Name** - Cine a executat
 - ✅ **Platform** - Pe ce platform
-- ✅ **Build** - Ce versiune
+- ✅ **Build** - Ce versiune (MANDATORY!)
 - ✅ **Notes** - Observații tester
 - ✅ **Attachments** - Screenshot-uri, logs
 
