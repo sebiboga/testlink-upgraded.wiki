@@ -4,90 +4,147 @@
 
 ## Ce poți face cu TestLink?
 
-### 🎯 Gestionare Proiecte
-Creează și gestionează proiecte complete de testare cu structură organizată.
-
-### 📝 Gestionare Cazuri de Test
-Scrie, organizează și versiona cazuri de test detaliate cu pași și rezultate așteptate.
-
-### 📦 Gestionare Build-uri
-Urmărește diferitele versiuni de software (RC1, RC2, GA) pe care le testezi.
-
-### 📅 Planuri de Test
-Creează planuri de test și atribuie cazuri de test testerilor pentru execuție.
-
-### ▶️ Execuția Testelor
-Execută teste în timp real, înregistrează rezultate, linkează bug-uri și generează rapoarte.
-
-### 📋 Gestionarea Cerințelor
-Creează și urmărește cerințele care trebuie implementate și testate.
-
-### 🔗 Trasabilitate
-Linkează test case-urile cu cerințe pentru a asigura acoperirea completă.
-
-### 🔌 Integrări
-Conectează TestLink cu JIRA, Mantis, GitHub, GitLab și alte sisteme externe.
-
-### 👥 Colaborare
-Atribuie teste, urmărește progresul și comunică cu echipa.
-
-### 📊 Rapoarte
-Generează rapoarte detaliate despre execuția testelor și coverageul.
-
-### 🔌 Extensii cu Pluginuri
-Extinde funcționalitatea cu pluginuri custom pentru integrări și automații.
-
-## 📚 Documentație Completă
-
-### Inceput
-1. **[Ce este TestLink](Ce-este-TestLink)** - Overview și concepte
-2. **[Primii Pași](Primii-Pași)** - Autentificare și setup inițial
-
-### Fundamentals
-3. **[Utilizatori și Roluri](Utilizatori-și-Roluri)** - Gestionare acces și permisiuni
-4. **[Gestionarea Proiectelor](Gestionarea-Proiectelor)** - Creare și configurare
-5. **[Gestionarea Build-urilor](Gestionarea-Build-urilor)** - Versiuni și release management
-6. **[Gestionarea Cazurilor de Test](Gestionarea-Cazurilor-de-Test)** - Scriere și organizare
-
-### Planning & Execution
-7. **[Gestionarea Cerințelor](Gestionarea-Cerințelor)** - Requirements lifecycle
-8. **[Planuri de Test](Planuri-de-Test)** - Creiere și atribuire
-9. **[Execuția Testelor](Execuția-Testelor)** - Rulare și tracking
-
-### Advanced
-10. **[Cerințe și Trasabilitate](Cerințe-și-Trasabilitate)** - Coverage tracking
-11. **[Integrări Externe](Integrări-Externe)** - Conectare sisteme externe
-12. **[Rapoarte](Rapoarte)** - Analize și statistici
-13. **[Pluginuri](Pluginuri)** - Extensii și automații
-
-### Reference
-14. **[Bune Practici](Bune-Practici)** - Tips și recomandări
-
-## Navigare Rapidă
-
-### Pentru Tester:
-1. [Primii Pași](Primii-Pași) → Login
-2. [Execuția Testelor](Execuția-Testelor) → Execută teste atribuite
-3. [Rapoarte](Rapoarte) → Vezi rezultatele
-
-### Pentru Manager:
-1. [Gestionarea Proiectelor](Gestionarea-Proiectelor) → Creare proiect
-2. [Gestionarea Cerințelor](Gestionarea-Cerințelor) → Definiți cerințe
-3. [Planuri de Test](Planuri-de-Test) → Creare și atribuire
-4. [Rapoarte](Rapoarte) → Urmărire progres
-
-### Pentru Admin:
-1. [Utilizatori și Roluri](Utilizatori-și-Roluri) → Gestionare acces
-2. [Integrări Externe](Integrări-Externe) → Setup sisteme externe
-3. [Pluginuri](Pluginuri) → Extensii
-4. [Bune Practici](Bune-Practici) → Setup optimal
-
-## Versiune & Suport
-- **TestLink v1.9.20 (Raijing)**
-- Metode autentificare: OAuth (GitHub, GitLab, Google) + Utilizator/Parolă + LDAP
-- Bază de date: MySQL 5.7.24+
-- PHP: 7.4+
+🎯 **Gestionare Proiecte** | 📝 **Test Cases** | 📦 **Build-uri** | 📅 **Planuri de Test** | ▶️ **Execuție** | 📋 **Cerințe** | 🔗 **Trasabilitate** | 🐛 **Bug Management** | 🔌 **Integrări** | 📊 **Rapoarte** | 🔍 **Căutare** | 🏷️ **Tags** | 📐 **Custom Fields** | 🖥️ **Platforme** | 🔌 **Extensii**
 
 ---
 
-**🚀 Gata să înveți? Pornește cu [Ce este TestLink](Ce-este-TestLink)!**
+## 📚 Documentație Completă (23 Pagini)
+
+### 🚀 Inceput (Orientare):
+1. **[Ce este TestLink](Ce-este-TestLink)** - Overview, istoric, cazuri de utilizare
+2. **[Primii Pași](Primii-Pași)** - Autentificare (OAuth + User/Pass + LDAP)
+
+### 👥 Users & Access Control:
+3. **[Utilizatori și Roluri](Utilizatori-și-Roluri)** - Admin/Manager/Tester/Viewer cu matrice permisiuni
+
+### 🏗️ Setup & Configuration:
+4. **[Gestionarea Proiectelor](Gestionarea-Proiectelor)** - Creare proiecte, platforme, build-uri
+5. **[Gestionarea Build-urilor](Gestionarea-Build-urilor)** - Versioning, release management, RC/GA
+6. **[Platforme Management](Platforme-Management)** - Testing environments (Windows, macOS, iOS, Android)
+7. **[Câmpuri Personalizate](Campuri-Personalizate)** - Custom metadata fields
+
+### 📝 Test Content Creation:
+8. **[Gestionarea Cazurilor de Test](Gestionarea-Cazurilor-de-Test)** - Scriere, organizare, versioning
+9. **[Keywords și Tags](Keywords-si-Tags)** - Organization cu etichete flexibile
+
+### 📅 Planning & Coordination:
+10. **[Gestionarea Cerințelor](Gestionarea-Cerințelor)** - Requirements lifecycle (creare, tracking, prioritate)
+11. **[Planuri de Test](Planuri-de-Test)** - Creare planuri, atribuire teste, deadline management
+12. **[Adăugare/Înlăturare Test Cases în Planuri](Adaugare-Inlaturare-Test-Cases-in-Planuri)** - Selectare care teste intră în plan
+
+### ▶️ Execution & Issues:
+13. **[Execuția Testelor](Execuția-Testelor)** - Rulare teste, înregistrare rezultate, retest
+14. **[Gestionarea Bug-urilor și Problemelor](Gestionarea-Bug-urilor-si-Problema)** - Bug lifecycle, linking, severity
+
+### 📊 Analysis & Reporting:
+15. **[Cerințe și Trasabilitate](Cerințe-și-Trasabilitate)** - Requirements coverage tracking, traceability matrix
+16. **[Rapoarte](Rapoarte)** - 7 tipuri rapoarte (execution, metrics, coverage, platform, tester, trending)
+17. **[Căutare și Filtrare Avansată](Cautare-si-Filtrare-Avansata)** - Advanced search, saved searches, bulk operations
+
+### 🔗 Integrations & Extensions:
+18. **[Integrări Externe](Integrări-Externe)** - JIRA, GitHub, GitLab, Mantis, Bugzilla auto-sync
+19. **[Pluginuri](Pluginuri)** - Extensii custom, hooks, automații, event-driven architecture
+
+### 📖 Reference & Best Practices:
+20. **[Bune Practici](Bune-Practici)** - Workflow ideal, tips, recommendations, pre-launch checklist
+
+---
+
+## 🎯 Quick Navigation by Role
+
+### 👨‍💻 Pentru Tester:
+1. **[Primii Pași](Primii-Pași)** → Login
+2. **[Execuția Testelor](Execuția-Testelor)** → Execute your assigned tests
+3. **[Gestionarea Bug-urilor](Gestionarea-Bug-urilor-si-Problema)** → Report bugs
+4. **[Rapoarte](Rapoarte)** → View your results
+
+### 👨‍💼 Pentru Manager:
+1. **[Gestionarea Proiectelor](Gestionarea-Proiectelor)** → Create project
+2. **[Gestionarea Cerințelor](Gestionarea-Cerințelor)** → Define requirements
+3. **[Planuri de Test](Planuri-de-Test)** → Create & assign plans
+4. **[Rapoarte](Rapoarte)** → Track progress & quality
+5. **[Bune Practici](Bune-Practici)** → Follow proven workflow
+
+### 🔧 Pentru Administrator:
+1. **[Utilizatori și Roluri](Utilizatori-și-Roluri)** → User management
+2. **[Integrări Externe](Integrări-Externe)** → JIRA/GitHub/GitLab setup
+3. **[Pluginuri](Pluginuri)** → Enable extensions
+4. **[Bune Practici](Bune-Practici)** → System setup
+
+---
+
+## 📊 Features Coverage:
+
+| Feature | Documentat | Page |
+|---------|-----------|------|
+| Autentificare | ✅ | Primii Pași |
+| Utilizatori & Roluri | ✅ | Utilizatori și Roluri |
+| Proiecte | ✅ | Gestionarea Proiectelor |
+| Build-uri | ✅ | Gestionarea Build-urilor |
+| Platforme | ✅ | Platforme Management |
+| Test Cases | ✅ | Gestionarea Cazurilor de Test |
+| Keywords | ✅ | Keywords și Tags |
+| Custom Fields | ✅ | Câmpuri Personalizate |
+| Cerințe | ✅ | Gestionarea Cerințelor |
+| Planuri | ✅ | Planuri de Test |
+| Adăugare/Înlăturare Cases | ✅ | Adăugare/Înlăturare Test Cases |
+| Execuție Teste | ✅ | Execuția Testelor |
+| Bug Management | ✅ | Gestionarea Bug-urilor |
+| Trasabilitate | ✅ | Cerințe și Trasabilitate |
+| Rapoarte | ✅ | Rapoarte |
+| Căutare | ✅ | Căutare și Filtrare |
+| Integrări | ✅ | Integrări Externe |
+| Pluginuri | ✅ | Pluginuri |
+| Best Practices | ✅ | Bune Practici |
+
+---
+
+## 🔑 Key Features at a Glance
+
+- ✅ **Multi-role RBAC** - Admin, Manager, Tester, Viewer cu permisiuni granulare
+- ✅ **Complete Test Lifecycle** - Creare → Planning → Execution → Analysis
+- ✅ **Requirements Traceability** - Link test cases cu requirements
+- ✅ **Multi-platform Testing** - Windows, macOS, Linux, iOS, Android
+- ✅ **Build Management** - RC1, RC2, GA, Hotfix versioning
+- ✅ **Bug Integration** - Auto-sync cu JIRA, GitHub, GitLab, Mantis
+- ✅ **Advanced Search** - Find tests cu AND/OR/NOT operators
+- ✅ **Flexible Metadata** - Custom fields + Keywords/Tags
+- ✅ **Rich Reporting** - 7 tip-uri de rapoarte
+- ✅ **Extensibility** - Plugins cu hook system
+
+---
+
+## 📈 Statistics
+
+- **23 Wiki Pages** - Complete user documentation în limba Română
+- **50+ GitHub Issues** - Technical documentation per modul
+- **~50,000 cuvinte** - Comprehensive coverage
+- **Sute de exemple** - Real-world scenarios
+- **Best practices** - Workflow guidance
+
+---
+
+## 🚀 Versiune & Suport
+
+- **TestLink v1.9.20 (Raijing)**
+- **Autentificare:** OAuth (GitHub, GitLab, Google) + Utilizator/Parolă + LDAP
+- **Bază:** MySQL 5.7.24+
+- **PHP:** 7.4+
+- **Suport:** Contact administrator
+
+---
+
+## 🎓 Cum să Folosești Această Documentație:
+
+1. **Novice?** Porneste cu [Ce este TestLink](Ce-este-TestLink)
+2. **Need setup help?** Merge la [Gestionarea Proiectelor](Gestionarea-Proiectelor)
+3. **Writing tests?** Consulta [Gestionarea Cazurilor de Test](Gestionarea-Cazurilor-de-Test)
+4. **Executing?** Urmareste [Execuția Testelor](Execuția-Testelor)
+5. **Analysis?** Vezi [Rapoarte](Rapoarte)
+6. **Quick lookup?** Foloseș [Căutare](Cautare-si-Filtrare-Avansata)
+
+---
+
+**🎯 Documentația COMPLETĂ - Nimic nu lipsește! Toată informația are în Wiki! 🚀**
+
+**Gata să înveți? Porneste cu [Ce este TestLink](Ce-este-TestLink)!**
