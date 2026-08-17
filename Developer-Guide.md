@@ -226,15 +226,33 @@ $result = json_decode($response, true);
 
 #### XMLRPC API v1
 
-```php
-// Create a test case via XMLRPC
-$client = new xmlrpc_client('https://testlink/lib/api/xmlrpc/v1/xmlrpc.php');
+Every method takes a single struct argument (not positional parameters) -
+see [API-Documentation](API-Documentation) for the full request/response
+format, working curl examples, and how to get a devKey.
 
-$result = $client->send(new xmlrpcmsg('tl.createTestCase', [
-    xmlrpc_string('YOUR_TOKEN'),
-    xmlrpc_string('TestCaseName'),
-    xmlrpc_string('SuiteID')
-]));
+```php
+// Create a test case via XMLRPC - xmlrpc extension, one struct argument
+$request = xmlrpc_encode_request('tl.createTestCase', [[
+    'devKey'       => 'YOUR_KEY',
+    'testsuiteid'  => 54,
+    'testprojectid'=> 13,
+    'testcasename' => 'TestCaseName',
+    'authorlogin'  => 'admin',
+    'summary'      => 'What this test case verifies.',
+    'steps'        => [[
+        'step_number'      => 1,
+        'actions'          => 'Do the thing.',
+        'expected_results' => 'The thing happens.',
+        'execution_type'   => 1,
+    ]],
+]]);
+
+$ch = curl_init('https://testlink/lib/api/xmlrpc/v1/xmlrpc.php');
+curl_setopt($ch, CURLOPT_POST, true);
+curl_setopt($ch, CURLOPT_POSTFIELDS, $request);
+curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: text/xml']);
+curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+$result = xmlrpc_decode(curl_exec($ch));
 ```
 
 ### Template Engine (Smarty)

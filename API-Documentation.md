@@ -180,7 +180,46 @@ https://your-testlink-instance/lib/api/xmlrpc/v1/xmlrpc.php
 
 ### Authentication
 
-XMLRPC uses method-level authentication parameters via devKey.
+Every XMLRPC method call takes a `devKey` parameter rather than an HTTP
+auth header - the whole request, including the key, is the XML body of a
+single POST.
+
+#### Getting your personal API key
+
+1. Log in to TestLink.
+2. Click your username in the top right corner (opens "My Settings").
+3. Scroll to the **API interface** section.
+4. Click **Generate a new key**. The key appears next to "Personal API
+   access key". Copy it - generating a new one invalidates the old one.
+
+There is no separate login call: every method call authenticates itself via
+`devKey`.
+
+### Request format
+
+XMLRPC requests are plain XML, not JSON - there is no REST-style URL
+routing. Every call POSTs to the same endpoint with `Content-Type: text/xml`,
+and the method name and parameters travel inside the body:
+
+```xml
+<?xml version="1.0"?>
+<methodCall>
+  <methodName>tl.someMethod</methodName>
+  <params>
+    <param>
+      <value>
+        <struct>
+          <member><name>devKey</name><value><string>YOUR_KEY</string></value></member>
+          <!-- other parameters as struct members -->
+        </struct>
+      </value>
+    </param>
+  </params>
+</methodCall>
+```
+
+No XMLRPC library is required to call it - any HTTP client that can POST a
+literal XML body works, as in the examples below.
 
 ### Common Methods
 
@@ -188,10 +227,122 @@ XMLRPC uses method-level authentication parameters via devKey.
 - **tl.getProjects** - List test projects
 - **tl.getTestCasesForTestPlan** - Get test cases in plan
 - **tl.reportTCResult** - Record test result
+- **tl.createTestSuite** - Create test suite
 - **tl.createTestCase** - Create test case
 - **tl.createTestPlan** - Create test plan
 - **tl.createBuild** - Create build
 - **tl.getBuilds** - List builds
+
+### Example: Create a Test Suite
+
+Build the request body in a file (`create_suite.xml`):
+
+```xml
+<?xml version="1.0"?>
+<methodCall>
+  <methodName>tl.createTestSuite</methodName>
+  <params>
+    <param>
+      <value>
+        <struct>
+          <member><name>devKey</name><value><string>YOUR_KEY</string></value></member>
+          <member><name>testprojectid</name><value><int>13</int></value></member>
+          <member><name>testsuitename</name><value><string>Aside Menu</string></value></member>
+          <member><name>details</name><value><string>Test cases exercising the left side navigation menu.</string></value></member>
+        </struct>
+      </value>
+    </param>
+  </params>
+</methodCall>
+```
+
+Send it with curl:
+
+```bash
+curl -s -X POST -H "Content-Type: text/xml" \
+  --data-binary @create_suite.xml \
+  https://your-testlink-instance/lib/api/xmlrpc/v1/xmlrpc.php
+```
+
+Response:
+
+```xml
+<?xml version="1.0"?>
+<methodResponse>
+  <params>
+    <param>
+      <value>
+        <array><data>
+          <value><struct>
+            <member><name>id</name><value><int>53</int></value></member>
+            <member><name>name</name><value><string></string></value></member>
+            <member><name>name_changed</name><value><boolean>0</boolean></value></member>
+            <member><name>status</name><value><boolean>1</boolean></value></member>
+            <member><name>operation</name><value><string>createTestSuite</string></value></member>
+            <member><name>additionalInfo</name><value><string></string></value></member>
+            <member><name>message</name><value><string>ok</string></value></member>
+          </struct></value>
+        </data></array>
+      </value>
+    </param>
+  </params>
+</methodResponse>
+```
+
+`name` is only populated when a duplicate-name collision forced TestLink to
+generate a different name than the one requested - an empty string there is
+normal, not an error, as long as `status` is `true`.
+
+`parentid` is optional; omit it to create a top-level suite under the test
+project root, or pass an existing test suite's id to nest it.
+
+### Example: Create a Test Case with Steps
+
+Test case creation requires `steps` as an array of structs, one per step:
+
+```xml
+<?xml version="1.0"?>
+<methodCall>
+  <methodName>tl.createTestCase</methodName>
+  <params>
+    <param>
+      <value>
+        <struct>
+          <member><name>devKey</name><value><string>YOUR_KEY</string></value></member>
+          <member><name>testsuiteid</name><value><int>54</int></value></member>
+          <member><name>testcasename</name><value><string>Create a test case via the XML-RPC API</string></value></member>
+          <member><name>testprojectid</name><value><int>13</int></value></member>
+          <member><name>authorlogin</name><value><string>admin</string></value></member>
+          <member><name>summary</name><value><string>Verify that a test case can be created programmatically via tl.createTestCase.</string></value></member>
+          <member><name>preconditions</name><value><string>A valid API key exists for a user with rights to create test cases.</string></value></member>
+          <member><name>steps</name>
+            <value><array><data>
+              <value><struct>
+                <member><name>step_number</name><value><int>1</int></value></member>
+                <member><name>actions</name><value><string>Call tl.createTestCase with a valid devKey, testsuiteid, testprojectid and testcasename.</string></value></member>
+                <member><name>expected_results</name><value><string>The call returns status true and a new test case id.</string></value></member>
+                <member><name>execution_type</name><value><int>1</int></value></member>
+              </struct></value>
+            </data></array></value>
+          </member>
+        </struct>
+      </value>
+    </param>
+  </params>
+</methodCall>
+```
+
+`authorlogin`, `summary` and `steps` are required - the call fails with a
+`Missing required parameter` error without them. `execution_type` is `1` for
+manual, `2` for automated.
+
+### Known issue
+
+`tl.createTestCase`'s response currently includes the `external_id` struct
+member twice, with two different values (a stale `0` and the real external
+id). The test case itself is created correctly - this only affects reading
+the response - but a strict XML-RPC client could reject it as malformed.
+Tracked in [issue #450](https://github.com/sebiboga/testlink-upgraded/issues/450).
 
 ---
 
