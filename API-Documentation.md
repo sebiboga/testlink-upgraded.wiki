@@ -336,14 +336,6 @@ Test case creation requires `steps` as an array of structs, one per step:
 `Missing required parameter` error without them. `execution_type` is `1` for
 manual, `2` for automated.
 
-### Known issue
-
-`tl.createTestCase`'s response currently includes the `external_id` struct
-member twice, with two different values (a stale `0` and the real external
-id). The test case itself is created correctly - this only affects reading
-the response - but a strict XML-RPC client could reject it as malformed.
-Tracked in [issue #450](https://github.com/sebiboga/testlink-upgraded/issues/450).
-
 ---
 
 ## REST API v2 & v1 (Legacy)
