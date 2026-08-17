@@ -173,6 +173,10 @@ Response:
 
 ## XMLRPC API v1
 
+For full parameter-by-parameter documentation of every method (required
+vs optional params, return shape, known quirks), see
+[XMLRPC-Method-Reference](XMLRPC-Method-Reference).
+
 ### Base URL
 ```
 https://your-testlink-instance/lib/api/xmlrpc/v1/xmlrpc.php
