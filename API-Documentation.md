@@ -221,17 +221,69 @@ and the method name and parameters travel inside the body:
 No XMLRPC library is required to call it - any HTTP client that can POST a
 literal XML body works, as in the examples below.
 
-### Common Methods
+### Available Methods
 
-- **tl.whoami** - Get current user
-- **tl.getProjects** - List test projects
-- **tl.getTestCasesForTestPlan** - Get test cases in plan
-- **tl.reportTCResult** - Record test result
-- **tl.createTestSuite** - Create test suite
-- **tl.createTestCase** - Create test case
-- **tl.createTestPlan** - Create test plan
-- **tl.createBuild** - Create build
-- **tl.getBuilds** - List builds
+This list is pulled directly from the callback registry in
+`lib/api/xmlrpc/v1/xmlrpc.class.php` (89 registered method names / 87
+distinct behaviors - `tl.ping`/`tl.sayHello` and `tl.reportTCResult`/
+`tl.setTestCaseExecutionResult` are aliases of the same implementation).
+There is no `tl.whoami` or `tl.getBuilds` method in this codebase, despite
+those names appearing in some generic TestLink documentation elsewhere -
+use `tl.checkDevKey`/`tl.getUserByLogin` and `tl.getBuildsForTestPlan`
+instead.
+
+**Utility / Auth** - `checkDevKey`, `about`, `testLinkVersion`,
+`setTestMode`, `ping`/`sayHello`, `repeat`
+
+**Users** - `doesUserExist`, `createUser`, `setUserRoleOnProject`,
+`getUserByLogin`, `getUserByID`
+
+**Projects** - `getProjects`, `createTestProject`, `deleteTestProject`,
+`getTestProjectByName`, `getProjectKeywords`, `getProjectPlatforms`,
+`getProjectTestPlans`, `createPlatform`
+
+**Test Suites** - `createTestSuite`, `getTestSuite`, `getTestSuiteByID`,
+`updateTestSuite`, `getTestSuitesForTestPlan`, `getTestSuitesForTestSuite`,
+`getFirstLevelTestSuitesForTestProject`, `getTestSuiteAttachments`,
+`uploadTestSuiteAttachment`, `getTestSuiteCustomFieldDesignValue`,
+`updateTestSuiteCustomFieldDesignValue`
+
+**Test Cases** - `createTestCase`, `updateTestCase`,
+`createTestCaseSteps`, `deleteTestCaseSteps`, `getTestCase`,
+`getTestCaseIDByName`, `getTestCasesForTestSuite`,
+`getTestCasesForTestPlan`, `getFullPath`, `setTestCaseExecutionType`,
+`setTestCaseTestSuite`, `getTestCaseAttachments`,
+`uploadTestCaseAttachment`, `getTestCaseCustomFieldDesignValue`,
+`updateTestCaseCustomFieldDesignValue`,
+`getTestCaseCustomFieldExecutionValue`,
+`getTestCaseCustomFieldTestPlanDesignValue`
+
+**Keywords** - `getTestCaseKeywords`, `addTestCaseKeywords`,
+`removeTestCaseKeywords`
+
+**Test Plans** - `createTestPlan`, `deleteTestPlan`, `getTestPlanByName`,
+`getTestPlanPlatforms`, `getTotalsForTestPlan`, `addTestCaseToTestPlan`,
+`addPlatformToTestPlan`, `removePlatformFromTestPlan`,
+`getTestPlanCustomFieldDesignValue`
+
+**Builds** - `createBuild`, `closeBuild`, `getBuildsForTestPlan`,
+`getLatestBuildForTestPlan`, `updateBuildCustomFieldsValues`,
+`getExecCountersByBuild`
+
+**Execution / Results** - `reportTCResult` (alias:
+`setTestCaseExecutionResult`), `getLastExecutionResult`,
+`deleteExecution`, `getExecutionSet`, `getAllExecutionsResults`,
+`assignTestCaseExecutionTask`, `unassignTestCaseExecutionTask`,
+`getTestCaseAssignedTester`
+
+**Requirements** - `getRequirements`, `getRequirement`, `getReqCoverage`,
+`assignRequirements`, `getTestCaseRequirements`,
+`getReqSpecCustomFieldDesignValue`, `getRequirementCustomFieldDesignValue`,
+`uploadRequirementAttachment`, `uploadRequirementSpecificationAttachment`
+
+**Bugs / generic attachments** - `getTestCaseBugs`,
+`getIssueTrackerSystem`, `uploadAttachment`, `uploadExecutionAttachment`,
+`uploadTestProjectAttachment`
 
 ### Example: Create a Test Suite
 
