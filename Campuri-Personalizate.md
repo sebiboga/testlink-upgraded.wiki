@@ -1,260 +1,328 @@
-# Câmpuri Personalizate - Metadate Flexibile 📝
+# Câmpuri Personalizate (Custom Fields) — Wiki
 
-## Ce sunt Câmpuri Personalizate?
+Custom Fields allow you to extend TestLink's built-in data model by adding your own metadata fields to test cases, test plans, requirements, builds, and test suites. This is one of TestLink's most powerful yet underused features — it lets you track project-specific information without modifying the core schema.
 
-**Câmpurile Personalizate** permit adăugarea de metadate custom la diverse entități:
+**Path:** System > Define Custom Fields  
+**URL:** `gui/templates/cfields/cfieldsView.html`  
+**Prerequisite:** `cfield_management` or `cfield_view` right
 
-```
-Standard Fields (Built-in):
-├─ Test Case ID
-├─ Titlu
-├─ Descriere
-├─ Priority
-├─ Type
-└─ Status
+---
 
-Custom Fields (Configurabile):
-├─ Browser Type (pentru ce browser?)
-├─ Environment (Dev/Stage/Prod?)
-├─ Automation Status (Manual/Automated/Partial?)
-├─ Risk Level (Low/Medium/High?)
-├─ Expected Duration (ore?)
-└─ Custom Value (ce vrei tu)
-```
+## Table of Contents
 
-## Tipuri de Câmpuri Personalizate
+1. [What Are Custom Fields?](#1-what-are-custom-fields)
+2. [Why Use Custom Fields?](#2-why-use-custom-fields)
+3. [Field Types](#3-field-types)
+4. [Entity Types (Available For)](#4-entity-types-available-for)
+5. [Enable On / Show On](#5-enable-on--show-on)
+6. [Creating a Custom Field](#6-creating-a-custom-field)
+7. [Assigning to Test Projects](#7-assigning-to-test-projects)
+8. [Display Locations](#8-display-locations)
+9. [Import / Export](#9-import--export)
+10. [Custom Fields as Variables](#10-custom-fields-as-variables)
+11. [Predefined Special Fields](#11-predefined-special-fields)
+12. [Best Practices](#12-best-practices)
 
-| Tip | Exemplu | Valori |
-|-----|---------|--------|
-| **Text** | Browser Type | "Chrome", "Firefox", etc |
-| **Number** | Duration Minutes | 10, 15, 30 |
-| **Date** | Test Date | 2024-02-10 |
-| **Dropdown** | Environment | Dev, Stage, Prod |
-| **Checkbox** | Is Automated | Yes/No |
-| **Text Area** | Custom Notes | Multi-line text |
-| **Custom Type** | Priority Level | (defined) |
+---
 
-## Creare Câmp Personalizat
+## 1. What Are Custom Fields?
 
-**Cine poate:** Administrator
-
-### Pași:
-
-1. Mergi la **Administrare → Câmpuri Personalizate**
-2. Apasă **Adaugă Câmp Nou**
-3. Completează:
-
-| Camp | Descriere |
-|------|-----------|
-| **Nume Câmp** | browser_type |
-| **Label** | Browser Type |
-| **Descriere** | Which browser for testing |
-| **Tip** | Dropdown / Text / Number |
-| **Obligatoriu** | Yes / No |
-| **Valori** | Chrome, Firefox, Safari, Edge |
-
-4. Apasă **Salvează**
-
-### Exemplu Complet:
+TestLink has built-in fields for test cases (title, summary, preconditions, steps, expected results, priority, etc.). But every project has unique metadata needs. Custom Fields let you add those without changing the database or code.
 
 ```
-Nume: automation_status
-Label: Automation Status
-Descriere: Is this test automated or manual?
-Tip: Dropdown
-Obligatoriu: Yes
-Valori:
-├─ Manual (human only)
-├─ Automated (fully automated)
-├─ Partial (some steps auto)
-└─ Not Applicable
-```
+Built-in Fields (always present):
+├── Title
+├── Summary
+├── Preconditions
+├── Steps / Expected Results
+├── Priority
+└── Type
 
-## Utilizare Câmpuri Personalizate
-
-### În Test Cases:
-
-```
-Test Case: TC-050 (Transfer Bani)
-
-Custom Fields:
-├─ Browser Type: Chrome, Firefox, Safari
-├─ Environment: Stage
-├─ Automation Status: Partial
-├─ Risk Level: High
-├─ Duration Minutes: 15
-└─ Notes: "Needs OTP verification"
-```
-
-### În Test Plans:
-
-```
-Plan: v1.5 Testing
-
-Adaugă Câmp: Priority_For_Plan
-Valori:
-├─ Must Test (10 cases)
-├─ Should Test (20 cases)
-├─ Nice To Test (5 cases)
-└─ Can Skip (15 cases)
-```
-
-### În Requirements:
-
-```
-Requirement: REQ-201
-
-Custom Fields:
-├─ Epic: Payments
-├─ Status: Approved
-├─ Effort Hours: 20
-└─ Stakeholder: Finance Team
-```
-
-## Filtrare cu Câmpuri Personalizate
-
-Poți filtra pe custom fields:
-
-```
-Test Cases Filter:
-├─ Automation Status = Automated
-├─ Browser Type = Mobile
-├─ Risk Level = Critical
-└─ [Search]
-
-Rezultat: Automated mobile critical tests
-```
-
-## Rapoarte cu Câmpuri Personalizate
-
-Generează rapoarte pe custom fields:
-
-```
-Report: Test Cases by Automation Status
-
-Manual: 50 (20%)
-├─ Duration: 500 minutes
-├─ Effort: High
-
-Automated: 180 (72%)
-├─ Duration: 100 minutes
-├─ Effort: Low
-
-Partial: 20 (8%)
-├─ Duration: 150 minutes
-└─ Effort: Medium
-```
-
-## Custom Fields per Entity
-
-Poți defini diferite campos pentru diferite entități:
-
-```
-For Test Cases:
-├─ Browser Type
-├─ Automation Status
-├─ Environment
-└─ Duration
-
-For Requirements:
-├─ Epic
-├─ Effort Hours
-├─ Risk Level
-└─ Stakeholder
-
-For Test Plans:
-├─ Test Phase
-├─ Testing Type
-├─ Priority
-└─ Coverage Level
-```
-
-## Mandatory vs Optional
-
-```
-Mandatory Custom Fields:
-- Must completează înainte de salvare
-- Exemplu: "Browser Type" (always needed)
-
-Optional Custom Fields:
-- Poți lăsa gol
-- Exemplu: "Notes" (nice to have)
-```
-
-## Dynamic Custom Fields
-
-Unele câmpuri se pot condiționat:
-
-```
-If Type = "Integration Test"
-  Then Show: "API Endpoint" field
-  
-If Environment = "Production"
-  Then Show: "Approval Required" field
-
-If Automation Status = "Manual"
-  Then Hide: "Automation Framework" field
-```
-
-## Custom Field Values Management
-
-Gestionează valori disponibile:
-
-```
-Custom Field: Browser Type
-Valori Actuală:
-├─ Chrome
-├─ Firefox
-├─ Safari
-└─ Edge
-
-Adaugă: IE 11 (legacy support)
-Modifică: "Safari" → "Safari (all versions)"
-Șterge: "Opera" (deprecated)
-```
-
-## Best Practices
-
-✅ **DO:**
-- **Meaningful fields:** Clear purpose
-- **Limited options:** Dropdown cu 3-7 valori
-- **Consistent naming:** kebab-case
-- **Document:** Ce înseamnă?
-- **Review:** Audit periodic
-
-❌ **DON'T:**
-- Nu crezi 20+ câmpuri (clutter)
-- Nu folosi pentru alte uses (use tags)
-- Nu ștergi în folosință
-- Nu schimba tip (text → number)
-
-## Migration: Adaugă Câmp Existent
-
-Dacă adaugi câmp nou pe proiect cu 1000 test cases:
-
-```
-Before: 1000 cases fără "Browser Type"
-
-Action: Adaugă custom field "Browser Type"
-
-After: 1000 cases cu "Browser Type" (empty)
-
-Next: Populeaza toate valorile (bulk update)
-```
-
-## Bulk Update Custom Fields
-
-Actualizează rapid:
-
-```
-Select: 50 test cases
-Custom Field: Automation Status
-New Value: Automated
-[Apply to All 50]
-
-Rezultat: 50 cases updated instantly
+Custom Fields (you define these):
+├── Browser Type        → "Which browser to test on?"
+├── Environment         → "Dev / Stage / Prod?"
+├── Automation Status   → "Manual / Automated / Partial"
+├── Risk Level          → "Low / Medium / High / Critical"
+├── Estimated Duration  → "How many minutes?"
+└── Anything you need   → unlimited flexibility
 ```
 
 ---
 
-**Custom Fields: Extensibility fără complexitate! 🎯**
+## 2. Why Use Custom Fields?
+
+| Use Case | Example |
+|----------|---------|
+| **Track test environment** | "Tested on: Chrome, Firefox, Safari" |
+| **Mark automation status** | "This TC is: Manual / Automated / Partial" |
+| **Estimate execution time** | "Expected: 15 minutes" (special field — see [Section 11](#11-predefined-special-fields)) |
+| **Record actual exec time** | "Actual: 22 minutes" (special field) |
+| **Categorize requirements** | "Epic: Payments" or "Priority: P0" |
+| **Link to external systems** | "JIRA Ticket: PAY-1234" |
+| **Risk assessment** | "Risk: High — payment flow" |
+| **Compliance tracking** | "SOC2 Required: Yes" |
+
+**Potential:** Most teams use 5-10% of TestLink's features. Custom Fields unlock the other 90% by making the tool adapt to YOUR process, not the other way around.
+
+---
+
+## 3. Field Types
+
+| Code | Type | Possible Values? | Widget | Max Length |
+|------|------|-------------------|--------|------------|
+| 0 | **String** | No | Text input | 255 |
+| 1 | **Numeric** | No | Text input (integer) | — |
+| 2 | **Float** | No | Text input (decimal) | — |
+| 4 | **Email** | No | Text input (validated) | — |
+| 5 | **Checkbox** | Yes (pipe-separated) | Checkbox group | — |
+| 6 | **List** | Yes (pipe-separated) | Dropdown select | — |
+| 7 | **Multiselection List** | Yes (pipe-separated) | Multi-select listbox | — |
+| 8 | **Date** | No | Date picker | — |
+| 9 | **Radio** | Yes (pipe-separated) | Radio button group | — |
+| 10 | **DateTime** | No | Date + time picker | — |
+| 20 | **Text Area** | No | Textarea | 255 |
+| 500 | **Script** | No | Text input (automation) | — |
+| 501 | **Server** | No | Text input (automation) | — |
+
+### Types That Need Possible Values
+
+For types 5 (checkbox), 6 (list), 7 (multiselection), and 9 (radio), you must provide pipe-separated values:
+
+```
+Chrome|Firefox|Safari|Edge
+```
+
+or
+
+```
+Low|Medium|High|Critical
+```
+
+---
+
+## 4. Entity Types (Available For)
+
+Each custom field is bound to **one** entity type. You choose this at creation time and **cannot change it later** if the field has data.
+
+| Entity Type | node_type_id | Design | Execution | Testplan Design | Notes |
+|-------------|-------------|--------|-----------|-----------------|-------|
+| **Test Case** | 3 | Yes | Yes | Yes | Full support — all three scopes |
+| **Test Suite** | 2 | Yes | Yes | Yes | Configurable per scope |
+| **Test Plan** | 5 | Yes | Yes | Yes | Configurable per scope |
+| **Build** | 12 | Yes (forced) | No (forced) | No | Always design-only |
+| **Requirement Spec** | 6 | No (forced) | No (forced) | No | Design values only |
+| **Requirement** | 7 | No (forced) | No (forced) | No | Design values only |
+
+**Key insight:** Only Test Cases support the full lifecycle (design → testplan assignment → execution). Requirements and requirement specs are design-time only.
+
+---
+
+## 5. Enable On / Show On
+
+When creating a custom field, you choose **when** it appears:
+
+| Option | Meaning |
+|--------|---------|
+| **Enable on Design** | User can fill in the value during test specification creation/editing |
+| **Enable on Execution** | User can fill in the value during test execution |
+| **Enable on Testplan Design** | User can fill in the value when linking test cases to a test plan |
+
+**Show On** is a read-only display option (the field is visible but not editable). If "Enable on" is set, "Show on" is automatically set too.
+
+**Important:** Not all combinations are available for all entity types. For example, Requirements only support Design — you cannot enable custom fields on Execution for requirements.
+
+---
+
+## 6. Creating a Custom Field
+
+**Path:** System > Define Custom Fields > **Create**
+
+### Form Fields
+
+| Field | Required | Description |
+|-------|----------|-------------|
+| **Name** | Yes | Internal identifier (unique, e.g., `browser_type`) |
+| **Label** | Yes | Display label on UI (e.g., "Browser Type") |
+| **Available On** | Yes | Entity type — **locked after creation** if field is in use |
+| **Type** | Yes | Field type — **locked after creation** if field is in use |
+| **Possible Values** | For list/checkbox/radio | Pipe-separated values: `Chrome|Firefox|Safari` |
+| **Enable On** | Yes | Where the field can be edited: Design, Execution, or Testplan Design |
+| **Show On Execution** | Yes | Show as read-only on execution (hidden if Enable on Execution is set) |
+
+### Buttons
+
+| Button | Action |
+|--------|--------|
+| **Add** | Create the field definition |
+| **Add & Assign to Current Project** | Create and immediately link to the active test project |
+| **Cancel** | Return to the list |
+
+---
+
+## 7. Assigning to Test Projects
+
+Custom field **definitions** are global. To make a field available in a specific test project, you must **assign** it.
+
+**Path:** System > Define Custom Fields > Assign (or Projects > Custom Fields Assignment)
+
+### Assignment Options
+
+| Option | Description |
+|--------|-------------|
+| **Active** | Field is active for this project |
+| **Required** | User must fill in the value before saving |
+| **Monitorable** | Changes to the field are tracked in the audit log |
+| **Display Order** | Numeric order for field display (1, 2, 3...) |
+| **Location** | Where to display on the page (test case fields only — see [Section 8](#8-display-locations)) |
+
+### Workflow
+
+1. Create the custom field definition
+2. Go to **Assign Custom Fields to Test Project**
+3. Select the test project from the dropdown
+4. Check the fields you want to assign
+5. Set Active, Required, Order, and Location
+6. Click **Assign** (or **Display Attributes** to update order/location)
+
+---
+
+## 8. Display Locations
+
+For test case custom fields, you can control **where** on the page the field appears:
+
+| Code | Location | Description |
+|------|----------|-------------|
+| 1 | Standard | After all test case definition (default) |
+| 2 | Before Steps/Results | Between summary and steps |
+| 3 | Before Summary | At the very top |
+| 4 | Before Preconditions | Between title and preconditions |
+| 5 | After Title | Right after the title |
+| 6 | After Summary | After the summary section |
+| 7 | After Preconditions | After preconditions |
+| 8 | Hidden (Variable) | Hidden — used via `[tlVar]` syntax only |
+
+---
+
+## 9. Import / Export
+
+Custom field definitions can be imported and exported as XML.
+
+### Export
+
+**Path:** System > Define Custom Fields > **Export**
+
+Generates an XML file with all field definitions. The format:
+
+```xml
+<?xml version='1.0' encoding='ISO-8859-1'?>
+<custom_fields>
+  <custom_field>
+    <name><![CDATA[browser_type]]></name>
+    <label><![CDATA[Browser Type]]></label>
+    <type><![CDATA[6]]></type>
+    <possible_values><![CDATA[Chrome|Firefox|Safari|Edge]]></possible_values>
+    <default_value><![CDATA[]]></default_value>
+    <valid_regexp><![CDATA[]]></valid_regexp>
+    <length_min><![CDATA[0]]></length_min>
+    <length_max><![CDATA[0]]></length_max>
+    <show_on_design><![CDATA[1]]></show_on_design>
+    <enable_on_design><![CDATA[1]]></enable_on_design>
+    <show_on_execution><![CDATA[0]]></show_on_execution>
+    <enable_on_execution><![CDATA[0]]></enable_on_execution>
+    <show_on_testplan_design><![CDATA[0]]></show_on_testplan_design>
+    <enable_on_testplan_design><![CDATA[0]]></enable_on_testplan_design>
+    <node_type_id><![CDATA[3]]></node_type_id>
+  </custom_field>
+</custom_fields>
+```
+
+### Import
+
+**Path:** System > Define Custom Fields > **Import**
+
+Upload an XML file in the same format. Fields with duplicate names are skipped.
+
+### XML Field Reference
+
+| Field | Description |
+|-------|-------------|
+| `name` | Internal name (unique identifier) |
+| `label` | Display label |
+| `type` | Type code (0=string, 6=list, etc.) |
+| `possible_values` | Pipe-separated values for list/checkbox/radio |
+| `default_value` | Default value |
+| `valid_regexp` | Validation regex (legacy, not enforced) |
+| `length_min` | Minimum length (legacy) |
+| `length_max` | Maximum length (used for HTML input) |
+| `show_on_design` | 1 = visible during design |
+| `enable_on_design` | 1 = editable during design |
+| `show_on_execution` | 1 = visible during execution |
+| `enable_on_execution` | 1 = editable during execution |
+| `show_on_testplan_design` | 1 = visible during TP design |
+| `enable_on_testplan_design` | 1 = editable during TP design |
+| `node_type_id` | Entity type (3=testcase, 7=requirement, etc.) |
+
+---
+
+## 10. Custom Fields as Variables
+
+Custom fields with **location = 8** (hidden) can be referenced in test case content using the `[tlVar]` syntax:
+
+```html
+[tlVar]browser_type[/tlVar]
+```
+
+This renders the field's value inline. Useful for:
+- Embedding dynamic metadata in test case descriptions
+- Creating template-driven test documentation
+- Hiding internal tracking fields from the main UI
+
+---
+
+## 11. Predefined Special Fields
+
+TestLink recognizes two special custom field names that trigger automatic behavior:
+
+| Field Name | Type | Purpose |
+|------------|------|---------|
+| `CF_ESTIMATED_EXEC_TIME` | Float (2) | Stores estimated execution time in minutes. Set by test plan designers during TC assignment. |
+| `CF_EXEC_TIME` | Float (2) | Stores actual execution time in minutes. Set by testers during execution. |
+
+These are **not** built-in — you must create them as custom fields with the exact names above. TestLink then uses them for time tracking and reporting.
+
+---
+
+## 12. Best Practices
+
+### Do
+
+- **Start small:** Create 3-5 fields first, expand as needed
+- **Use meaningful names:** `browser_type` not `cf1`
+- **Use list types wisely:** 3-7 options per dropdown is ideal
+- **Document what each field means:** Add a description in the label
+- **Set Required for critical fields:** "Environment" might be mandatory
+- **Use Import/Export:** Deploy the same fields across environments
+
+### Don't
+
+- **Don't create 20+ fields:** It clutters the UI and confuses users
+- **Don't change a field's type after creation:** You'll lose data
+- **Don't assign fields to projects you don't use:** Keep it clean
+- **Don't forget to assign:** A field definition alone does nothing — it must be assigned to a test project
+
+---
+
+## Files
+
+| File | Purpose |
+|------|---------|
+| `lib/cfields/cfieldsView.php` | Main view — lists all custom field definitions |
+| `lib/cfields/cfieldsEdit.php` | Create / Edit / Delete custom field definitions |
+| `lib/cfields/cfieldsTprojectAssign.php` | Assign / Unassign fields to test projects |
+| `lib/cfields/cfieldsExport.php` | Export field definitions to XML |
+| `lib/cfields/cfieldsImport.php` | Import field definitions from XML |
+| `lib/functions/cfield_mgr.class.php` | Core class — all business logic and DB operations (3042 lines) |
+| `lib/functions/exec_cfield_mgr.class.php` | Execution-specific custom field logic |
+| `gui/templates/dashio/cfields/` | Dashio theme templates |
+| `gui/javascript/cfield_validation.js` | Client-side validation by type |
+| `install/sql/mysql/testlink_create_tables.sql` | DB schema (lines 98-177) |
