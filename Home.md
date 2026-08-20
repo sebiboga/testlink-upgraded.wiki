@@ -16,6 +16,7 @@
 
 ### 👥 Users & Access Control:
 3. **[Utilizatori și Roluri](Utilizatori-și-Roluri)** - Admin/Manager/Tester/Viewer cu matrice permisiuni
+4. **[Gestionarea Utilizatorilor și Rolurilor (Nou)](Gestionarea-Utilizatorilor-si-Rolurilor-Nou)** - Ecrane moderne: User Mgmt, Role Mgmt, Assign Project/Plan Roles
 
 ### 🏗️ Setup & Configuration:
 4. **[Gestionarea Proiectelor](Gestionarea-Proiectelor)** - Creare proiecte, platforme, build-uri
@@ -47,6 +48,8 @@
 
 ### 📖 Reference & Best Practices:
 20. **[Bune Practici](Bune-Practici)** - Workflow ideal, tips, recommendations, pre-launch checklist
+21. **[Event Viewer](Event-Viewer)** - Monitorizare evenimente în timp real (filtru, chart-uri, ștergere)
+22. **[Gestionarea Utilizatorilor și Rolurilor (Nou)](Gestionarea-Utilizatorilor-si-Rolurilor-Nou)** - User Management, Role Management, Assign Project/Plan Roles
 
 ---
 
