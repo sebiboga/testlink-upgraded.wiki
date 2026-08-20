@@ -8,48 +8,50 @@
 
 ---
 
-## 📚 Documentație Completă (23 Pagini)
+## 📚 Documentație Completă (27 Pagini)
 
 ### 🚀 Inceput (Orientare):
 1. **[Ce este TestLink](Ce-este-TestLink)** - Overview, istoric, cazuri de utilizare
 2. **[Primii Pași](Primii-Pași)** - Autentificare (OAuth + User/Pass + LDAP)
+3. **[Header și Navigare](Header-si-Navigare)** - Selector proiect/plan, sidebar, context propagation
+4. **[Dashboard (Landing Page)](Dashboard)** - Pie chart exec status, bugs, monthly test case growth
 
 ### 👥 Users & Access Control:
-3. **[Utilizatori și Roluri](Utilizatori-și-Roluri)** - Admin/Manager/Tester/Viewer cu matrice permisiuni
-4. **[Gestionarea Utilizatorilor și Rolurilor (Nou)](Gestionarea-Utilizatorilor-si-Rolurilor-Nou)** - Ecrane moderne: User Mgmt, Role Mgmt, Assign Project/Plan Roles
+4. **[Utilizatori și Roluri](Utilizatori-și-Roluri)** - Admin/Manager/Tester/Viewer cu matrice permisiuni
+5. **[Gestionarea Utilizatorilor și Rolurilor (Nou)](Gestionarea-Utilizatorilor-si-Rolurilor-Nou)** - Ecrane moderne: User Mgmt, Role Mgmt, Assign Project/Plan Roles + BFF API
 
 ### 🏗️ Setup & Configuration:
-4. **[Gestionarea Proiectelor](Gestionarea-Proiectelor)** - Creare proiecte, platforme, build-uri
-5. **[Gestionarea Build-urilor](Gestionarea-Build-urilor)** - Versioning, release management, RC/GA
-6. **[Platforme Management](Platforme-Management)** - Testing environments (Windows, macOS, iOS, Android)
-7. **[Câmpuri Personalizate](Campuri-Personalizate)** - Custom metadata fields
+6. **[Gestionarea Proiectelor](Gestionarea-Proiectelor)** - Creare proiecte, platforme, build-uri
+7. **[Gestionarea Build-urilor](Gestionarea-Build-urilor)** - Versioning, release management, RC/GA
+8. **[Platforme Management](Platforme-Management)** - Testing environments (Windows, macOS, iOS, Android)
+9. **[Câmpuri Personalizate](Campuri-Personalizate)** - Custom metadata fields
 
 ### 📝 Test Content Creation:
-8. **[Gestionarea Cazurilor de Test](Gestionarea-Cazurilor-de-Test)** - Scriere, organizare, versioning
-9. **[Keywords și Tags](Keywords-si-Tags)** - Organization cu etichete flexibile
+10. **[Gestionarea Cazurilor de Test](Gestionarea-Cazurilor-de-Test)** - Scriere, organizare, versioning
+11. **[Keywords și Tags](Keywords-si-Tags)** - Organization cu etichete flexibile
 
 ### 📅 Planning & Coordination:
-10. **[Gestionarea Cerințelor](Gestionarea-Cerințelor)** - Requirements lifecycle (creare, tracking, prioritate)
-11. **[Planuri de Test](Planuri-de-Test)** - Creare planuri, atribuire teste, deadline management
-12. **[Adăugare/Înlăturare Test Cases în Planuri](Adaugare-Inlaturare-Test-Cases-in-Planuri)** - Selectare care teste intră în plan
+12. **[Gestionarea Cerințelor](Gestionarea-Cerințelor)** - Requirements lifecycle (creare, tracking, prioritate)
+13. **[Planuri de Test](Planuri-de-Test)** - Creare planuri, atribuire teste, deadline management
+14. **[Adăugare/Înlăturare Test Cases în Planuri](Adaugare-Inlaturare-Test-Cases-in-Planuri)** - Selectare care teste intră în plan
 
 ### ▶️ Execution & Issues:
-13. **[Execuția Testelor](Execuția-Testelor)** - Rulare teste, înregistrare rezultate, retest
-14. **[Gestionarea Bug-urilor și Problemelor](Gestionarea-Bug-urilor-si-Problema)** - Bug lifecycle, linking, severity
+15. **[Execuția Testelor](Execuția-Testelor)** - Rulare teste, înregistrare rezultate, retest
+16. **[Gestionarea Bug-urilor și Problemelor](Gestionarea-Bug-urilor-si-Problema)** - Bug lifecycle, linking, severity
 
 ### 📊 Analysis & Reporting:
-15. **[Cerințe și Trasabilitate](Cerințe-și-Trasabilitate)** - Requirements coverage tracking, traceability matrix
-16. **[Rapoarte](Rapoarte)** - 7 tipuri rapoarte (execution, metrics, coverage, platform, tester, trending)
-17. **[Căutare și Filtrare Avansată](Cautare-si-Filtrare-Avansata)** - Advanced search, saved searches, bulk operations
+17. **[Cerințe și Trasabilitate](Cerințe-și-Trasabilitate)** - Requirements coverage tracking, traceability matrix
+18. **[Rapoarte](Rapoarte)** - 7 tipuri rapoarte (execution, metrics, coverage, platform, tester, trending)
+19. **[Căutare și Filtrare Avansată](Cautare-si-Filtrare-Avansata)** - Advanced search, saved searches, bulk operations
 
 ### 🔗 Integrations & Extensions:
-18. **[Integrări Externe](Integrări-Externe)** - JIRA, GitHub, GitLab, Mantis, Bugzilla auto-sync
-19. **[Pluginuri](Pluginuri)** - Extensii custom, hooks, automații, event-driven architecture
+20. **[Integrări Externe](Integrări-Externe)** - JIRA, GitHub, GitLab, Mantis, Bugzilla auto-sync
+21. **[Pluginuri](Pluginuri)** - Extensii custom, hooks, automații, event-driven architecture
 
 ### 📖 Reference & Best Practices:
-20. **[Bune Practici](Bune-Practici)** - Workflow ideal, tips, recommendations, pre-launch checklist
-21. **[Event Viewer](Event-Viewer)** - Monitorizare evenimente în timp real (filtru, chart-uri, ștergere)
-22. **[Gestionarea Utilizatorilor și Rolurilor (Nou)](Gestionarea-Utilizatorilor-si-Rolurilor-Nou)** - User Management, Role Management, Assign Project/Plan Roles
+22. **[Bune Practici](Bune-Practici)** - Workflow ideal, tips, recommendations, pre-launch checklist
+23. **[Event Viewer](Event-Viewer)** - Monitorizare evenimente în timp real (filtru, chart-uri, ștergere, screenshot)
+24. **[Gestionarea Utilizatorilor și Rolurilor (Nou)](Gestionarea-Utilizatorilor-si-Rolurilor-Nou)** - User Management, Role Management, Assign Project/Plan Roles
 
 ---
 
