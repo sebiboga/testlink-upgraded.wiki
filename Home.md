@@ -1,4 +1,4 @@
-# Bun venit la TestLink Upgraded v1.9.20 📋
+# Bun venit la TestLink Upgraded v2.0.1 📋
 
 **TestLink** este o platformă de management pentru testarea software-ului care ajută echipele de QA să organizeze, să execute și să urmărească testele sistematic.
 
@@ -8,45 +8,57 @@
 
 ---
 
-## 📚 Documentație Completă (23 Pagini)
+## 📚 Documentație Completă (30 Pagini)
 
 ### 🚀 Inceput (Orientare):
 1. **[Ce este TestLink](Ce-este-TestLink)** - Overview, istoric, cazuri de utilizare
 2. **[Primii Pași](Primii-Pași)** - Autentificare (OAuth + User/Pass + LDAP)
+3. **[Header și Navigare](Header-si-Navigare)** - Selector proiect/plan, sidebar, context propagation
+4. **[Dashboard (Landing Page)](Dashboard)** - Pie chart exec status, bugs, monthly test case growth
 
 ### 👥 Users & Access Control:
-3. **[Utilizatori și Roluri](Utilizatori-și-Roluri)** - Admin/Manager/Tester/Viewer cu matrice permisiuni
+5. **[Utilizatori și Roluri](Utilizatori-și-Roluri)** - Admin/Manager/Tester/Viewer cu matrice permisiuni
+6. **[Gestionarea Utilizatorilor și Rolurilor (Nou)](Gestionarea-Utilizatorilor-si-Rolurilor-Nou)** - Ecrane moderne: User Mgmt, Role Mgmt, Assign Project/Plan Roles + BFF API
 
 ### 🏗️ Setup & Configuration:
-4. **[Gestionarea Proiectelor](Gestionarea-Proiectelor)** - Creare proiecte, platforme, build-uri
-5. **[Gestionarea Build-urilor](Gestionarea-Build-urilor)** - Versioning, release management, RC/GA
-6. **[Platforme Management](Platforme-Management)** - Testing environments (Windows, macOS, iOS, Android)
-7. **[Câmpuri Personalizate](Campuri-Personalizate)** - Custom metadata fields
+7. **[Gestionarea Proiectelor](Gestionarea-Proiectelor)** - Creare proiecte, platforme, build-uri
+8. **[Gestionarea Build-urilor](Gestionarea-Build-urilor)** - Versioning, release management, RC/GA
+9. **[Platforme Management](Platforme-Management)** - Testing environments (Windows, macOS, iOS, Android)
+10. **[Câmpuri Personalizate](Campuri-Personalizate)** - Custom metadata fields + exemple reale (e-commerce, banking, cross-browser)
 
 ### 📝 Test Content Creation:
-8. **[Gestionarea Cazurilor de Test](Gestionarea-Cazurilor-de-Test)** - Scriere, organizare, versioning
-9. **[Keywords și Tags](Keywords-si-Tags)** - Organization cu etichete flexibile
+11. **[Gestionarea Cazurilor de Test](Gestionarea-Cazurilor-de-Test)** - Scriere, organizare, versioning
+12. **[Keywords și Tags](Keywords-si-Tags)** - Organization cu etichete flexibile
 
 ### 📅 Planning & Coordination:
-10. **[Gestionarea Cerințelor](Gestionarea-Cerințelor)** - Requirements lifecycle (creare, tracking, prioritate)
-11. **[Planuri de Test](Planuri-de-Test)** - Creare planuri, atribuire teste, deadline management
-12. **[Adăugare/Înlăturare Test Cases în Planuri](Adaugare-Inlaturare-Test-Cases-in-Planuri)** - Selectare care teste intră în plan
+13. **[Gestionarea Cerințelor](Gestionarea-Cerințelor)** - Requirements lifecycle (creare, tracking, prioritate)
+14. **[Planuri de Test](Planuri-de-Test)** - Creare planuri, atribuire teste, deadline management
+15. **[Adăugare/Înlăturare Test Cases în Planuri](Adaugare-Inlaturare-Test-Cases-in-Planuri)** - Selectare care teste intră în plan
 
 ### ▶️ Execution & Issues:
-13. **[Execuția Testelor](Execuția-Testelor)** - Rulare teste, înregistrare rezultate, retest
-14. **[Gestionarea Bug-urilor și Problemelor](Gestionarea-Bug-urilor-si-Problema)** - Bug lifecycle, linking, severity
-
-### 📊 Analysis & Reporting:
-15. **[Cerințe și Trasabilitate](Cerințe-și-Trasabilitate)** - Requirements coverage tracking, traceability matrix
-16. **[Rapoarte](Rapoarte)** - 7 tipuri rapoarte (execution, metrics, coverage, platform, tester, trending)
-17. **[Căutare și Filtrare Avansată](Cautare-si-Filtrare-Avansata)** - Advanced search, saved searches, bulk operations
+16. **[Execuția Testelor](Execuția-Testelor)** - Rulare teste, înregistrare rezultate, retest
+17. **[Gestionarea Bug-urilor și Problemelor](Gestionarea-Bug-urilor-si-Problema)** - Bug lifecycle, linking, severity
 
 ### 🔗 Integrations & Extensions:
-18. **[Integrări Externe](Integrări-Externe)** - JIRA, GitHub, GitLab, Mantis, Bugzilla auto-sync
-19. **[Pluginuri](Pluginuri)** - Extensii custom, hooks, automații, event-driven architecture
+18. **[Issue Tracker Management](Issue-Tracker-Management)** - Integrare GitHub, JIRA, Redmine, Bugzilla, Mantis + exemplu complet GitHub
+19. **[Code Tracker Management](Code-Tracker-Management)** - Integrare GitHub, GitLab, Gitea trasabilitate cod ↔ test
+20. **[Integrări Externe](Integrări-Externe)** - JIRA, GitHub, GitLab, Mantis, Bugzilla auto-sync
+21. **[Pluginuri](Pluginuri)** - Extensii custom, hooks, automații, event-driven architecture
+
+### 📊 Analysis & Reporting:
+22. **[Cerințe și Trasabilitate](Cerințe-și-Trasabilitate)** - Requirements coverage tracking, traceability matrix
+23. **[Rapoarte](Rapoarte)** - 7 tipuri rapoarte (execution, metrics, coverage, platform, tester, trending)
+24. **[Căutare și Filtrare Avansată](Cautare-si-Filtrare-Avansata)** - Advanced search, saved searches, bulk operations
+
+### 🌍 i18n & Modernization:
+25. **[i18n — Localizare](i18n-Localizare)** - 10 limbi, switcher automat, arhitectura tehnica, cum adaugi o limba noua
 
 ### 📖 Reference & Best Practices:
-20. **[Bune Practici](Bune-Practici)** - Workflow ideal, tips, recommendations, pre-launch checklist
+26. **[Bune Practici](Bune-Practici)** - Workflow ideal, tips, recommendations, pre-launch checklist
+27. **[Event Viewer](Event-Viewer)** - Monitorizare evenimente în timp real (filtru, chart-uri, ștergere, screenshot)
+28. **[Developer Guide](Developer-Guide)** - Architecture, codebase, contribution guide
+29. **[REST API Testing](REST-API-Testing)** - API testing guide
+30. **[System Information & Diagnostics](System-Information-Diagnostics)** - System info, logs, troubleshooting
 
 ---
 
@@ -90,10 +102,13 @@
 | Adăugare/Înlăturare Cases | ✅ | Adăugare/Înlăturare Test Cases |
 | Execuție Teste | ✅ | Execuția Testelor |
 | Bug Management | ✅ | Gestionarea Bug-urilor |
+| Issue Tracker | ✅ | Issue Tracker Management |
+| Code Tracker | ✅ | Code Tracker Management |
 | Trasabilitate | ✅ | Cerințe și Trasabilitate |
 | Rapoarte | ✅ | Rapoarte |
 | Căutare | ✅ | Căutare și Filtrare |
 | Integrări | ✅ | Integrări Externe |
+| i18n / Localizare | ✅ | i18n — Localizare |
 | Pluginuri | ✅ | Pluginuri |
 | Best Practices | ✅ | Bune Practici |
 
@@ -126,10 +141,10 @@
 
 ## 🚀 Versiune & Suport
 
-- **TestLink v1.9.20 (Raijing)**
+- **TestLink v2.0.1 [TEST]**
 - **Autentificare:** OAuth (GitHub, GitLab, Google) + Utilizator/Parolă + LDAP
-- **Bază:** MySQL 5.7.24+
-- **PHP:** 7.4+
+- **Bază:** MySQL 5.7.24+ / MariaDB 11.4+
+- **PHP:** 8.1+
 - **Suport:** Contact administrator
 
 ---

@@ -1,0 +1,252 @@
+# Code Tracker Management — Wiki
+
+Code Tracker Management permite integrarea TestLink cu sisteme de control al versiunilor (Git, GitHub, GitLab), legand testele de codul sursa si schimbarile aferente.
+
+**Path:** System > Code Tracker Management  
+**URL:** `gui/templates/codetracker/codetrackerView.html`  
+**Prerequisite:** `codetracker_management` right
+
+---
+
+## Table of Contents
+
+1. [Ce Este Code Tracker Management?](#1-ce-este-code-tracker-management)
+2. [De Ce Este Important?](#2-de-ce-este-important)
+3. [Sisteme Suportate](#3-sisteme-suportate)
+4. [Cum Se Configureaza](#4-cum-se-configureaza)
+5. [Exemplu Practic — GitHub](#5-exemplu-practic--github)
+6. [Diferenta Fata de Issue Tracker](#6-diferenta-fata-de-issue-tracker)
+7. [BFF API](#7-bff-api)
+
+---
+
+## 1. Ce Este Code Tracker Management?
+
+In timp ce Issue Tracker urmareste **bug-uri** (probleme), Code Tracker urmareste **codul sursa** (commit-uri, branch-uri, pull requeste).
+
+```
+Fluxul complet:
+Testare → Gasit bug → Create GitHub Issue (#234)
+  → Developer face fix → Commit abc123 → "Fixes #234"
+  → Pull Request #56 → Review → Merge in main
+  → TestLink vede: commit abc123 inchide issue #234
+  → TestLink: "TC-047 are linked commit abc123 si issue #234 CLOSED"
+```
+
+**Code Tracker completeaza cercul de trasabilitate:**
+
+```
+Requirements ←→ Test Cases ←→ Test Execution ←→ Bug Reports ←→ Source Code
+     ↑                                                              ↑
+     └──────────── Requirements Traceability ───────────────────────┘
+```
+
+---
+
+## 2. De Ce Este Important?
+
+### Trasabilitate Completa
+
+Fara Code Tracker:
+```
+TC-012 esueaza → Bug #45 creat → Developer face fix → ...stoppasecum s-a intamplat?
+```
+
+Cu Code Tracker:
+```
+TC-012 esueaza → Bug #45 creat
+  → Commit "fix: validate card expiry" (abc123)
+  → PR #67 linked la Bug #45
+  → Merge in main
+  → TC-012: "Bug #45 CLOSED by commit abc123 via PR #67"
+  → Testerul stie EXACT ce s-a schimbat
+```
+
+### Pentru Echipe Open Source — GitHub + Git
+
+**GitHub** suporta atat Issue Tracking cat si Code Tracking:
+
+| Ce urmaresti | Unde |
+|-------------|------|
+| **Bug-ul** | GitHub Issues → Issue Tracker |
+| **Codul** | GitHub Commits/PR → Code Tracker |
+
+**Exemplu real — TestLink 2.0.1:**
+```
+Proiect: sebiboga/testlink-upgraded
+Bug: "Header shows login name instead of full name" (#523)
+Fix: commit 54f9dd09a → "feat: i18n 10 locales + fix tabs async + fix #523"
+PR: sebiboga/testlink-upgraded#1
+```
+
+Cu Code Tracker configurat:
+- TestLink stie ca commit-ul `54f9dd09a` a rezolvat issue #523
+- Raportul arata: "TC-15.1 linked to commit 54f9dd09a, issue #523 CLOSED"
+- Testerul poate vedea exact ce cod s-a schimbat
+
+### Pentru DevOps / CI/CD
+
+```
+GitHub Actions workflow:
+  1. Push commit → ruleaza teste automat
+  2. Daca esueaza → creaza issue in GitHub
+  3. Daca trece → marcheaza commit-ul ca "tested"
+  4. TestLink vede statusul automat
+```
+
+---
+
+## 3. Sisteme Suportate
+
+| Sistem | API | Status | Descriere |
+|--------|-----|--------|-----------|
+| **GitHub** | REST | ✅ Activ | Open source + private, cel mai popular |
+| **GitLab** | REST | ✅ Activ | Open source, self-hosted option |
+| **Gitea** | REST | ✅ Activ | Lightweight Git, self-hosted |
+| **Gogs** | REST | ✅ Activ | Ultra-lightweight Git |
+| **Bitbucket** | REST | ✅ Activ | Atlassian ecosystem |
+
+**Ordine in interfata:** GitHub → GitLab → Gitea → Gogs → Bitbucket
+
+---
+
+## 4. Cum Se Configureaza
+
+### Crearea unui Code Tracker
+
+1. Navigheaza la **System > Code Tracker Management**
+2. Click **"+ Create Code Tracker"**
+3. Completeaza:
+
+| Camp | Descriere | Exemplu |
+|------|-----------|---------|
+| **Name** | Nume identificativ | "GitHub - TLU Repository" |
+| **Type** | Tipul de sistem | GitHub REST API |
+| **Server URL** | URL-ul de baza | `https://github.com/` |
+| **API Key** | Token de autentificare | `ghp_xxxxxxxxxxxx` |
+
+### Setup GitHub
+
+1. **Creeaza Personal Access Token:**
+   - GitHub → Settings → Developer settings → Personal access tokens
+   - Scope: `repo`
+   - Copiaza token-ul
+
+2. **Creeaza Code Tracker in TestLink:**
+   ```
+   Name: GitHub - TestLink Repo
+   Type: GitHub REST API
+   Server URL: https://github.com/
+   API Key: ghp_TU_TOKEN_AICI
+   ```
+
+3. **Acum TestLink poate:**
+   - Cauta commit-uri legate de issue-uri
+   - Vede daca un PR a fost merged
+   - Afiseaza statusul build-ului
+   - Link direct la commit/PR din TestLink
+
+---
+
+## 5. Exemplu Practic — GitHub
+
+### Scenariu Complet
+
+**Context:** Testam proiectul sebiboga/testlink-upgraded
+
+```
+1. Ruleaza TC-15.1: "Header Shows Full Name Not Login"
+   → PASSED pe PR #1
+   → TestLink: "TC-15.1 tested on commit 54f9dd09a (PR #1)"
+
+2. Ruleaza TC-13.5: "All 6 Modernized Pages Have Locale Switcher"
+   → FAILED
+   → Creeaza issue: GitHub #12 "Custom Fields page missing locale switcher"
+   → Link: TC-13.5 ↔ GitHub #12
+
+3. Developer face fix:
+   → Commit: "fix: add locale switcher to cfieldsView.html"
+   → PR #2: "Fixes #12"
+   → Merge in main
+
+4. TestLink detecteaza:
+   → Issue #12 CLOSED
+   → Commit linked la TC-13.5
+   → Status: "Retest needed — fix available in commit abc123"
+
+5. Testerul retesteaza TC-13.5:
+   → PASSED
+   → Ciclul se inchide
+```
+
+### Vizualizarea in TestLink
+
+```
+TC-13.5: All Modernized Pages Have Locale Switcher
+  Status: PASSED (retested)
+  Code Links:
+    - Commit 54f9dd09a: "feat: i18n 10 locales" [MERGED]
+    - PR #1: "i18n support" [MERGED]
+  Issue Links:
+    - GitHub #12: "Missing locale switcher on cfields" [CLOSED]
+      Closed by: commit abc123
+```
+
+---
+
+## 6. Diferenta Fata de Issue Tracker
+
+| Aspect | Issue Tracker | Code Tracker |
+|--------|--------------|-------------|
+| **Ce urmareste** | Bug-uri, tichete | Commit-uri, PR-uri, branch-uri |
+| **Cand se foloseste** | La raportarea unui bug | La legarea codului de test |
+| **Exemplu** | "TC-012 esueaza → GitHub #45" | "Fix-ul e in commit abc123" |
+| **Status** | OPEN / CLOSED / IN PROGRESS | MERGED / OPEN / PENDING |
+| **Integrare** | Creare issue din TestLink | Vizualizare commit-uri existente |
+
+**Ambele impreuna** ofera trasabilitate completa:
+
+```
+Test Case (TC-012)
+  ├── Execution: FAILED
+  ├── Issue: GitHub #45 "Payment bug"
+  ├── Code: commit abc123 "Fix payment validation"
+  └── PR: GitHub #67 [MERGED]
+```
+
+---
+
+## 7. BFF API
+
+**Endpoint:** `/api/codetracker/index.php`
+
+| Method | Endpoint | Descriere |
+|--------|----------|-----------|
+| `GET` | `/` | Lista toate code trackerele |
+| `GET` | `/{id}` | Detalii un code tracker |
+| `POST` | `/` | Creaza code tracker nou |
+| `PUT` | `/{id}` | Actualizeaza code tracker |
+| `DELETE` | `/{id}` | Sterge code tracker |
+| `GET` | `/meta/types` | Tipuri disponibile |
+
+### Exemplu — Listare
+
+```bash
+curl -b cookies.txt http://localhost:8082/api/codetracker/index.php
+```
+
+```json
+{
+  "status": "ok",
+  "items": [
+    {
+      "id": 1,
+      "name": "GitHub - TLU Repository",
+      "type": 1,
+      "typeLabel": "github (Interface: rest)",
+      "cfg": "..."
+    }
+  ],
+  "total": 1
+}
+```
