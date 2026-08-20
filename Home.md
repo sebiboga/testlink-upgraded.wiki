@@ -1,4 +1,4 @@
-# Bun venit la TestLink Upgraded v1.9.20 📋
+# Bun venit la TestLink Upgraded v2.0.1 📋
 
 **TestLink** este o platformă de management pentru testarea software-ului care ajută echipele de QA să organizeze, să execute și să urmărească testele sistematic.
 
@@ -131,10 +131,10 @@
 
 ## 🚀 Versiune & Suport
 
-- **TestLink v1.9.20 (Raijing)**
+- **TestLink v2.0.1 [TEST]**
 - **Autentificare:** OAuth (GitHub, GitLab, Google) + Utilizator/Parolă + LDAP
-- **Bază:** MySQL 5.7.24+
-- **PHP:** 7.4+
+- **Bază:** MySQL 5.7.24+ / MariaDB 11.4+
+- **PHP:** 8.1+
 - **Suport:** Contact administrator
 
 ---
