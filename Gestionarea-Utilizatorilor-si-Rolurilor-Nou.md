@@ -350,3 +350,164 @@ Global Role (system-wide, assigned in User Management)
 3. Use **Select All** to quickly check all permissions, then uncheck what you don't need
 4. Click **Save**
 5. The new role appears in all role assignment dropdowns across the system
+
+---
+
+## 7. BFF API Reference
+
+All endpoints use session-based auth (browser cookie), return JSON, and are under `/api/` base URL.
+
+### Users API — `/api/users/`
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/` | List all users (including soft-deleted, `active=2`) |
+| GET | `/meta/roles` | All roles for dropdown (id, name) |
+| GET | `/meta/locales` | Available locale options |
+| GET | `/{id}` | Single user by ID |
+| POST | `/` | Create user |
+| PUT | `/{id}` | Update user fields |
+| PUT | `/{id}/active` | Enable/disable user (`active` field) |
+| DELETE | `/{id}` | Soft-delete user (`active = 2`) |
+
+#### User Object
+
+```json
+{
+  "id": 1,
+  "login": "admin",
+  "firstName": "Admin",
+  "lastName": "User",
+  "email": "admin@example.com",
+  "locale": "en_GB",
+  "active": 1,
+  "globalRoleID": 8,
+  "globalRoleName": "admin",
+  "authentication": "",
+  "expirationDate": "",
+  "creation_ts": "2023-01-01 00:00:00"
+}
+```
+
+#### POST / — Create User
+
+```json
+{
+  "login": "tester1",
+  "firstName": "John",
+  "lastName": "Doe",
+  "email": "john@example.com",
+  "password": "secret123",
+  "globalRoleID": 7,
+  "locale": "en_GB",
+  "active": true
+}
+```
+
+#### PUT /{id}/active — Toggle Active
+
+```json
+{ "active": true }
+```
+
+#### Response
+
+All endpoints return:
+```json
+{ "status": "ok", "item": { ... } }
+// or
+{ "status": "error", "message": "Login already exists", "code": 201 }
+```
+
+#### Error Codes (Create)
+
+| Code | Meaning |
+|------|---------|
+| `E_LOGINEMPTY` | Login cannot be empty |
+| `E_LOGINALREADYEXISTS` | Login already exists |
+| `E_EMAILINVALID` | Invalid email format |
+
+---
+
+### Roles API — `/api/roles/`
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/` | List all roles (with rights, excludes system roles 1-3 from edit) |
+| GET | `/meta/rights` | All available permissions |
+| GET | `/{id}` | Single role |
+| GET | `/{id}/users` | Users assigned to this role |
+| POST | `/` | Create role |
+| PUT | `/{id}` | Update role |
+| DELETE | `/{id}` | Delete role (blocked for roles 1-3) |
+| GET | `/meta/tproject-roles?tproject_id=X` | Project role assignments + available projects |
+| PUT | `/tproject-roles` | Save project role assignments |
+| GET | `/meta/tplan-roles?tproject_id=X&tplan_id=Y` | Plan role assignments + projects + plans |
+| PUT | `/tplan-roles` | Save plan role assignments |
+
+#### Role Object
+
+```json
+{
+  "id": 10,
+  "name": "Custom Role",
+  "description": "A custom role",
+  "rights": [
+    { "id": 1, "name": "mgt_view_events" },
+    { "id": 2, "name": "mgt_users" }
+  ],
+  "isSystem": false
+}
+```
+
+#### POST / — Create Role
+
+```json
+{
+  "name": "Custom Role",
+  "description": "Description here",
+  "rightIDs": [1, 2, 3, 4]
+}
+```
+
+#### PUT /tproject-roles — Save Project Assignments
+
+```json
+{
+  "tproject_id": 1,
+  "assignments": {
+    "5": 7,
+    "6": 8,
+    "7": 0
+  }
+}
+```
+
+`assignments` is `{userId: roleId}`. `0` removes the assignment.
+
+#### PUT /tplan-roles — Save Plan Assignments
+
+```json
+{
+  "tplan_id": 1,
+  "assignments": {
+    "5": 6,
+    "6": 0
+  }
+}
+```
+
+#### System Roles
+
+Roles with `id <= 3` are system roles:
+- `1` — reserved1
+- `2` — reserved2
+- `3` — no rights (default for new users)
+
+System roles **cannot be edited or deleted** via the API.
+
+---
+
+### Event Viewer API — `/api/eventviewer/`
+
+See [Event Viewer Wiki](Event-Viewer) for full documentation.

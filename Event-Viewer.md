@@ -2,6 +2,8 @@
 
 The Event Viewer is a redeveloped, modern screen for real-time monitoring of all system events in TestLink. It replaces the legacy event viewer with a clean HTML+JavaScript interface powered by its own BFF (Backend-for-Frontend) API.
 
+![Event Viewer Screenshot](screenshot-eventviewer.png)
+
 **Path:** System > Event Viewer  
 **URL:** `gui/templates/eventviewer/eventviewer.html`  
 **Prerequisite:** You must be logged in with the `mgt_view_events` right (all users by default).
