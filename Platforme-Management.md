@@ -211,3 +211,45 @@ Legacy (Deprecated):
 ---
 
 **Platforme: Critical pentru release! Verifica totul pe fiecare! 🎯**
+
+---
+
+## Fixed: ArgumentCountError 500 în platforms BFF export la `testproject::getName()` (Issue #534)
+
+**Simptom.** `GET /api/platforms/index.php/export?tproject_id=<id real>` **fără**
+parametrul `filename` întorcea HTTP 500 (`ArgumentCountError: Too few arguments
+to function testproject::getName()`). Ramura de nume de fișier implicit din
+exportul BFF de platforme era complet nefuncțională pentru orice consumator
+direct al API-ului. Ecranul **Platform Management** nu era afectat vizibil,
+pentru că modalul de export trimite întotdeauna un `filename`.
+
+**Cauza root.** `api/platforms/index.php:369` apela
+```php
+$tname = str_ireplace(" ", "", $tproject_mgr->getName($tproject_id));
+```
+— apel de instanță — dar în acest codebase `testproject::getName(&$dbh, $id)`
+(librărie: `lib/functions/testproject.class.php:4282`) este **static** și
+primește mai întâi handler-ul de bază de date; apelul de instanță transmite un
+singur argument, deci PHP 8 aruncă `ArgumentCountError`. Exact același tipar ca
+bug-ul din keywords BFF reparat în issue #531.
+
+**Abordarea fix-ului.** Apelul a fost schimbat în apel static corect:
+```php
+$tname = str_ireplace(" ", "", testproject::getName($db, $tproject_id));
+```
+Alternative respinse: wrapper de instanță nou în clasa `testproject` (dublă
+mentenanță pentru același query) sau duplicarea SQL-ului în BFF (pierde sursa
+unică de adevăr). Soluția aleasă reproduce 1:1 fix-ul deja validat din
+`api/keywords/index.php:138`, deci comportamentul este consistent între cele
+două BFF-uri și identic cu legacy `platformsExport.php doExport()`
+(`<NumeProiectFărăSpații>-platforms.xml`).
+
+**Stare.** Fix livrat pe branch-ul `sebiboga` (commit `1c2fac63b`). Verificat
+cap-coadă: export fără `filename` → HTTP 200 cu
+`Content-Disposition: filename="DemoProject-platforms.xml"`; export cu
+`filename=custom.xml` → numele custom păstrat; export cu platforme definite
+produce documentul ADODB_XML legacy (`<platforms><platform>…<is_open>`); butonul
+**Export Platforms** din UI funcționează (HTTP 200); rutele surioare
+(list/create/delete) re-testate OK; Event Viewer fără erori noi.
+
+![Platform Management screen after the #534 fix](platforms-view-issue534-fixed.png)
