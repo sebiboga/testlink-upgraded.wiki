@@ -6,6 +6,8 @@ Custom Fields allow you to extend TestLink's built-in data model by adding your 
 **URL:** `gui/templates/cfields/cfieldsView.html` · `gui/templates/cfields/cfieldsAssignView.html`  
 **Prerequisite:** `cfield_management` or `cfield_view` right
 
+![Assign Custom Fields](screenshot-cfields-assign.png)
+
 ---
 
 ## Table of Contents
@@ -277,6 +279,8 @@ Custom field **definitions** are global. To make a field available in a specific
 6. Click **Assign** (or **Save Changes** to update order/location/flags)
 
 ### Editing a Field from the Assignment Screen
+
+![Edit Custom Field modal](screenshot-cfields-edit-modal.png)
 
 Clicking a **field name** in either table (Assigned or Available) opens the same **Edit modal** used by *Define Custom Fields* — pre-filled with that field's data (label, type, node type, possible values, enable-on flags).
 
