@@ -140,3 +140,4 @@ $actions->tcQuickSearch = "/gui/templates/search/searchQuickView.html?{$ctx}";
 
 ## Screenshots
 ![Quick Search screen](screenshot-quick-search-view.png)
+![Quick Search results](screenshot-quick-search-results.png)
