@@ -91,6 +91,7 @@ The sidebar is a collapsible rail with icon-based navigation. Sections expand on
 | **Execution** | gamepad | Execute tests, Assign execution, My assignments |
 | **Reports** | chart | Metrics dashboard |
 | **Plugins** | puzzle | Installed plugins, Plugin management |
+| **Documentation** | book | User manual, Installation manual, File formats, Excel import, FCKEditor config, BTS howto, GitHub wiki |
 
 ### System Section — User Management Links
 
@@ -106,6 +107,31 @@ Under **System**, users with `user_mgmt` right see:
 ### Collapsing the Sidebar
 
 Click the hamburger icon (top-left) to collapse the sidebar to an icon-only rail. Hovering over an icon temporarily expands it. The state is remembered via cookie.
+
+### Fixed: E_WARNING "Undefined array key documentation" (Issue #532)
+
+**Symptom.** Every shell page load logged
+`E_WARNING Undefined array key "documentation"` from the compiled `aside.tpl`
+(visible in the Event Viewer after any login + main page load).
+
+**Root cause.** `aside.tpl` reads `$gui->activeMenu.documentation` to set the CSS
+class of the Documentation section header, but `getFirstLevelMenuStructure()`
+in `lib/functions/common.php` — the single source of every `activeMenu` /
+`showMenu` map built by `setSystemWideActiveMenuOFF()`, `getMenuVisibility()`
+and `initUserEnv()` — did not define a `documentation` key. PHP 8 treats the
+missing array key as a warning, which TestLink records in the `events` table.
+
+**Fix approach.** Rather than guarding each template reference with `isset()`
+(or assigning the property per controller, which would have to be repeated in
+every page), the key was added once at the source:
+`'documentation' => false` in `getFirstLevelMenuStructure()`. All menu maps now
+carry the key with an empty value when inactive — exactly how the other ten
+first-level entries behave — so the template renders `class=""` instead of
+triggering a warning. Alternatives rejected: template-level `isset()` guards
+(leave the data model incomplete; every future consumer of `activeMenu` would
+need its own guard) and per-controller assignment (easy to miss on new pages).
+
+![Sidebar with Documentation section expanded](screenshot-aside-documentation-issue532.png)
 
 ---
 
