@@ -513,3 +513,25 @@ Si adauga cheia in toate fisierele JSON.
 | Custom Fields | `cf.*` | 18 | `cf.label`, `cf.type`, `cf.createCustomField` |
 | Tabs | `tab.*` | 4 | `tab.userManagement`, `tab.roleManagement` |
 | Messages | `*.msg.*` | 12 | `profile.msg.profileUpdated`, `role.error.save` |
+
+---
+
+## 11. Validarea Bundle-urilor (Lint Guard)
+
+Editările paralele ale bundle-urilor (agenți CI) pot scrie blocuri de
+traducere în fișierul greșit — incidentul #543 (pt.json conținea română,
+ro.json rusa, ru.json chineză) a produs exact acest simptom.
+
+**Guard:** `tools/lint_i18n.py` validează toate cele 10 bundle-uri:
+
+```bash
+python3 tools/lint_i18n.py          # erori = contaminare de script/JSON invalid
+python3 tools/lint_i18n.py --strict # + paritatea cheilor vs en.json devine eroare
+```
+
+Verificări: JSON valid; paritate chei vs `en.json`; caractere chirilice în
+afara lui `ru.json`; kana în afara lui `ja.json`; CJK în afara lui
+`ja/zh.json`; diacritice românești (ă ș ț) în afara lui `ro.json`.
+
+Rulează-l **înainte de fiecare commit** care atinge `gui/templates/i18n/*.json`.
+Detalii: [i18n-Locale-Bundle-Fix](i18n-Locale-Bundle-Fix.md).
