@@ -273,3 +273,37 @@ STATUS Keywords (Current state):
 ---
 
 **Keywords: Simple dar powerful pentru organizare! 🎯**
+
+---
+
+## Fixed: ArgumentCountError 500 în keywords BFF la `testproject::getName()` (Issue #531)
+
+**Simptom.** `GET /api/keywords/index.php?tproject_id=<id real>` întorcea HTTP 500
+(`ArgumentCountError: Too few arguments to function testproject::getName()`) de
+fiecare dată când proiectul exista, iar ecranul **Keyword Management** nu își
+încărca tabelul. Cererile cu `tproject_id=0` treceau prin validarea timpurie
+(HTTP 400), ceea ce a mascat bug-ul.
+
+**Cauza root.** `api/keywords/index.php` (linia ~138) apela
+`$tproject_mgr->getName($tproject_id)` — apel de instanță — dar în acest
+codebase `testproject::getName(&$dbh, $id)` este **static** și primește mai
+întâi handler-ul de bază de date; apelul de instanță transmite un singur
+argument, deci PHP 8 aruncă `ArgumentCountError`.
+
+**Abordarea fix-ului.** Apelul a fost schimbat în apel static corect:
+```php
+'name' => testproject::getName($db, $tproject_id),
+```
+Alternative respinse: adăugarea unei metode de instanță wrapper (dublă
+mentenanță pentru același query) sau duplicarea logicii SQL în BFF (pierde
+sursa unică de adevăr din clasa `testproject`). Notă: același tipar greșit
+există și în `api/platforms/index.php:369` (export fără parametrul `filename`)
+și a fost raportat separat în issue #534.
+
+**Stare.** Corecția a ajuns pe branch-ul `sebiboga` prin commit-ul `e9da5834c`
+(înlocuind apelul greșit introdus în `626e03ac5`). Rularea curentă a re-verificat
+cap-coadă: listare HTTP 200 cu numele proiectului, creare/ștergere keyword,
+ecranul UI încărcat corect, Event Viewer curat (un E_WARNING pre-existent,
+nelegat de acest fix, a fost raportat separat în issue #533).
+
+![Keyword Management screen after the #531 fix](keywords-view-issue531-fixed.png)
