@@ -1,295 +1,101 @@
-# Inventory Management - Test Data Management 📦
+# Inventory Management — Modernized Screen
 
-## Ce este Inventory?
+**Path:** ASIDE menu > Projects > *Inventory management*
+**URL:** `gui/templates/inventory/inventoryView.html?tproject_id=<id>&tplan_id=<id>`
+**BFF API:** `api/inventory/index.php` (session-based auth, JSON I/O)
+**Prerequisite:** the test project must have *Enable Inventory* checked
+(`options.inventoryEnabled`) **and** the user must hold `project_inventory_view`
+(the ASIDE link is hidden otherwise — see grant normalization fix for issue #535).
+**Replaces:** legacy `lib/inventory/inventoryView.php` (ExtJS grid) +
+`getInventory.php` + `setInventory.php` + `deleteInventory.php` +
+`lib/ajax/getUsersWithRight.php` (owner combo source). All writes go through
+TestLink's own `tlInventory` class, so validation semantics are identical to 1.9.20.
 
-**Inventory** este sistemul de gestiune al **datelor de test** pe care le folosești la execuție.
+![Inventory list](screenshot-inventory-view.png)
 
-```
-Inventory = Repository de Test Data
+---
 
-Exemple:
-├─ Test Accounts (user@test.com / pass123)
-├─ Test Credit Cards (4111-1111-1111-1111)
-├─ Test Data Sets (customers, products, orders)
-├─ Test Environments (URLs, API endpoints)
-├─ Test Credentials (admin/admin)
-└─ Sample Files (PDFs, CSVs pentru upload)
-```
+## What it does
 
-## De ce E Important Inventory?
+Manages the device/hardware inventory of a test project (servers, switches,
+test machines). One row per device with:
 
-```
-Fără Inventory:
-├─ Testerii creează ad-hoc test data
-├─ Inconsistență între teste
-├─ Forget ce accounts au fost folosite
-├─ Data corruption risk
-└─ Duplicate/conflicting test data
+| Column | Notes |
+|--------|-------|
+| Host name | required, max 255 chars, unique per project (case-insensitive) |
+| IP Address | optional, IPv4 with octet range check, unique per project when set |
+| Purpose | free text, max 2000 chars |
+| Hardware | free text, max 2000 chars |
+| Owner | user holding `project_inventory_view`; defaults to the logged-in user on create; "(no owner)" entry allowed |
+| Notes | free text, max 2000 chars |
 
-Cu Inventory:
-├─ Centralized test data management
-├─ Consistent across all testers
-├─ Reusable data sets
-├─ Clean, organized, documented
-└─ Easy to refresh between test runs
-```
+## Actions
 
-## Tipuri de Test Data în Inventory
+- **Create Device** (toolbar, `project_inventory_management` right): opens the
+  "Define a device data" modal.
+- **Edit**: click the device name or double-click the row — same modal prefilled.
+- **Delete** (row trash icon + confirm dialog): removes the device; both create
+  and delete write AUDIT events (`audit_inventory_created` / `audit_inventory_deleted`),
+  exactly like the legacy screen.
 
-### 1. Test Accounts
+![Create/Edit device modal](screenshot-inventory-modal.png)
 
-```
-Test Account: Banking App
+![Delete confirmation](screenshot-inventory-delete.png)
 
-Username: testuser@example.com
-Password: SecureTest123!
-Account Type: Checking
-Balance: $10,000
-Status: Active
-Notes: "Use for login, transfers, payments tests"
-```
+## Validation (legacy parity via `tlInventory::checkInventoryData()`)
 
-### 2. API Test Credentials
+| Condition | Server code | UI message |
+|-----------|-------------|------------|
+| empty name | -2 | "The device cannot have an empty name." |
+| duplicate name (case-insensitive) | -1 | "A device with this name already exists in the project." |
+| duplicate IP | -4 | "A device with this IP address already exists in the project." |
+| DB write failure | -8 | generic DB error message |
+| malformed IPv4 (client-side) | — | "Must be a numeric IP address (e.g. 192.168.0.1)." |
 
-```
-API Endpoint: https://api.banking.app
-API Key: test_key_abc123def456
-API Secret: test_secret_xyz789
-Rate Limit: 1000 requests/hour
-Sandbox Mode: Yes
-Notes: "For integration testing"
-```
+## Permissions
 
-### 3. Test Data Sets
+| Right | Effect |
+|-------|--------|
+| `project_inventory_view` | see the grid (BFF enforces on GET; legacy leaked reads, the BFF is stricter) |
+| `project_inventory_management` | Create/Edit/Delete; BFF returns `403 NO_RIGHTS` otherwise |
 
-```
-Dataset: Customer Data
+Users without the view right who open the URL directly get an in-place
+"no appropriate rights" message instead of the grid; the Create button is hidden
+for view-only users.
 
-Customers:
-├─ ID: CUST-001
-│  ├─ Name: John Doe
-│  ├─ Email: john@test.com
-│  └─ Address: 123 Main St
-│
-├─ ID: CUST-002
-│  ├─ Name: Jane Smith
-│  ├─ Email: jane@test.com
-│  └─ Address: 456 Oak Ave
-│
-└─ ID: CUST-003
-   ├─ Name: Bob Wilson
-   ├─ Email: bob@test.com
-   └─ Address: 789 Pine Rd
-```
+## BFF endpoints
 
-### 4. Test Files
+| Method & path | Purpose |
+|---------------|---------|
+| `GET /?tproject_id=N` | device list (+ owner login, rights, inventoryEnabled flag, current user id) |
+| `GET /owners?tproject_id=N` | users with `project_inventory_view` + "(no owner)" entry (`getUsersWithRight.php` parity) |
+| `POST /` | create device (`tlInventory::setInventory`, machineID=0) |
+| `PUT /{id}` | update device |
+| `DELETE /{id}?tproject_id=N` | delete device (`tlInventory::deleteInventory`) |
 
-```
-Test Files for Upload:
+## i18n
 
-PDF Files:
-├─ invoice_sample.pdf (500KB)
-├─ contract_sample.pdf (1MB)
-└─ report_sample.pdf (2MB)
+All labels/messages/placeholders use `inv.*` keys added to **all 10 locale
+bundles** (`en, ro, de, es, fr, it, ja, pt, ru, zh`), applied through the
+client-side `TLi18n` module with live locale switcher support.
 
-CSV Files:
-├─ customers_import.csv (100 rows)
-├─ products_import.csv (500 rows)
-└─ transactions_import.csv (1000 rows)
+## Testing
 
-Images:
-├─ logo_test.png (100x100)
-├─ banner_test.jpg (1920x1080)
-└─ avatar_test.gif (200x200)
-```
+Suite 30 in `tmp/TLU_Test_Cases.md`: 17/17 PASS (CRUD, validation matrix,
+dblclick edit, search, locale switch, permission paths, Event Viewer clean).
 
-## Creare Inventory Item
+---
 
-**Cine poate:** Administrator, Project Manager
+# Inventory - Test Data Management 📦 (concept)
 
-### Pași:
+**Inventory** este sistemul de gestiune al **datelor de test** pe care le folosești la execuție:
+test accounts, API credentials, data sets, medii de test (URL-uri, endpoint-uri),
+credențiale și fișiere sample. Ecranele modernizate 2.0.1 gestionează *dispozitivele*
+(servere, switch-uri, mașini de test) ale proiectului; principiile de mai jos rămân valabile:
 
-1. Mergi la **Proiect → Inventory**
-2. Apasă **Adaugă Nou**
-3. Selectează tip:
-   - Test Account
-   - API Credentials
-   - Test Data Set
-   - Test File
-   - Other
-
-4. Completează detalii:
-
-| Camp | Descriere |
-|------|-----------|
-| **Nume** | Identificator clar |
-| **Tip** | Account, API, Data, File |
-| **Descriere** | Context și folosire |
-| **Valoare** | Data actual (account, password, etc) |
-| **Status** | Active / Inactive |
-| **Notes** | Observații, precauții |
-
-5. Apasă **Salvează**
-
-### Exemplu: Creare Test Account
-
-```
-Nume: BankingApp_TestUser_001
-Tip: Test Account
-Descriere: Basic user for login and transfer tests
-Status: Active
-
-Details:
-├─ Username: testuser.001@banking.app
-├─ Password: SecurePass123!
-├─ Account Balance: $5,000
-├─ Account Type: Checking
-├─ Permissions: Standard User
-└─ Notes: "Created 2024-02-10. Do not modify."
-```
-
-## Organizare Inventory
-
-Structura logică:
-
-```
-Inventory/
-
-Banking App:
-├─ Accounts
-│  ├─ Admin Account
-│  ├─ Regular User Account
-│  └─ Limited User Account
-│
-├─ API Credentials
-│  ├─ Production (disabled)
-│  ├─ Staging
-│  └─ Development
-│
-└─ Test Data
-   ├─ Customers (100)
-   ├─ Products (50)
-   └─ Transactions (1000)
-
-E-Commerce:
-├─ Accounts
-│  ├─ Buyer Accounts (10)
-│  └─ Seller Accounts (5)
-│
-├─ Test Data
-│  ├─ Products (500)
-│  ├─ Categories (20)
-│  └─ Orders (100)
-│
-└─ Test Files
-   ├─ Product Images
-   └─ Import CSVs
-```
-
-## Refresh Test Data
-
-Periodically, trebuie să refreshezi data (reset):
-
-```
-Inventory Refresh Procedure:
-
-1. BACKUP current data
-2. DELETE used/corrupted data
-3. RECREATE fresh test accounts
-4. VERIFY all data is valid
-5. DOCUMENT changes
-
-Schedule:
-├─ Monthly: Full refresh
-├─ Weekly: Account reset
-├─ Daily: Cleanup after test runs
-```
-
-## Version Control
-
-Track changes pe Inventory:
-
-```
-Inventory Item: TestUser_001
-
-Version 1 (2024-01-10):
-├─ Created
-├─ Username: testuser001@test.com
-└─ Balance: $10,000
-
-Version 2 (2024-01-20):
-├─ Updated password
-├─ Password: NewSecure123!
-└─ Balance: $10,000 (reset)
-
-Version 3 (2024-02-05):
-├─ Updated balance
-└─ Balance: $15,000 (new test data)
-
-Current: Version 3
-```
-
-## Access Control
-
-Chi poate accesa care test data?
-
-```
-Inventory Item: AdminCredentials
-
-Access:
-├─ Admin: Read/Write
-├─ Manager: Read/Write
-├─ Tester: Read Only
-└─ Guest: No Access
-
-Sensitive Data:
-├─ Password: Encrypted
-├─ API Key: Masked display
-└─ Secret: Hidden
-```
-
-## Security Best Practices
-
-✅ **DO:**
-- **Encrypt** sensitive data (passwords, keys)
-- **Mask** display (show only last 4 digits)
-- **Version** track all changes
-- **Rotate** test credentials regularly
-- **Audit** who accessed what
-- **Isolate** test data from production
-
-❌ **DON'T:**
-- Nu folosi production data în inventory
-- Nu share passwords în plain text
-- Nu lăsa credentials în files
-- Nu hardcode data în tests
-- Nu uita să refresh între runs
-
-## Backup & Disaster Recovery
-
-```
-Inventory Backup Schedule:
-
-Daily:
-├─ Backup all test data
-├─ Time: 2 AM
-└─ Retention: 7 days
-
-Weekly:
-├─ Full backup
-├─ Time: Sunday midnight
-└─ Retention: 4 weeks
-
-Monthly:
-├─ Archive backup
-├─ Time: 1st of month
-└─ Retention: 12 months
-
-Recovery:
-├─ Time to restore: < 1 hour
-├─ RTO: < 2 hours (Recovery Time Objective)
-└─ RPO: < 1 day (Recovery Point Objective)
-```
+- Centralizează datele de test — consistență între testeri, refolosire, refresh ușor între rulări.
+- Nu folosi date de producție; rotește credențialele; mască valorile sensibile.
+- Documentează fiecare item (scop, hardware, note) și urmărește schimbările prin audit trail.
 
 ---
 
