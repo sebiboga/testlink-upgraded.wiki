@@ -2,8 +2,8 @@
 
 Custom Fields allow you to extend TestLink's built-in data model by adding your own metadata fields to test cases, test plans, requirements, builds, and test suites. This is one of TestLink's most powerful yet underused features — it lets you track project-specific information without modifying the core schema.
 
-**Path:** System > Define Custom Fields  
-**URL:** `gui/templates/cfields/cfieldsView.html`  
+**Path:** System > Define Custom Fields · Projects > Assign Custom Fields  
+**URL:** `gui/templates/cfields/cfieldsView.html` · `gui/templates/cfields/cfieldsAssignView.html`  
 **Prerequisite:** `cfield_management` or `cfield_view` right
 
 ---
@@ -226,25 +226,27 @@ When creating a custom field, you choose **when** it appears:
 
 **Path:** System > Define Custom Fields > **Create**
 
+The modern screen (`cfieldsView.html`) opens creation in a **modal dialog** — no page navigation, the list refreshes after save.
+
 ### Form Fields
 
 | Field | Required | Description |
 |-------|----------|-------------|
-| **Name** | Yes | Internal identifier (unique, e.g., `browser_type`) |
+| **Name** | Yes | Internal identifier (unique, e.g., `browser_type`) — **read-only when editing** an existing field |
 | **Label** | Yes | Display label on UI (e.g., "Browser Type") |
-| **Available On** | Yes | Entity type — **locked after creation** if field is in use |
-| **Type** | Yes | Field type — **locked after creation** if field is in use |
+| **Available On** | Yes | Entity type (test case, test plan, requirement...) |
+| **Type** | Yes | Field type (string, list, date...) |
 | **Possible Values** | For list/checkbox/radio | Pipe-separated values: `Chrome|Firefox|Safari` |
 | **Enable On** | Yes | Where the field can be edited: Design, Execution, or Testplan Design |
-| **Show On Execution** | Yes | Show as read-only on execution (hidden if Enable on Execution is set) |
 
 ### Buttons
 
 | Button | Action |
 |--------|--------|
-| **Add** | Create the field definition |
-| **Add & Assign to Current Project** | Create and immediately link to the active test project |
-| **Cancel** | Return to the list |
+| **Save** | Create the field (or update it, when editing) via `POST`/`PUT /api/cfields/` |
+| **Cancel** | Close the modal without saving |
+
+> **Editing:** click the field name in the table — the same modal opens pre-filled, with Name locked (it is the unique identifier). Saving issues a `PUT /api/cfields/{id}` request; no full-page reload happens.
 
 ---
 
@@ -252,7 +254,8 @@ When creating a custom field, you choose **when** it appears:
 
 Custom field **definitions** are global. To make a field available in a specific test project, you must **assign** it.
 
-**Path:** System > Define Custom Fields > Assign (or Projects > Custom Fields Assignment)
+**Path:** Projects > Assign Custom Fields  
+**URL:** `gui/templates/cfields/cfieldsAssignView.html`
 
 ### Assignment Options
 
@@ -271,7 +274,17 @@ Custom field **definitions** are global. To make a field available in a specific
 3. Select the test project from the dropdown
 4. Check the fields you want to assign
 5. Set Active, Required, Order, and Location
-6. Click **Assign** (or **Display Attributes** to update order/location)
+6. Click **Assign** (or **Save Changes** to update order/location/flags)
+
+### Editing a Field from the Assignment Screen
+
+Clicking a **field name** in either table (Assigned or Available) opens the same **Edit modal** used by *Define Custom Fields* — pre-filled with that field's data (label, type, node type, possible values, enable-on flags).
+
+- The modal lives inside the assignment screen, so you **stay in context**: no navigation to the legacy page, sidebar and navbar remain visible.
+- **Save** issues `PUT /api/cfields/{id}` and refreshes both tables (a "Changes saved" toast confirms it).
+- **Cancel** closes the modal; unsaved assignment edits (order/location/flags) are kept.
+
+> Before this modernization the name links jumped to the legacy `lib/cfields/cfieldsEdit.php` screen with `target="_top"`, which replaced the whole shell — the modal removes that jump entirely.
 
 ---
 
@@ -406,8 +419,9 @@ These are **not** built-in — you must create them as custom fields with the ex
 | File | Purpose |
 |------|---------|
 | `gui/templates/cfields/cfieldsView.html` | Modernized Dashio HTML page — DataTable, Create/Edit/Delete modals, i18n |
-| `api/cfields/index.php` | BFF API — GET/POST/PUT/DELETE + meta endpoints |
-| `lib/cfields/cfieldsEdit.php` | Legacy PHP page (still used for import/export) |
+| `gui/templates/cfields/cfieldsAssignView.html` | Modern assignment screen — link/unlink, order, location, flags + **edit modal** for field definitions |
+| `api/cfields/index.php` | BFF API — GET/POST/PUT/DELETE + meta + assignment endpoints |
+| `lib/cfields/cfieldsEdit.php` | Legacy PHP page (kept for import/export flows) |
 | `lib/cfields/cfieldsTprojectAssign.php` | Assign / Unassign fields to test projects |
 | `lib/cfields/cfieldsExport.php` | Export field definitions to XML |
 | `lib/cfields/cfieldsImport.php` | Import field definitions from XML |
