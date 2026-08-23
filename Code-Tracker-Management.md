@@ -250,3 +250,37 @@ curl -b cookies.txt http://localhost:8082/api/codetracker/index.php
   "total": 1
 }
 ```
+
+---
+
+## 8. Format Configuratie (XML) si Depanare — Issue #432
+
+**Fix (aug 2026):** campul *Configuration* accepta EXCLUSIV XML valid. Un URL simplu
+(`https://github.com/user/repo.git`) este respins — interfetele parsheaza configuratia
+cu SimpleXML si asteapta taguri `<uribase>` / `<apikey>`.
+
+### Formatul corect
+
+```xml
+<codetracker>
+  <uribase>https://git.example.com/</uribase>
+  <apikey>your-token</apikey>
+</codetracker>
+```
+
+De la fix, modala de creare/editare afiseaza permanent text de ajutor + exemplul de mai
+sus sub camp (`ct.cfgHelp`), iar un config care nu incepe cu `<` este blocat client-side
+cu mesaj prietenos localizat (`ct.validation.xmlFormat`), fara sa mai ajunga pe server.
+
+![Eroarea vaga inainte de fix](issue-432-before.png)
+
+### Defecte backend reparate in acelasi pass
+
+| Defect | Simptom inainte | Dupa fix |
+|--------|-----------------|----------|
+| `tlCodeTracker::create()` isi suprascria starea de eroare cu rezultatul lui `checkXMLCfg` | nume duplicat + cfg valid ⇒ HTTP 200 "ok" cu item fantoma gol, nimic insertuit | `name already exists`, HTTP 400 |
+| `checkXMLCfg()` testa rezultatul SimpleXML prin truthiness | `<codetracker></codetracker>` (radacina goala) respins ca XML invalid, fara niciun detaliu libxml | acceptat corect (`$cfg === false`) |
+
+![Mesaj prietenos dupa fix](issue-432-after.png)
+
+Detalii complete: [Issue #432](https://github.com/sebiboga/testlink-upgraded/issues/432).
