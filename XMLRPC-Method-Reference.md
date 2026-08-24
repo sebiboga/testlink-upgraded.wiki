@@ -103,7 +103,7 @@ params, with default/behavior noted when relevant.
 | `getFirstLevelTestSuitesForTestProject` | devKey, testprojectid | top-level suites | Error `TPROJECT_IS_EMPTY` if the project has none. |
 | `getTestSuiteAttachments` | devKey, testsuiteid | attachment map | Same shape as `getTestCaseAttachments`. |
 | `getTestSuiteCustomFieldDesignValue` | devKey, customfieldname, testprojectid, testsuiteid | value | |
-| `updateTestSuiteCustomFieldDesignValue` | devKey, testprojectid, testsuiteid, customfields (map) | array of `{status,msg}` per field | **Looks like a real bug, not live-verified:** the `return` statement sits *inside* the `foreach` over custom fields, so only the first field's result is ever returned even when several were passed in one call. Compare with `updateBuildCustomFieldsValues` below, which returns after the loop correctly. |
+| `updateTestSuiteCustomFieldDesignValue` | devKey, testprojectid, testsuiteid, customfields (map) | array of `{status,msg}` per field | **FIXED in #460, live-verified:** the `return` used to sit *inside* the `foreach` over custom fields (only the first field processed/reported). Now returns after the loop, matching `updateBuildCustomFieldsValues`. See [Bugfix-Issue-460](Bugfix-Issue-460-TestSuiteCFDesignValue-EarlyReturn). |
 
 ## Test Plans
 
@@ -221,11 +221,11 @@ observation before being traced and fixed).
    Reads alarmingly but is harmless: every success path already returns
    earlier through a separate check, so this line is only ever reached
    when the real `$status_ok` is false anyway.
-4. **`updateTestSuiteCustomFieldDesignValue`** returns from *inside* its
-   `foreach` loop over custom fields, so only the first field's result is
-   ever reported even when multiple were passed in one call. This one
-   looks like a genuine functional bug, not just cosmetic - worth testing
-   with 2+ custom fields in a single call.
+4. **`updateTestSuiteCustomFieldDesignValue`** returned from *inside* its
+   `foreach` loop over custom fields, so only the first field's result was
+   ever reported even when multiple were passed in one call -
+   **FIXED in #460, live-verified** (see
+   [Bugfix-Issue-460](Bugfix-Issue-460-TestSuiteCFDesignValue-EarlyReturn)).
 5. **`getTestSuite`** builds its permission-check context from an
    undefined `$dummy` variable (the loaded project is actually held in
    `$tproj`), so the real project id never reaches `userHasRight()`; separately,
