@@ -40,7 +40,7 @@ paths the push also happened but stayed invisible because callers return
 3. Blast radius: 8 public methods call the helper — `getLastExecutionResult`,
    `getAllExecutionsResults`, `reportTCResult`, `getTestCaseAssignedTester`,
    `getTestCaseBugs`, `manageTestCaseExecutionTask`, `getRequirements`,
-   `getExecutionSet`. No code anywhere reads individual `$errors[]`
+   `getExecutionSet` (7 public, 1 private helper). No code anywhere reads individual `$errors[]`
    entries internally, so nothing depended on the dump.
 
 ## Approach — why this fix
