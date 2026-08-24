@@ -74,7 +74,7 @@ params, with default/behavior noted when relevant.
 | `updateTestCase` | devKey, testcaseexternalid + many optionals (version, testcasename, summary, preconditions, steps, importance, executiontype, status, estimatedexecduration, user) | `{status_ok,msg,operation}` / error | Blocks a rename to a duplicate name before applying other fields. If the version has already been executed, additionally requires `testproject_edit_executed_testcases`. |
 | `createTestCaseSteps` | devKey, (testcaseexternalid OR testcaseid), version `[opt, default last active]`, action (`create`/`update`/`push` - **push not implemented**), steps (array of `{step_number,actions,expected_results,execution_type}`) | result info | Requires `mgt_modify_tc`. |
 | `deleteTestCaseSteps` | devKey, testcaseexternalid, version `[opt]`, steps (array of step_number ints) | result info | Requires `mgt_modify_tc`. |
-| `setTestCaseExecutionType` | devKey, testcaseexternalid, version, testprojectid, executiontype | `[args,debug]` / error | Not live-verified: its "missing required parameter" message names `customfields` instead of `executiontype` when the param is omitted (copy-paste from a neighboring method). |
+| `setTestCaseExecutionType` | devKey, testcaseexternalid, version, testprojectid, executiontype | `[args,debug]` / error | FIXED (#458): its "missing required parameter" message used to name `customfields` instead of `executiontype`; now live-verified correct (Suite 458 6/6 PASS). |
 | `setTestCaseTestSuite` | devKey, testcaseexternalid, testsuiteid | success struct / error | Raw SQL move of the test case to a new parent; blocked if the target suite is in a different project. Not live-verified: builds its message prefix from `$ret['operation']`, but `$ret` was populated as an indexed array (`$ret[0]['operation']`) so the real value is unreachable and the prefix silently becomes `"() - "`. |
 | `getTestCaseAttachments` | devKey, (testcaseid OR testcaseexternalid), version `[opt, default latest]` | map of attachment id -> `{id,name,file_type,title,date_added,content(base64)}` | |
 | `getFullPath` | devKey, nodeID (int OR array of ints) | map of nodeID -> path | Nodes that can't be found return `null` for that key rather than erroring (by design). |
@@ -213,9 +213,9 @@ observation before being traced and fixed).
    undefined constant), which is why they got fixed; the ones listed here
    are purely cosmetic message loss. Worth a dedicated grep-and-fix pass
    rather than one-off patches.
-2. **`setTestCaseExecutionType`** builds its "missing required parameter"
-   message with the wrong param name (`customfields` instead of
-   `executiontype`).
+ 2. **`setTestCaseExecutionType`** built its "missing required parameter"
+    message with the wrong param name (`customfields` instead of
+    `executiontype`) - **FIXED** in #458, live-verified.
 3. **`platformLinkOp`** (private, backs `addPlatformToTestPlan` /
    `removePlatformFromTestPlan`) has `if(! $tatus_ok)` - missing the `s`.
    Reads alarmingly but is harmless: every success path already returns
