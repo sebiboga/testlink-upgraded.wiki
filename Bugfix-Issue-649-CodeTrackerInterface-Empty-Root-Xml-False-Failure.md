@@ -84,6 +84,6 @@ Suite 649: **5/5 PASS** (`tmp/TLU_Test_Cases.md`).
 
 ## Related issues
 
-- **#650** — identical truthiness pattern in issue-tracker and reqmgr sibling interfaces (open).
+- **#650** — identical truthiness pattern in issue-tracker and reqmgr sibling interfaces (FIXED).
 - **#651** — unguarded cfg property reads (`stashrestInterface.class.php:47/99/100`) warn for
   incomplete configs; pre-existing, surfaced by this fix's verification matrix (open).
