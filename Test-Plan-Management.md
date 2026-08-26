@@ -22,12 +22,17 @@ the new HTML screen.
 | Delete plan (cascade) | `do_action=do_delete` + audit event | `DELETE /api/plans/{id}` + identical audit event |
 | Create / Edit / Export / Import / Assign roles / Execute | links to their own controllers | served root-absolute by BFF `actions` map |
 | Per-row "assign roles" icon | shown only with `testplan_user_role_assignment` | same right resolution: tplan role → tproject role → global role |
+| Custom field columns | scaffolded in controller but dead code (`getCustomFieldsValues` undefined) | **dynamic CF columns** from `cfield_testplan_design_values` — refs [#584](https://github.com/sebiboga/testlink-upgraded/issues/584) |
 
 ## Screenshots
 
 Delete confirmation modal (Bootstrap modal, cancel/confirm):
 
 ![Delete modal](planView-delete-modal.png)
+
+Custom field columns (refs #584):
+
+![CF columns working](issue-584-cf-columns-working.png)
 
 Romanian locale (client-side TLi18n, keys `pv.*` in all 10 bundles):
 
