@@ -17,6 +17,8 @@ Code Tracker Management permite integrarea TestLink cu sisteme de control al ver
 5. [Exemplu Practic — GitHub](#5-exemplu-practic--github)
 6. [Diferenta Fata de Issue Tracker](#6-diferenta-fata-de-issue-tracker)
 7. [BFF API](#7-bff-api)
+8. [Git-nativ: GitHub Code Tracker](#8-git-nativ-github-code-tracker-refs-433)
+9. [Format Configuratie (XML) si Depanare](#9-format-configuratie-xml-si-depanare--issue-432)
 
 ---
 
@@ -228,6 +230,11 @@ Test Case (TC-012)
 | `PUT` | `/{id}` | Actualizeaza code tracker |
 | `DELETE` | `/{id}` | Sterge code tracker |
 | `GET` | `/meta/types` | Tipuri disponibile |
+| `POST` | `/test_github` | Testeaza conexiunea GitHub (repo/token) fara salvare (Reț.: GitHub nativ) |
+| `GET` | `/{id}/branches` | Branch-urile repo-ului (JSON) |
+| `GET` | `/{id}/tags` | Tag-urile repo-ului (JSON) |
+| `GET` | `/{id}/commits?branch=…` | Commit-urile pe branch (JSON) |
+| `GET` | `/{id}/pulls?state=open` | Pull request-urile (JSON) |
 
 ### Exemplu — Listare
 
@@ -253,7 +260,68 @@ curl -b cookies.txt http://localhost:8082/api/codetracker/index.php
 
 ---
 
-## 8. Format Configuratie (XML) si Depanare — Issue #432
+## 8. Git-nativ: GitHub Code Tracker (Refs #433)
+
+Pana la #433, GitHub (și toate sistemele git) foloseau o interfață **generică** modelată
+după `stash`, configurată manual prin **XML** (câmpul `uribase`/`apikey`). Aceasta a fost
+înlocuită pentru GitHub cu o interfață **REST nativă**:
+
+- **Tip nou:** `github (Interface: rest)` — cod intern `200`
+- **Clasă:** `lib/codetrackerintegration/githubrestCodeTrackerInterface.class.php`
+  (înregistrată în `tlCodeTracker::$systems` și mapată explicit de
+  `tlCodeTracker::getImplementationForType(200)`)
+- **Metode:** `connect()`, `isConnected()`, `getBranches()`, `getTags()`,
+  `getCommits()`, `getPullRequests()`, `buildViewCodeURL()` (blob/commit/pull),
+  `buildViewCodeLink()` (`PR-N`, `#N`)
+
+### Formular GitHub din UI
+
+Când **Type = github**, modala de creare/editare afișează un formular dedicat și
+ascunde câmpul XML generic:
+
+| Câmp | Descriere | Exemplu |
+|------|-----------|---------|
+| **Repository URL** | URL-ul complet al repo-ului | `https://github.com/sebiboga/testlink-upgraded` |
+| **Branch** | Branch-ul implicit de legat codul | `main` / `sebiboga` |
+| **Access Token** | PAT opțional (obligatoriu pt. repo-uri private) | `ghp_xxxxxxxx` |
+| **Test Connection** | Buton — verifică conectivitatea live înainte de salvare | — |
+
+**Verificare înainte de salvare:** `Test Connection` face `POST /api/codetracker/index.php/test_github`
+și afișează un banner verde/roșu. GitHub API (`api.github.com`) este interogat direct
+prin cURL; repo-urile publice funcționează fără token.
+
+**Stocare:** config-ul se salvează tot în XML în `codetrackers.cfg`
+(`<codetracker><repository>…</repository><branch>…</branch><token>…</token></codetracker>`),
+fără schimbare de schemă; interfața acceptă și JSON.
+
+| Tablou | Remarcă |
+|--------|---------|
+| `githubrestInterface` (issue-tracker) | NU reutilizați acest nume pentru code-tracker — `lib/issuetrackerintegration/githubrestInterface.class.php` există deja și include_path-l rezolvă acel nume primul. Code-tracker-ul folosește `githubrestCodeTrackerInterface`. |
+
+### BFF: test_github + listări JSON
+
+```bash
+curl -b cookies.txt -H "X-Requested-With: XMLHttpRequest" \
+  -H "Content-Type: application/json" \
+  -d '{"repository":"https://github.com/sebiboga/testlink-upgraded","token":"","branch":""}' \
+  http://localhost:8082/api/codetracker/index.php/test_github
+```
+
+Răspuns reușit (repo public):
+
+```json
+{ "status": "ok", "connected": true,
+  "defaultBranch": "sebiboga",
+  "branches": ["fix/issue-616","fix/issue-765-get-last-child-info","sebiboga"],
+  "branchCount": 3 }
+```
+
+Pe eșec (404 / token invalid / fără rețea): `"connected": false`, iar `trackerToJSON`
+maschează token-ul ca `********` la citire.
+
+---
+
+## 9. Format Configuratie (XML) si Depanare — Issue #432
 
 **Fix (aug 2026):** campul *Configuration* accepta EXCLUSIV XML valid. Un URL simplu
 (`https://github.com/user/repo.git`) este respins — interfetele parsheaza configuratia
