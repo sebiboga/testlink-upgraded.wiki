@@ -123,3 +123,7 @@ if( !isset($target_cfg[$child_type]) || is_null($id) || $id === '' || !is_numeri
 
 - `235a31425` — fix(requirements): guard getTestProjectID + get_last_child_info against null/empty ids — Refs #765
 - `7ac1332c6` — test: regression suite 765 — Refs #765
+
+- Event Viewer clean after fix: ERROR=0, WARNING=0.
+
+![Event Viewer clean after fix](Issue-765-eventviewer-clean.png)
