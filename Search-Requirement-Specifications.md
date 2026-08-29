@@ -51,10 +51,12 @@ is returned instead.
 DataTable with columns:
 
 * **Path** — full tree path of the spec (empty for root-level specs);
-* **Requirement Specification** — edit icon + `DOCID:Title`; opens the legacy
-  viewer popup `reqSpecView.php?req_spec_id=…`;
+* **Requirement Specification** — edit icon + `DOCID:Title`; opens the modern
+  viewer popup `gui/templates/requirements/reqSpecView.html?id=…`
+  (was `reqSpecView.php?req_spec_id=…`, Refs #755);
 * **Revisions** — one link per matching revision (`rev. N`, newest first),
-  each opening `reqSpecViewRevision.php?item_id=<revision_id>` in a popup.
+  each opening `reqSpecViewRevision.php?item_id=<revision_id>` in a popup
+  (still legacy — next piece of #755).
 
 Header line shows the match count ("Matches: N").
 
