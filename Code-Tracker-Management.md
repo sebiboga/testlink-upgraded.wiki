@@ -290,6 +290,10 @@ ascunde câmpul XML generic:
 și afișează un banner verde/roșu. GitHub API (`api.github.com`) este interogat direct
 prin cURL; repo-urile publice funcționează fără token.
 
+![Codetracker GitHub — create modal, Connection OK](codetracker-github-create-modal-connection-ok.png)
+
+![Codetracker GitHub — edit modal, câmpuri precompletate](codetracker-github-edit-modal.png)
+
 **Stocare:** config-ul se salvează tot în XML în `codetrackers.cfg`
 (`<codetracker><repository>…</repository><branch>…</branch><token>…</token></codetracker>`),
 fără schimbare de schemă; interfața acceptă și JSON.
