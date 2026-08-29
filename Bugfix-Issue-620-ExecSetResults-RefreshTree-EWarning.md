@@ -13,7 +13,11 @@ the Event Viewer records:
 E_WARNING: Undefined property: stdClass::$refreshTree - execSetResults.php - Line 2344
 ```
 
-The request returns HTTP 500.
+The warning is logged to the Event Viewer (`events` table, log_level=2). Note: E_WARNING
+is logged, not thrown — it does not by itself abort the request. (In the initial
+empty-DB reproduction the direct GET returned HTTP 500, but that was caused by an
+unrelated `tplan_id` the database did not contain, throwing "Bad Test Project ID",
+not by this warning.)
 
 ## Root cause
 
@@ -59,9 +63,14 @@ $argsObj->refreshTree = isset($cache['setting_refresh_tree_on_action']) ?
                             $cache['setting_refresh_tree_on_action'] : 0;
 ```
 
-`0` is exactly the value line 590 would have assigned anyway; when the session cache
-key is present, behavior is byte-for-byte identical. No reordering of `init_args`
-was done (out of scope, riskier). This matches the issue's own suggested fix.
+`0` matches `line 590`'s default when `$_REQUEST['refresh_tree']` is absent (which is
+always the case for the direct-access path that triggers this warning). When the
+session cache key is present, behavior is byte-for-byte identical. Note: a request
+carrying both a missing cache key *and* `refresh_tree=1` would pre-fix have surfaced
+`1` via line 590; post-fix it defaults to `0` — inert in practice (the navigation path
+always has the cache key, and direct-access URLs do not carry the param). No
+reordering of `init_args` was done (out of scope, riskier). This matches the issue's
+own suggested fix.
 
 ### Why this method (and what was rejected)
 
