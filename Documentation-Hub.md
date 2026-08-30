@@ -33,6 +33,12 @@ The screen follows the same Dashio visual patterns as other modernized screens: 
 | **Wiki section** | Card grid with GitHub Wiki link card |
 | **Footer** | Generation timestamp |
 
+![Documentation Hub screen](screenshot-documentation-hub.png)
+
+The **View** button opens each PDF in a Bootstrap modal with an embedded viewer:
+
+![Documentation Hub — PDF modal viewer](screenshot-documentation-modal.png)
+
 ---
 
 ## 3. Available Documents
