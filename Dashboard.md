@@ -1,147 +1,138 @@
-# TestLink Dashboard (Landing Page) — Wiki
+# Dashboard — Landing Page (Main Page)
 
-The Dashboard is the first screen shown after login. It provides a visual overview of the current test plan's execution status, linked bugs, and test case growth over time.
+The **Dashboard** is the ASIDE **mainframe landing** — the first screen shown in the
+main frame after login and after any project/test-plan change. It gives a visual
+overview of the current test plan's execution status and the test project's test
+case growth over time. It was re-implemented in 2.0.1 as a standalone Dashio HTML +
+JS + CSS screen backed by a plain-PHP REST BFF (replacing the legacy 1.9.20
+`lib/general/mainPage.php` + Smarty).
 
-![Dashboard Screenshot](screenshot-dashboard-full.png)
+![Dashboard Screenshot](screenshot-dashboard-modernized.png)
 
-**Path:** Dashboard (top of sidebar, always visible)  
-**URL:** `lib/general/mainPage.php` (loaded inside the main frame)
+**Path:** Dashboard — main frame landing (not an ASIDE child item)
+**URL:** `gui/templates/mainpage/mainPage.html` (loaded inside the main frame)
+**BFF API:** `api/mainpage/index.php` — `GET /data?tproject_id=<id>&tplan_id=<plan>`
+**Link switch:** `index.php` → `getReturnWorkArea()` default now returns the modernized HTML instead of `lib/general/mainPage.php`
 
 ---
 
 ## Table of Contents
 
 1. [Screen Layout](#1-screen-layout)
-2. [Test Plan Execution Status](#2-test-plan-execution-status)
-3. [Test Case Bugs](#3-test-case-bugs)
+2. [Test Plan Selector & Context](#2-test-plan-selector--context)
+3. [Execution Status](#3-execution-status)
 4. [Monthly Test Case Growth](#4-monthly-test-case-growth)
-5. [Footer](#5-footer)
+5. [Bugs & Open Issues Widgets](#5-bugs--open-issues-widgets)
+6. [Localization](#6-localization)
+7. [Empty States](#7-empty-states)
 
 ---
 
 ## 1. Screen Layout
 
-The dashboard is divided into three stacked sections, all within a single-column layout:
+The screen is a single-column Dashio layout with a page header (title + subtitle),
+a **locale switcher**, and a **test plan selector** at the top:
 
 | Section | Description |
 |---------|-------------|
-| **Test Plan Execution Status** | Pie chart + summary table showing pass/fail/block/not-run distribution |
-| **Test Case Bugs** | Table of bugs linked to test cases during execution (only shown if bugs exist) |
+| **Header** | "Dashboard" title + "home – execution & project overview" subtitle, locale switcher |
+| **Test Plan selector** | Dropdown of the accessible test plans for the current project |
+| **Execution Status** | Doughnut chart + summary table showing pass/fail/block/not-run distribution |
 | **Monthly Test Case Growth** | Bar chart showing new test cases created per month in the current project |
+| **Bugs / Open Issues** | Tables of execution-linked bugs and tracker open issues (only when an issue tracker is configured) |
+| **Footer/generated-on** | "Generated on <timestamp>" line |
 
-Each section is conditionally rendered — if there's no data, the section is hidden entirely (no empty states).
+Each data section is **conditionally rendered** — if there is no data, the section
+is hidden entirely (no empty tables), matching the legacy behaviour.
 
 ---
 
-## 2. Test Plan Execution Status
+## 2. Test Plan Selector & Context
 
-Displays the execution progress of the **currently selected test plan**.
+The dropdown lists the accessible test plans of the current project. Selecting a
+plan reloads the screen with `tplan_id=<id>`, which the BFF reads to compute the
+execution status. The `tproject_id`/`tplan_id` may also come from the **session**
+when they are not present in the query string.
+
+---
+
+## 3. Execution Status
+
+Displays execution progress for the **currently selected test plan**, computed
+server-side from the plan's `executions`.
 
 ### Header
 
 | Field | Description |
 |-------|-------------|
-| **Test Plan** | Name of the active test plan (e.g., "Test Plan: smoke") |
-| **Completed** | Percentage and absolute count: `100.0% (1/1)` |
+| **Completed** | Percentage and absolute count: `100.0% (3/3)` |
 
-### Pie Chart (Doughnut)
+### Doughnut Chart
 
-A Chart.js v1 doughnut chart showing four execution statuses:
+A Chart.js v3 doughnut chart showing the four execution statuses:
 
 | Status | Color | Description |
 |--------|-------|-------------|
-| Passed | Green | Test cases executed successfully |
+| Passed | Teal | Test cases executed successfully |
 | Failed | Red | Test cases that failed |
-| Blocked | Amber/Yellow | Test cases blocked by an issue |
+| Blocked | Amber | Test cases blocked by an issue |
 | Not Run | Gray | Test cases not yet executed |
 
 ### Summary Table
 
-A table next to the pie chart with columns:
-
-| Column | Description |
-|--------|-------------|
-| Color swatch | Matches the pie chart segment |
-| Status | The execution status name |
-| Count | Absolute number of test cases |
-| Percentage | Proportion of total |
-
-The last row shows the **Total** count.
-
-### Data Source
-
-Computed server-side from test plan execution results. The chart is rendered via `Chart.js v1 .Doughnut()`.
-
----
-
-## 3. Test Case Bugs
-
-A table of bugs that testers linked to test cases while executing tests in the current plan.
-
-**Note:** This section is **hidden entirely** when no bugs are linked — it does not show an empty table.
-
-### Table Columns
-
-| Column | Width | Description |
-|--------|-------|-------------|
-| Bug ID | 12% | The bug tracker ID (clickable link if URL is available) |
-| Summary | auto | Bug title/description |
-| Status | 12% | Bug status with color-coded badge (e.g., Open, Closed, In Progress) |
-| Test Case Title | 32% | The test case(s) this bug is linked to |
-
-### Data Source
-
-Populated from the `bugsInfo` array computed by the dashboard controller, which aggregates bug links from the current test plan's execution results.
+Side-by-side table with: color swatch, status name, absolute count, and percentage.
+A final **Total** row shows the overall count.
 
 ---
 
 ## 4. Monthly Test Case Growth
 
-A bar chart showing how many test cases were created each month within the **current test project** (not plan-specific).
-
-### Header
-
-| Field | Description |
-|-------|-------------|
-| **Title** | "Monthly Test Case Growth on Test Project" |
-| **Subtitle** | "based on latest test case version creation date" |
-
-### Bar Chart
+A Chart.js v3 bar chart showing how many test cases were created each month within
+the current test project (last 12 months, based on latest test case version creation
+date).
 
 | Property | Detail |
 |----------|--------|
-| **Type** | Chart.js v1 `.Bar()` |
-| **X-axis** | Months (e.g., "2026-01", "2026-02", ...) |
+| **Type** | Chart.js v3 `.bar()` |
+| **X-axis** | Months |
 | **Y-axis** | Number of test cases created |
-| **Color** | Teal (`rgba(78,205,196,0.55)` fill, `rgba(78,205,196,1)` stroke) |
-| **Behavior** | Shows project-scoped data even when no test plan is selected |
-
-### Data Source
-
-Computed from `nodes_hierarchy` and test case version creation timestamps, grouped by month.
+| **Color** | Teal |
+| **Note** | Project-scoped (not plan-specific) |
 
 ---
 
-## 5. Footer
+## 5. Bugs & Open Issues Widgets
 
-| Element | Description |
-|---------|-------------|
-| Version | TestLink version string (e.g., "TestLink 2.0.1 [TEST]") |
-| Link | testlink.org |
-| Credits | "Created with Dashio template by TemplateMag" |
-| Back-to-top | Floating arrow button to scroll to top |
+An **issue tracker** (`tlIssueTracker`) must be configured on the project for these
+widgets to appear. When a tracker is configured:
+
+- **Bugs (execution-linked)** — table of bugs that testers linked to test cases
+  during execution in the current plan.
+- **Open Issues** — the tracker's currently open issues for the plan.
+
+If no tracker is configured, both sections are **hidden entirely**.
 
 ---
 
-## Conditional Rendering Logic
+## 6. Localization
+
+All labels, titles, subtitles and messages use the client-side `TLi18n` module.
+Keys are stored under `dsh.*` and `header.dashboard*` in **all** locale bundles
+(`en.json`, `ro.json`, …). The locale switcher reloads the screen with the chosen
+locale and re-renders every string.
+
+---
+
+## 7. Empty States
 
 | Section | Shown When |
 |---------|------------|
 | Execution Status | A test plan is selected and has execution data |
-| Test Case Bugs | At least one bug is linked to a test case in the plan |
+| Bugs / Open Issues | An issue tracker is configured and return rows |
 | Monthly Test Case Growth | The project has test cases with creation dates |
 
-If no test plan is selected, the dashboard shows a "no records found" message instead of the execution status.
+When no test plan has execution data, the execution-status widget is hidden and the
+screen is not polluted with empty tables (no console errors).
 
 ---
 
@@ -149,6 +140,8 @@ If no test plan is selected, the dashboard shows a "no records found" message in
 
 | File | Purpose |
 |------|---------|
-| `lib/general/mainPage.php` | Dashboard controller (computes chart data) |
-| `gui/templates/dashio/mainPage.tpl` | Dashboard template (Smarty, renders charts + tables) |
-| `gui/templates/dashio/lib/chart-master/Chart.js` | Chart.js v1 library |
+| `gui/templates/mainpage/mainPage.html` | Modernized dashboard screen (HTML + JS + CSS) |
+| `api/mainpage/index.php` | Dashboard REST BFF (data, widget context) |
+| `index.php` | `getReturnWorkArea()` link switch → main frame defaults to the modernized HTML |
+| `gui/templates/i18n/*.json` | `dsh.*` + `header.dashboard*` keys (all bundles) |
+| `lib/general/mainPage.php` | Legacy controller (kept for backward compatibility, no longer the main-frame default) |
