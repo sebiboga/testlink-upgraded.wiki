@@ -79,3 +79,29 @@ the `auth.*` namespace, present in every locale bundle
 ---
 
 _TestLink 2.0.1 · Lost Password screen · Refs #783_
+
+## Screenshots
+
+**Default render (i18n applied)**
+
+![Lost Password — default render](lostpw_01_default.png)
+
+**Enumerative-safe generic success message**
+
+![Lost Password — generic success](lostpw_02_success.png)
+
+**Login page after redirect (`login.html?note=lost`)**
+
+![Login page — recovery note](lostpw_03_login_note.png)
+
+## Regression suite
+
+Executed as **Suite 783 — 10/10 PASS** (2026-08-31, headless Chrome +
+MariaDB). Covers: render/i18n, empty-submit validation, unknown-login generic
+success, existing local user with mail unconfigured (no 500, no password
+invalidation), redirect-note display, login-page links, BFF config route, CSRF
+guard, i18n completeness across all 10 bundles, Event Viewer cleanliness.
+
+---
+
+_TestLink 2.0.1 · Lost Password screen · Refs #783_
