@@ -28,7 +28,8 @@
 
 ### 📝 Test Content Creation:
 11. **[Gestionarea Cazurilor de Test](Gestionarea-Cazurilor-de-Test)** - Scriere, organizare, versioning
-12. **[Keywords și Tags](Keywords-si-Tags)** - Organization cu etichete flexibile
+ 12. **[Keywords și Tags](Keywords-si-Tags)** - Organization cu etichete flexibile
+ 12b. **[Compararea Versiunilor Test Cases](Test-Case-Compare-Modernized)** - Diff versiuni (HTML/text) — ecran modernizat
 
 ### 📅 Planning & Coordination:
 13. **[Gestionarea Cerințelor](Gestionarea-Cerințelor)** - Requirements lifecycle (creare, tracking, prioritate)
