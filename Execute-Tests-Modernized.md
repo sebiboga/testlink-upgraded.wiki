@@ -244,3 +244,53 @@ Viewer clean (only INFO-level AUDIT rows).
 ![Execute Tests partial-save/resume restored](issue-795-execTest-partial-save-resume.png)
 
 Before: `issue-795-execTest-no-partial-save.png` (no button).
+
+### Issue #793 — "Save & move to next" navigation restored (closed)
+
+**Symptom:** the modernized Execute Tests screen offered only **Save execution**
+and **Reset** in the save row. The 1.9.20 toolbar buttons
+`btn_save_exec_and_movetonext` ("Save and move to next") and `btn_next`
+("Next" — move to the next test case WITHOUT saving) were dropped in the #662
+rewrite, and the BFF `init` never surfaced `exec_mode->save_and_move`, so the
+configured navigation mode could not be honored.
+
+**Root cause:** three pieces missing during the rewrite, all present in legacy
+(`lib/execute/execSetResults.php` `doExecSave()`/`move2next` window at lines
+140-345 + 617-632, `gui/templates/tl-classic/execute/inc_exec_controls.tpl` lines
+89-97):
+- no "Save and move to next" button / BFF save-then-navigate flow;
+- no "Next" (navigate, no save) button / BFF `move2next` equivalent;
+- no read of `$tlCfg->exec_cfg->exec_mode->save_and_move` (config.inc.php:1119,
+  default `'unlimited'`) in the BFF `init` response.
+
+**Fix (restore 1.9.20 parity):**
+- **BFF** (`api/execute/index.php`): `init` now returns `save_and_move` from
+  `config_get('exec_cfg')->exec_mode->save_and_move` (fallback `'unlimited'`).
+- **Frontend** (`gui/templates/execute/execTest.html`): extracted
+  `visibleItems()` (the exact `renderList()` filter predicate — navigation always
+  matches what the user sees); `saveAndMoveMode()`; `execNextTarget()` — cyclical
+  successor in the visible set, `'unlimited'` = whole list, `'limited'` = members
+  of the SAME test suite (grouped by displayed `tsuite_path`, the flat-list
+  equivalent of legacy `getTestCaseNextSibling` — note the BFF `tsuite_id` field
+  actually carries the test-case node id, not the suite id, and is unused by the
+  frontend); `moveToNext()` = legacy `move2next` (no save); `saveExecution('next')`
+  saves then `loadList()` + `openCase(next)`, successor computed pre-save like
+  legacy. Save row: **Save execution · Save and move to next · Next · Reset**,
+  all sharing the existing `roMode` disabled guard.
+- **i18n:** `exe.saveAndMoveNext` / `exe.moveToNext` / `exe.noNextCase` in all
+  ten bundles (legacy `locale/*/strings.txt` translations reused).
+
+**Note — bulk results mode:** the legacy bulk results grid is a testsuite-level
+feature (`$args->level == 'testsuite'`); the modern flat-list screen has no
+testsuite view, so bulk execution is out of scope here.
+
+**Verification (regression suite 69, 12/12 PASS, see tmp/TLU_Test_Cases.md):**
+BFF `init` returns `save_and_move:"unlimited"`; four-button save row; save-and-move
+writes the execution and advances to the successor; move-to-next navigates WITHOUT
+writing; unlimited cycle wraps; limited mode scoped per suite; search-filtered
+navigation honors the visible subset; plain Save unchanged; i18n bundles valid
+10/10; Event Viewer clean (no new Error/Warning rows).
+
+![Save & move to next restored](issue-793-save-and-next-after.png)
+
+Before: `issue-793-save-and-next-before.png` (only Save execution + Reset).
