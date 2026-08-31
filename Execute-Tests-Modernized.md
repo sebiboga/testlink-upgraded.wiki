@@ -66,6 +66,8 @@ All endpoints are GET unless stated otherwise; session auth required;
 | `save` (POST JSON) | `tplan_id,tcase_id,tcversion_id,version_number,build_id,platform_id,status(code),notes,steps{stepId:{status,notes}}` | `saved:true` + execution id/ts, or `reason:'not_run'`; validates executable build + plan link; delegates to `write_execution()` |
 | `deleteExecution` (POST JSON) | `tplan_id`, `execution_id` | `deleted:true`; gates: `testplan_execute` + `exec_delete` (public-plan-aware), execution must belong to the plan, build must be open; delegates to `delete_execution()` and logs an AUDIT event **only on success** |
 | `updateNotes` (POST JSON) | `tplan_id`, `execution_id`, `notes` | `updated:true`; gates: `testplan_execute` + `exec_edit_notes`, execution must belong to the plan, build must be open; delegates to `updateExecutionNotes()` |
+| `linkBug` (POST JSON) | `tplan_id,execution_id,tcstep_id,bug_id` | validates bug syntax + existence via ITS, writes `execution_bugs` row, returns `{ok:true,id}`; audit-logged |
+| `createBug` (POST JSON) | `tplan_id,execution_id,tcstep_id,bug_summary,bug_description` | creates a real issue via `its->addIssue()` (GitHub returns new id), links it to the execution, returns `{ok:true,id}`; audit-logged |
 
 Status codes travel as codes (`n/p/f/b`) exactly as served by `init`
 (`statuses[].code`).
@@ -84,10 +86,34 @@ Status codes travel as codes (`n/p/f/b`) exactly as served by `init`
   `exec_ro_access` fallback label) in `aside.tpl`.
 
 **Deliberate v1 scope cuts** (tracked on #662): step-level attachment upload,
-bug linking inside the form, execution custom fields in the form, bulk mode.
+execution custom fields in the form, bulk mode.
 Execution-level attachment upload/list + "Copy attachments from latest
 execution" are implemented (see
 [Bugfix-Issue-792-Execute-Tests-Attachments](Bugfix-Issue-792-Execute-Tests-Attachments.md)).
+
+### Bug linking / creation
+
+Issue-tracker integration inside the execution form (legacy `bugAdd.php`
+`link` / `create` / `doCreate` flows), enabled when the project has an
+issue tracker configured and `exec_cfg->features->issue_tracker->enabled`.
+
+- **Link existing bug** — from the case toolbar or a specific step row, open
+  the **Link bug to execution** modal, switch to **Link existing bug**, type a
+  bug id and submit. BFF `postBugAction('linkBug')` validates syntax +
+  existence against the tracker (GitHub), then
+  `write_execution_bug($db,$execId,$bugId,$tcstepId)` stores the
+  `execution_bugs` row (execution-level or step-level via `tcstep_id`).
+- **Create new bug** — switch to **Create new bug**, fill Title (summary,
+  required) + optional Description, submit. BFF `postBugAction('createBug')`
+  resolves the tracker, requires `addIssue()` support, calls
+  `its->addIssue($summary,$description)` to create a real GitHub issue,
+  then links it to the execution and audit-logs
+  `Bug {id} created and linked to execution {execId}`.
+- Static-name calls guarded so CI `fix-bug.yml` never picks up test issues.
+- The modal target line shows `Execution <id>` (case) or
+  `Execution <id> on step N (<id>)` (step).
+
+![Create new bug modal](images/execTest-create-bug.png)
 
 ## 4. i18n Keys
 
