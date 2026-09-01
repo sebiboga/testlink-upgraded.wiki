@@ -115,12 +115,35 @@ issue tracker configured and `exec_cfg->features->issue_tracker->enabled`.
 
 ![Create new bug modal](images/execTest-create-bug.png)
 
+### Linked Bugs table (test-case details)
+
+The test-case details panel renders a **Linked bugs** DataTables card
+(Bug ID / Title / Labels / Status / Step), fed **real-time from the GitHub
+API** via the `tcDetails` `linked_bugs` array:
+
+- Bug ID is a clickable GitHub link (`bug_url`), unless the issue is deleted.
+- **Deleted / rejected GitHub issues** (API returns HTTP `410`) set
+  `unavailable:true` → the row shows a grey **Deleted** status badge, an
+  "Unavailable" title and **no dead link** (`#805`/`#806` demonstrate this;
+  live issues show real title/labels/status).
+- **Labels** render as GitHub-colored badges. `githubrestInterface::getIssue()`
+  and `listIssues()` expose `label_colors` (name→hex) alongside `labels`;
+  `execTest.html renderLinkedBugsTable()` uses the same map; missing color
+  falls back to grey `#6c757d`.
+- BFF dedupes by bug id and aggregates the steps each bug is bound to
+  (`steps`) plus the number of executions (`exec_count`).
+- The same `unavailable` + GitHub label-color handling is mirrored in the
+  Dashboard (`mainPage.html` bugs + issues tables, `dash.bugDeleted` /
+  `dash.bugUnavailable`).
+
 ## 4. i18n Keys
 
 All strings use the `exe.*` prefix, defined in ALL ten client bundles:
-`en, de, es, fr, it, ja, pt, ro, ru, zh` (44 keys each), consumed through
+`en, de, es, fr, it, ja, pt, ro, ru, zh` (46 keys each after the Linked Bugs
+table keys `exe.bugDeleted` / `exe.bugUnavailable`), consumed through
 `TLi18n`. Server-side labels (statuses) come from `lang_get('test_status_*')`
 like legacy `localize_tc_status()`.
+
 
 ## 5. Security
 
