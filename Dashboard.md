@@ -106,9 +106,12 @@ date).
 An **issue tracker** (`tlIssueTracker`) must be configured on the project for these
 widgets to appear. When a tracker is configured:
 
-- **Bugs (execution-linked)** — table of bugs that testers linked to test cases
-  during execution in the current plan.
-- **Open Issues** — the tracker's currently open issues for the plan.
+- **Test case bugs (execution-linked)** — table of bugs that testers linked to
+  test cases during execution in the current plan (`getBugsTestedData`).
+- **Project open issues** — **all** currently open issues on the project's
+  linked tracker, independent of the selected test plan (`getProjectIssuesData`,
+  Refs #772). See the dedicated page
+  [Dashboard — "Project open issues" Widget](Dashboard-Project-Open-Issues.md).
 
 If no tracker is configured, both sections are **hidden entirely**.
 
