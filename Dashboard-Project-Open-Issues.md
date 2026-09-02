@@ -63,6 +63,8 @@ Status colors use the palette of the existing widgets: `open` = red `#e6605e`,
 
 DataTable options: `pageLength: 25`, default sort by id ascending.
 
+![Project open issues widget — 49 open issues, 4 columns](screenshots/issue-772-dashboard-widget-issues.png)
+
 ## 4. Visibility Rules
 
 The widget **only** appears when the project has an issue tracker enabled AND
