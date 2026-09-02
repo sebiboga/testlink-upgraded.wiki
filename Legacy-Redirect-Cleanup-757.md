@@ -45,4 +45,4 @@ The platforms Event History button now opens the modern Event Viewer scoped to t
 
 ## Test plan
 
-Regression suite **821** in `tmp/TLU_Test_Cases.md` — **9/9 PASS**.
+Regression suite **821** in `tmp/TLU_Test_Cases.md` — **11/11 PASS**.
