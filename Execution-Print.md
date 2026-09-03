@@ -15,7 +15,9 @@ REST BFF API `api/executionprint/index.php`.
 **BFF API:**
 - `GET ?action=print&id=N` → `{ status, exec_id, page_title, body_html,
   meta{status, execution_ts, build_name, tester, tproject_id, tplan_id} }`
-- `GET ?action=delete_attachment&id=N&deleteAttachmentID=M` → `{ status, deleted }`
+- `POST ?action=delete_attachment&id=N&deleteAttachmentID=M` → `{ status, deleted, exec_id }`
+  (destructive action — POST only, same-origin-guarded; ownership-checked against the
+  execution's own attachment list)
 
 **Rights:** authenticated session + `testplan_execute` on the owning test project (403 otherwise);
 unknown / forged execution id → 404 (probed before render, no E_WARNING events).
