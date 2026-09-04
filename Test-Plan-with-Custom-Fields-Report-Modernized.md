@@ -152,3 +152,11 @@ Previous test suite #18 — 9 test cases covering:
 - Filter/search works
 - Aside menu links to modernized screen
 - i18n keys present in all locales
+
+---
+
+## Screenshots
+
+![tplanWithCF after #860 #858 #859 #848 fixes](tplanWithCF-fixed.png)
+
+*Test Plan with Custom Fields — 2 test cases with CF values, single-glue-char IDs (TPWCF-1/TPWCF-2), info text + generated timestamp in footer (fixes #860 #858 #859 #848).*
