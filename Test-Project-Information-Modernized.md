@@ -26,13 +26,11 @@ also accepts `?action=info&id=<id>`)
 shown. Attachment **upload/delete** additionally require
 `mgt_modify_product` on the owning test project (Refs #933).
 
-![Project Information viewer](images/projectinfo-view.png)
-
-![Info button on project row](images/projectinfo-projectsview-info-btn.png)
-
-![Romanian locale](images/projectinfo-view-ro.png)
-
-![Attachments with upload form and delete buttons](images/projectinfo-attachments-upload-delete.png)
+Screenshots: `docs/screenshots/projectinfo-view.png`,
+`docs/screenshots/projectinfo-projectsview-info-btn.png`,
+`docs/screenshots/projectinfo-view-ro.png`,
+`docs/screenshots/projectinfo-attachments-upload-delete.png`
+(also mirrored on the wiki).
 
 ---
 ## Table of Contents
@@ -81,15 +79,20 @@ codeTrackerEnabled, reqmgrIntegrationEnabled } }`, plus `attachments[]`
 (title, file_name, file_size, file_type, date_added, download_url) and
 `grants { mgt_modify_product, mgt_view_tc, mgt_view_req }`.
 
-**Write routes** (both require `mgt_modify_product` on the owning project —
-`403 No permission` otherwise):
+**Write routes** (both require the `POST` method — non-POST → `405 Method
+not allowed` — and `mgt_modify_product` on the owning project — `403 No
+permission` otherwise):
 
 - `POST ?action=upload&id=<project_id>` — multipart `uploadedFile` + optional
   `fileTitle` (defaults to the file name on the client side). Ports the legacy
   `fileUploadManagement($db, tprojectID, fileTitle, 'nodes_hierarchy')`
   path, including the repo's allowed-file-type / extension and size guards.
   `200` returns `{ status: ok, attachments: [...] }` (refreshed list);
-  `422` with a descriptive message on rejections.
+  `422` with a descriptive message **and a machine `code`** on rejections
+  (`allowed_files`, `allowed_filenames_regexp`, `empty_extension`,
+  `fNameORfTypeOrfSize`, ...). The screen maps those codes to localized
+  `piv.err*` bundle keys client-side (unknown codes fall back to the generic
+  `piv.errUploadGeneric`).
 - `POST ?action=delete&id=<project_id>&file_id=<id>` — deletes the attachment
   via the legacy `deleteAttachment($db, file_id, false)`. Before deleting, the
   BFF verifies the attachment **exists and is bound to this project node**
@@ -97,8 +100,8 @@ codeTrackerEnabled, reqmgrIntegrationEnabled } }`, plus `attachments[]`
 
 **Errors:** `401 Not authenticated` (no/invalid session), `403 No permission`
 (upload/delete without `mgt_modify_product`), `404 Test project not found /
-Attachment not found on this project`, `400 Missing project id` / `Unknown
-action`.
+Attachment not found on this project`, `405 Method not allowed` (write
+actions via GET), `400 Missing project id` / `Unknown action`.
 
 ## 3. Legacy parity notes
 
