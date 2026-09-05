@@ -1,7 +1,7 @@
 # Issue #977 — tcView.tpl `E_WARNING Undefined array key "warning"` on every Test Case view
 
 **Issue:** [#977](https://github.com/sebiboga/testlink-upgraded/issues/977)
-**Commit:** `cf812d0ee` (fix)
+**Commit:** `6633cb6db` (fix)
 **Status:** VERIFIED-FIXED (2026-09-05)
 
 ## Symptom
