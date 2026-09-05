@@ -151,7 +151,6 @@ Great for:
 ### CI/CD Integration
 Suitable for:
 - Automated test environments
-- Docker container setup
 - Development environment provisioning
 - Integration testing
 

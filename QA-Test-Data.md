@@ -86,23 +86,6 @@ mysql -u root -p testlink < docs/qa_data/formula_one_mysql.sql
 # Login: admin / admin
 ```
 
-### Docker Compose
-
-```yaml
-services:
-  mysql:
-    image: mysql:8.0
-    environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: testlink
-    volumes:
-      - ./install/sql/mysql/testlink_create_tables.sql:/docker-entrypoint-initdb.d/01-schema.sql
-      - ./install/sql/mysql/testlink_create_default_data.sql:/docker-entrypoint-initdb.d/02-default.sql
-      - ./docs/qa_data/formula_one_mysql.sql:/docker-entrypoint-initdb.d/03-data.sql
-    ports:
-      - "3306:3306"
-```
-
 ### XML Import
 
 1. Navigate: Project → Test Specification → Import
