@@ -67,7 +67,13 @@ The right box is the operation payload (legacy option-transfer semantics):
 Cases whose latest active version has been executed are skipped unless your
 role allows editing them; the toast reports how many were skipped.
 
+An **empty suite** (no test cases in the selected scope) shows the localized
+`kwa.emptySuite` message and disables the three action buttons — mirroring the
+legacy `keyword_assignment_empty_tsuite` state (`can_do = 0`).
+
 ![Suite mode](images/keywordsAssign-suite-mode.png)
+
+![Empty suite](images/keywordsAssign-empty-suite.png)
 
 ## 4. Executed-Version Guard
 
@@ -120,4 +126,8 @@ remove-all with executed skip counters, no-rights 403 + UI note, all 400/404
 error contracts, empty-keyword project card, Română locale switch, Event Viewer
 cleanliness, `php -l` + console. Gaps found: **#1106** `useFilteredSet`
 assign-to-filtered-set dropped · **#1107** legacy `id`/`edit` deep-link params
-dropped · **#1108** cleanup (delete legacy keywordsAssign).
+dropped · **#1108** cleanup (delete legacy keywordsAssign). Fixed during the
+pass: **#1109** empty-suite state (BFF `{status:"empty"}` + `kwa.emptySuite` in
+all 10 bundles + disabled action buttons) · **#1110** `keyword_assignment` right
+now enforced on all non-`/context` routes + shared CSRF same-origin guard
+mounted.
