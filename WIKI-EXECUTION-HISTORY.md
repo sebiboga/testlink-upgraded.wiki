@@ -49,3 +49,54 @@ ExtJS popup.
 Regression suite 35 in `tmp/TLU_Test_Cases.md`: 9/9 PASS (API both plan modes,
 screen render, filters, reset, never-executed warning, entry points, clean
 Event Viewer).
+
+---
+
+## SCREEN-COMPARE parity verification (row 35, Refs #1138, 2026-09-07)
+
+Full side-by-side check against legacy `lib/execute/execHistory.php` using a
+dedicated fixture (project `EH Demo`: 3 test cases — one with 2 versions, one
+never executed; 2 active + 1 inactive plan; open + closed builds; 2 platforms;
+6 executions across statuses/testers; 1 deleted-tester execution;
+execution-level custom field `EH_exec_result`; 1 attachment).
+
+**Verdict: full parity, no distinct gaps — the modern screen is a functional
+superset.** Both generations share `testcase::getExecutionSet()` (identical
+rows) and the `getAccessibleTestPlans()` + `onlyActiveTestPlans` filter
+semantics; the legacy `exec_edit_notes` grant still drives the edit icon.
+Browser-verified side by side (admin + role-3 no-rights user): platform-column
+gating, never-executed warning, deleted-tester handling, build/tester/status/
+date filters, only-active-plans server call, print → `execPrint.html`, edit →
+`editExecution.html` (modern), expandable details panel with execution custom
+fields and attachments. i18n keys valid in all 10 bundles, zero console
+errors, Event Viewer clean.
+
+**Fixed this run:** `exechist.footer` still said "Editing operations open the
+legacy screens" although the edit button opens the modernized
+`editExecution.html` — now "Use a row's edit button to update execution notes"
+in all 10 locale bundles.
+
+**Row focus (TC-EH-two, executions on Plan EH-A + Plan EH-B):**
+
+![Execution History normal](exechist-normal.png)
+
+**Expandable details showing duration, execution notes and the execution
+custom field**
+
+![Execution History details](exechist-details.png)
+
+**Build filter applied (Build EH-1 → 1 execution)**
+
+![Execution History filter](exechist-filter.png)
+
+**Never-executed test case warning**
+
+![Execution History never executed](exechist-never.png)
+
+**Role-3 no-rights user: same rows, no edit button**
+
+![Execution History no-rights user](exechist-nouser.png)
+
+**Cleanup:** legacy `lib/execute/execHistory.php`,
+`gui/templates/dashio/execute/execHistory.tpl`, `lib/execute/getExecNotes.php`
+retire with issue #1139.
