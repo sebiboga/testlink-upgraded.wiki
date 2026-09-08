@@ -346,3 +346,21 @@ navigation honors the visible subset; plain Save unchanged; i18n bundles valid
 ![Save & move to next restored](issue-793-save-and-next-after.png)
 
 Before: `issue-793-save-and-next-before.png` (only Save execution + Reset).
+
+## Collapsible Testplan / Build / Platform Notes (Gap #1163, Refs #1163 #1165)
+
+The Execute Tests toolbar now shows a collapsible **Test Plan Notes**, **Build
+Notes** and **Platform Notes** panel fed by the BFF `init` response
+(`tplan.notes`, `builds[].notes`, `platforms[].notes`). Each section toggles
+closed/open on click (mirroring legacy `execSetResults.tpl`
+`show_hide('tplan_notes'|'build_notes'|'platform_notes')`). Build and Platform
+boxes auto-hide when their note is empty; the whole panel disappears when there
+is nothing to display. Notes re-render whenever the selected build or platform
+changes. i18n keys `exe.tplanNotes`/`exe.buildNotes`/`exe.platformNotes` added
+to all 10 bundles.
+
+![Execute Tests collapsible notes](img/ExecTest-tplan-notes.png)
+
+**Verification (suite 1163, 7/7 PASS):** all three panels render; plan notes
+toggle collapse/expand; empty build/platform boxes hide; empty-all hides the
+panel; notes follow build selection; console clean; Event Viewer clean.
