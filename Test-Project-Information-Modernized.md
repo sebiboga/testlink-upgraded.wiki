@@ -166,7 +166,11 @@ actions via GET), `400 Missing project id` / `Unknown action`.
   its `init_args()` does **not** parse `form_token`, so the legacy HTML link's
   `form_token` param is inert here and the modern links do not need it. No BFF
   change was required — `grants.mgt_modify_tc` was already returned by
-  `api/projectinfo/index.php?action=info` (Refs #997).
+  `api/projectinfo/index.php?action=info` (Refs #997). Caveat (pre-existing
+  legacy behavior): `printDocument.php:341` derives the title/rights context
+  from the session's active project, while `id` selects the subtree root — a
+  deep link `?id=X` with a different session project Y keeps the legacy
+  behavior unchanged.
 
 ## 4. i18n Keys
 
