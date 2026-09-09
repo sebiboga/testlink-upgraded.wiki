@@ -123,6 +123,21 @@ Clicking an individual group header row toggles that group's expand/collapse sta
 - **Search:** Use the DataTables search box to filter the visible rows client-side
 - **Row expand:** Click the chevron icon or the description text to expand/collapse the detail row
 
+### Empty State (No Matching Events)
+
+When the current filter set matches **zero events** (e.g. a date range entirely in the future), the page reproduces the legacy behavior (`lib/events/eventviewer.legacy.php:72-74` → `eventviewer.tpl:184-198`): the events table and its toolbar are hidden and a localized **"No events found."** feedback box is shown in their place (`#noEventsBox`, white card with a teal left border and info icon). The message is routed through `TLi18n.t('ev.noEvents')`, so it renders per-locale — e.g. *"Nu au fost găsite evenimente."* in Romanian, *"Keine Ereignisse gefunden."* in German.
+
+The DataTables engine strings are also localized for the same condition:
+- `emptyTable` (server-side empty result in the hidden grid),
+- `infoEmpty` (the info/footer line),
+- `zeroRecords` (a client-side search box query that matches nothing).
+
+All three point at `ev.noEvents`, present in all 10 locale bundles.
+
+![Empty state — "No events found." feedback box (EN)](issue-873-events-empty-state.png)
+
+![Empty state in Romanian — "Nu au fost găsite evenimente."](issue-873-events-empty-state-ro.png)
+
 ---
 
 ## 5. Row Detail View
