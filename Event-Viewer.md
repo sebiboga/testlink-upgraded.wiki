@@ -47,13 +47,15 @@ The filter bar sits at the top and allows narrowing down the displayed events. A
 | Filter | Type | Description |
 |--------|------|-------------|
 | **Log Levels** | Multi-select (default: all selected) | Filter by event severity. Hold Ctrl/Cmd to select multiple. Available levels: AUDIT, ERROR, WARNING, INFO, DEBUG, L18N |
-| **User** | Single-select dropdown | Filter events by a specific user. "All users" shows events from everyone |
+| **User(s)** | Multi-select (`multiple size="4"`) | Filter events by one or more users at once — Ctrl/Cmd+click to select several. Matches legacy `testers[]` (size=5) multi-select. Selected users stay selected after Apply. Empty selection = events from all users |
 | **From** | Date picker (dd/mm/yyyy) | Start date of the date range filter |
 | **To** | Date picker (dd/mm/yyyy) | End date of the date range filter |
 | **Apply** | Button | Reloads the table, charts, and footer with the current filter settings |
 | **Clear Events** | Button (admin only) | Deletes events matching the current filters (see [Delete Events](#6-delete-events)) |
 
 **Note:** The date pickers use the `daterangepicker` library but are configured to accept a single date per field (From and To), not a range.
+
+![Multi-user filter in action](issue-868-eventviewer-multiuser-filter.png)
 
 ---
 
