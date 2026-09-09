@@ -39,6 +39,7 @@
 ### ▶️ Execution & Issues:
 16. **[Execuția Testelor](Execuția-Testelor)** - Rulare teste, înregistrare rezultate, retest
 17. **[Gestionarea Bug-urilor și Problemelor](Gestionarea-Bug-urilor-si-Problema)** - Bug lifecycle, linking, severity
+17b. **[Bug Severity (Test Strategy)](Bug-Severity)** - Severity levels definiti în strategia de test, Importance × Urgency → Priority
 
 ### 🔗 Integrations & Extensions:
 18. **[Issue Tracker Management](Issue-Tracker-Management)** - Integrare GitHub, JIRA, Redmine, Bugzilla, Mantis + exemplu complet GitHub
