@@ -37,7 +37,7 @@ same logic as the legacy `initializeGui()` and `init_args()`.
 |---------|-------------|
 | **Heading** | Export title + breadcrumb context (test project name) |
 | **File name** | Text input, pre-filled with the default filename; editable |
-| **Format** | Type select, populated dynamically from the BFF `types` map — **XML** and **Markdown**. The default filename extension follows the selection (`.xml` / `.md`) |
+| **Format** | Type select, populated dynamically from the BFF `types` map — **XML** and **Markdown**. The default filename extension follows the selection (`.xml` / `.md`). A *view file format documentation* hint link (`tcx.fileFormatsDoc` → `docs/tl-file-formats.pdf`) sits below the select |
 | **Options** | Checkboxes: external ID, with project prefix, summary, preconditions, steps, requirements, custom fields, keywords, attachments |
 | **Action** | **Export** (downloads the selected format) and **Cancel** |
 
@@ -155,11 +155,34 @@ CSRF guard (`_guard.php`).
 ## i18n
 
 All labels, titles, placeholders and messages use client-side `TLi18n` keys under
-the `tcx.*` namespace (29 keys) present in all 10 locale bundles
+the `tcx.*` namespace (32 keys) present in all 10 locale bundles
 (`gui/templates/i18n/{en,ro,de,es,fr,it,ja,pt,ru,zh}.json`). Bundle consistency is
-enforced by `tools/lint_i18n.py`.
+enforced by `tools/lint_i18n.py`. Type labels use `tcx.type.xml` / `tcx.type.md`;
+both were added to the 8 bundles that lacked them (previously the dropdown fell
+back to the backend label), together with `tcx.fileFormatsDoc` (file-format docs
+link).
+
+## SCREEN-COMPARE parity verification (Refs #1323)
+
+Parity run of the modern screen vs legacy `lib/testcases/tcExport.php`
+(2026-09-09). Outcome: **XML output is byte-for-byte identical to legacy** for
+the single test-case (835 B) and the project-deep (1061 B) exports; all four
+modes produce the same default filenames and checkbox defaults; Markdown works
+in every mode (superset — legacy recursion was XML-only); empty-suite shows the
+localized warn box (superset — legacy hid the form). Two gaps were fixed in-run
+(file-format documentation link; `tcx.type.*` keys in 8 bundles). One gap
+remains **open**: the suite-level export has no modern launcher (legacy
+`containerView.tpl` → `tcExport.php?containerID=<suite>`); tracked in
+[#1325](https://github.com/sebiboga/testlink-upgraded/issues/1325). Cleanup of
+the legacy files: [#1324](https://github.com/sebiboga/testlink-upgraded/issues/1324).
 
 ## Screenshots
+
+![Project mode — export all test suites](tcexport_project_mode.png)
+
+![Test case mode — single test case export](tcexport_testcase_mode.png)
+
+![Empty suite — no test cases to export warning](tcexport_empty_warning.png)
 
 ![Export screen — format dropdown closed](tcexport_md_dropdown.png)
 
@@ -167,4 +190,4 @@ enforced by `tools/lint_i18n.py`.
 
 ---
 
-_TestLink 2.0.1 · Test Case / Suite / Project Export · Refs #803 · MD round-trip #842 / #852 / #853_
+_TestLink 2.0.1 · Test Case / Suite / Project Export · Refs #803 · MD round-trip #842 / #852 / #853 · SCREEN-COMPARE #1323 (gaps #1324 #1325)_
