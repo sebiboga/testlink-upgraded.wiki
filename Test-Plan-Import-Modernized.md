@@ -19,12 +19,19 @@ without it and the upload button is disabled.
 
 ![Test Plan Import normal state](planImport-normal.png)
 
+![Test Plan Import documentation link](planImport-doc-link.png)
+
 ## Behavior
 
 The BFF reproduces `lib/plan/planImport.php`:
 
 - **Import type:** always **XML** — imports test plan links to test cases and
-  platforms; items must already exist on the target test project.
+  platforms; items must already exist on the target test project. Next to the
+  fixed XML badge the File type row shows the **"view file format
+  documentation"** link (`/docs/tl-file-formats.pdf`, opened in a new tab) —
+  the import XML schema reference ported from legacy `planImport.tpl:37`
+  (`PARTIAL_URL_TL_FILE_FORMATS_DOCUMENT`, `cfg/const.inc.php:917`); i18n key
+  `pli.fileFormatsDoc`, same pattern as the requirements importer.
 - **Upload:** multipart field `uploadedFile`, size limit
   `import_file_max_size_bytes` (800000), same legacy error strings.
 - **Platforms:** each `<platform>` is linked to the plan if it exists on the
