@@ -104,6 +104,10 @@ All checks on branch `fix/issue-1331`, PHP 8.3, MySQL fresh-import schema:
   = 0.
 - Event Viewer after the whole pass → only INFO/AUDIT entries
   (`audit_testproject_created` etc., log_level 16); no log_level 2/3 rows.
+  Browser check (headless Chrome, admin session, `eventviewer.html`):
+  WARNING=0, ERROR=0, DEBUG=0, INFO=0, L18N=0; only 4 AUDIT rows (login + the
+  BUG1331 project create/delete fixture audit):
+  `![Event Viewer clean after fix](issue-1331-eventviewer-clean.png)`
 
 Regression suite: `tmp/TLU_Test_Cases.md` — "Regression — Issue #1331", 7/7 PASS.
 
