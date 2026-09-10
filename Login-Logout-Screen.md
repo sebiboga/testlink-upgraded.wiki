@@ -45,9 +45,19 @@ The page surfaces both pre-login notes and live authentication errors:
 
 ## Self-registration & lost password
 
-- **New user? Create account** → `firstLogin.php?viewer=new`.
-- **Lost password?** → `lostPassword.php?viewer=new`. This was broken (HTTP 500 — missing
-  Dashio templates) and is fixed in [#776](https://github.com/sebiboga/testlink-upgraded/issues/776).
+- **New user? Create account** → `/gui/templates/auth/firstLogin.html` (modern sign-up form,
+  `POST /api/auth/signup`).
+- **Lost password?** → `/gui/templates/auth/lostPassword.html` (modern reset form,
+  `POST /api/auth/reset`).
+
+![Login screen with sign-up / lost-password links](issue-1338-login-signup-links.png)
+
+The links carry **absolute** hrefs because the login page is served via `readfile()` at
+`/login.php` as well as directly at `/gui/templates/auth/login.html` — a relative href would
+resolve against `/` in the first context and 404. Fixed in
+[#1338](https://github.com/sebiboga/testlink-upgraded/issues/1338); the sign-up flow was
+verified end-to-end (new user created via `POST /api/auth/signup`, redirect back to login with
+`note=first` banner).
 
 ## OAuth
 
