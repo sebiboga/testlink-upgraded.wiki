@@ -8,7 +8,7 @@
 
 ---
 
-## 📚 Documentație Completă (30 Pagini)
+## 📚 Documentație Completă (31 Pagini)
 
 ### 🚀 Inceput (Orientare):
 1. **[Ce este TestLink](Ce-este-TestLink)** - Overview, istoric, cazuri de utilizare
@@ -61,6 +61,7 @@
 28. **[Developer Guide](Developer-Guide)** - Architecture, codebase, contribution guide
 29. **[REST API Testing](REST-API-Testing)** - API testing guide
 30. **[System Information & Diagnostics](System-Information-Diagnostics)** - System info, logs, troubleshooting
+31. **[CHANGELOG 2.0.1](CHANGELOG-2.0.1)** - What was implemented in TestLink 2.0.1 (Refs #1424)
 
 ---
 
