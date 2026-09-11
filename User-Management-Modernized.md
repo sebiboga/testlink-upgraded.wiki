@@ -184,6 +184,21 @@ The modern screen ports it to a row action backed by a new BFF route:
 
 ![Users grid with expiration dates set](issue-882-grid-expiration-dates.png)
 
+### Demo Mode (read-only gating, issue #887)
+
+When `$tlCfg->demoMode = ON;` in `config.inc.php` the whole User Management screen becomes read-only, mirroring legacy `usersEdit.tpl:312-355` where the Save button is replaced by the `demo_update_user_disabled` note (on `doUpdate`) and the Reset password / Generate key form by `demo_reset_password_disabled`.
+
+- **BFF enforcement** (`api/users/index.php`): a shared `demoModeBlockedWrite()` helper (mirror of `api/userinfo`) returns HTTP 403 `{status:error, code:'demo_mode'}` from every write route — POST create, PUT update, PUT `/active`, DELETE, POST `reset-password` and POST `generate-apikey`. The UI can never bypass it.
+- **UI gating** (`usersView.html`): with demo mode on a read-only amber banner appears under the header, the **Create User** toolbar button disappears, grid rows show only the **Edit** icon (no reset-password / generate-API-key / enable-disable / delete), and the create/edit modal replaces **Save** with a `user.demoUpdateDisabled` notice and disables every field. Cancel/close stay usable.
+- **Discovery**: `GET /api/users/index.php/meta/authentication` now returns `demoMode` so the front-end knows the state.
+- New i18n keys in all 10 locale bundles (values from the legacy `strings.txt`): `user.demoUpdateDisabled`, `user.demoResetPasswordDisabled`.
+
+![User Management in demo mode — read-only banner, no Create button, only Edit row icon](887-1-demo-on.png)
+
+![Edit modal in demo mode — Save replaced by the demo notice, all fields disabled](887-2-modal-readonly.png)
+
+![Normal state (demoMode OFF) — Create button and all row action icons restored](887-3-normal-state.png)
+
 ### Tips
 
 - Only users with `active = 1` (Active) appear in the table
