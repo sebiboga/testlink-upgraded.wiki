@@ -1,104 +1,87 @@
-# Set Results — Modernized
+# Set Results — Modernized Screen
 
-Modernization of the legacy **Set Results** execution popup
-(`lib/execute/execSetResults.php`, `level=testcase` path,
-`gui/templates/dashio/execute/execSetResults.tpl`) — tracked in
+Modernization of the legacy "set results" execution popup
+(`lib/execute/execSetResults.php`, `level=testcase` mode,
+`gui/templates/dashio/execute/execSetResults.tpl`) — GitHub issue
 [#817](https://github.com/sebiboga/testlink-upgraded/issues/817).
 
 The legacy Smarty screen is replaced by a standalone Dashio page
 (`gui/templates/execute/execSetResults.html`) backed by a plain-PHP REST BFF
 API (`api/execsetresults/index.php`). The 5 report screens that still opened
-the legacy `execSetResults.php` popup (Results matrix, Test cases with CF,
-Assigned TC overview, TC assignments and the shared
-`gui/javascript/testlink_library.js` `openExecutionWindow()`) now open the
-modern screen.
+the legacy `execSetResults.php` popup (tcasesWithCF, resultsMatrix,
+assignedTcOverview, tcAssignments, and the shared
+`gui/javascript/testlink_library.js` `openExecutionWindow()` helper) now open
+the modern screen instead.
 
-**Path:** reached from report screens — row **execute** icon opens the popup.
+**Path:** reached from report screens (Results matrix, TC with CF, Assigned TC
+overview, TC assignments) — row **execute** icon opens the popup.
 **URL:** `gui/templates/execute/execSetResults.html?tplan_id=..&tcase_id=..&tcversion_id=..[&setting_build=..][&setting_platform=..]`
 **BFF API:** `GET ?action=init` + `POST ?action=save` on `/api/execsetresults/`
-**Rights:** `testplan_execute` (write) or `exec_ro_access` (read-only — Save
-disabled; server returns 403 on write).
+**Rights:** `testplan_execute` (full) or `exec_ro_access` (read-only — Save
+disabled and server rejects write).
+**Tracking issue:** [#817](https://github.com/sebiboga/testlink-upgraded/issues/817)
 
-![Set Results normal state](ExecSetResults-normal.png)
+---
 
-## Behavior
+## Behavioral parity with the legacy controller
 
 The BFF reproduces the `level=testcase` path of `lib/execute/execSetResults.php`:
 
-- **`GET ?action=init`** resolves the test plan (access-checked) and the test
-  case version (must belong to the case AND be linked to the plan). Returns the
-  test case context, version summary/preconditions, steps, executable builds
-  (active+open; newest is default), platforms (empty → selector hidden),
-  status vocabulary (f/b/p/n/x/u — the virtual filter status `All` is
-  excluded), grants, and the **prior execution** of this version on this
-  build+platform (including recorded step-level results) so the form resumes
-  the last run.
-- **`POST ?action=save`** writes the execution with `write_execution()`
-  (exec.inc.php) with the same payload shape as `api/execute?action=save`:
-  status code, notes, optional per-step results (step ids validated to belong
-  to the version → forged ids skipped), execution duration, platform id.
-  `not_run` results are ignored (legacy parity), non-executable builds and
-  unlinked versions are rejected.
+- **`GET ?action=init`** resolves test plan + owning project (access-checked),
+  test case + version (must belong to the case AND be linked to the plan),
+  and returns:
+  - test case context (external id, name), version (summary, preconditions,
+    importance, execution type),
+  - steps (sorted by step_number),
+  - builds of the plan (executable = active+open; newest active+open wins as
+    default),
+  - platforms linked to the plan (empty → UI hides the selector),
+  - execution status vocabulary (f/b/p/n/x/u — the legacy virtual filter
+    status `a`/All is excluded),
+  - grants (`testplan_execute` / `exec_ro_access`),
+  - prior execution of this version on this build+platform, including recorded
+    step-level results (partial-execution feature) so the form resumes the last
+    run.
+- **`POST ?action=save`** writes the execution with
+  `write_execution()` (exec.inc.php), payload shape identical to
+  `api/execute?action=save`: status code, notes, optional per-step results
+  (step ids validated to belong to the version → forged ids skipped),
+  execution duration, platform id. `not_run` results are ignored (legacy
+  parity), non-executable builds and unlinked versions are rejected.
 
-### Parameter normalization
+## Parameter normalization
 
-Legacy callers used different key names: `tcase_id`↔`id`, `tcversion_id`↔
-`version_id`, `build_id`↔`setting_build`, `platform_id`↔`setting_platform`.
-The BFF accepts all aliases.
+Legacy callers used different key names (from `level=testcase` cookie-settings
+contract and `openExecutionWindow()`):
 
-## Screen
+| Modern | Legacy aliases |
+|--------|----------------|
+| `tcase_id` | `id` |
+| `tcversion_id` | `version_id` |
+| `build_id` | `setting_build` |
+| `platform_id` | `setting_platform` |
 
-- **Header:** "Set Results" + TC external id / name / version.
-- **Toolbar:** Test Project / Test Plan context + locale switcher.
-- **Plan context:** Build selector (**all** builds; closed ones marked
-  `(closed)`) + Platform selector (hidden when the plan has none).
-- **Prior execution box:** last result / tester / timestamp / notes, resuming
-  the previous run (status pre-selected, notes + step results repopulated;
-  hidden when the selected build has no execution).
-- **TC content:** Summary, Preconditions, Steps table with per-step status and
-  notes.
-- **Result:** colored overall-status buttons, Notes, Execution time (minutes).
-- **Actions:** **Save result** (disabled for read-only) and **Cancel**.
+## Screen layout
 
-![Set Results prior-execution resume](ExecSetResults-prior-execution.png)
+| Section | Description |
+|---------|-------------|
+| **Header** | "Set Results" + TC external id / name / version |
+| **Toolbar** | Test Project / Test Plan context + locale switcher |
+| **Plan context** | Build selector (**all** builds; closed ones marked `(closed)`) + Platform selector (hidden when plan has none) |
+| **Prior execution** | Info box showing last result / tester / timestamp / notes (resumes the run; hidden when the selected build has no execution) |
+| **TC content** | Summary, Preconditions, Steps table (per-step status + notes) |
+| **Result** | Overall-result status buttons (colored) + Notes + Execution time (minutes) |
+| **Actions** | **Save result** (disabled for read-only) and **Cancel** |
 
 ## Flow
 
-1. The popup loads and calls `GET ?action=init` with plan/case/version ids,
-   pre-selecting the prior execution status when one exists.
-2. The tester sets the overall result, optionally per-step results/notes and
-   execution duration, then clicks **Save result**.
-3. The front-end `POST ?action=save` (JSON); the BFF writes the execution and
-   returns `{status:ok, saved:true, execution_id}`, showing a confirmation
-   toast.
-
-## Closed builds ([#1403](https://github.com/sebiboga/testlink-upgraded/issues/1403))
-
-The BFF `init` returns every build of the plan
-(`id/name/active/open/executable/release_date`, `executable = active AND open`).
-The legacy popup shows a closed build with a "Build is closed / Test cases can
-not be executed" banner and blocks new execution while still allowing result
-review — the modern popup mirrors this:
-
-- The build selector lists **all** builds (closed ones suffixed `(closed)`), so
-  a closed build never silently disappears from the dropdown.
-- Selecting a closed build shows the amber **"Build is closed. Test cases can
-  not be executed."** box and switches the popup to review-only: Save, status
-  buttons, step selects/notes, Notes and Execution-time are disabled, but the
-  build selector stays enabled so the tester can switch back.
-- Switching builds re-runs `GET ?action=init` for the new `setting_build`, so
-  the banner and the prior-execution box always reflect the ACTUAL selected
-  build (a build with no execution hides the prior box).
-- `doSave()` defensively re-validates the selected build and aborts with
-  `esr.errClosedBuild` if the UI state was bypassed.
-- Server-side the `save` route already rejected closed builds (HTTP 400
-  "Invalid or non-executable build"), so data was always safe; this change only
-  restores the missing user-facing signal.
-
-i18n keys (all 10 locale bundles): `esr.closedBuild`, `esr.buildClosedMsg`,
-`esr.errClosedBuild`.
-
-![Closed-build read-only state](issue-1403-execSetResults-closed-build.png)
+1. The popup loads and calls `GET ?action=init` with the plan/case/version ids
+   (plus optional build/platform). The BFF resolves context and returns it,
+   pre-selecting the prior execution status if one exists.
+2. The tester sets the overall result, optionally per-step results/notes and a
+   note + execution duration, then clicks **Save result**.
+3. The front-end `POST ?action=save` (JSON). The BFF writes the execution and
+   returns `{status:ok, saved:true, execution_id}`; the toast confirms.
 
 ## TC design-info sub-sections (Refs #1404)
 
@@ -127,11 +110,70 @@ All new labels are i18n keys (`esr.keywords`, `esr.relations`, `esr.relationIdTy
 `esr.testCase`, `esr.requirements`, `esr.clickToOpen`, `esr.execHistory`,
 `esr.executeRel`, `esr.designRel`) present in all 10 locale bundles.
 
-![Set Results TC spec sub-sections](issue-1404-execSetResults-tc-spec-sections.png)
-
 ## Read-only access
 
 A user with only `exec_ro_access` sees the full context (steps, prior
 execution) but the **Save result** button is disabled client-side AND the
-`save` route returns HTTP 403 `Insufficient rights` server-side.
-`testplan_execute` is required to write.
+`save` route returns HTTP 403 `Insufficient rights` server-side. `testplan_execute`
+is required to write.
+
+## Closed builds (issue [#1403](https://github.com/sebiboga/testlink-upgraded/issues/1403))
+
+The BFF `init` returns every build of the plan (`id/name/active/open/executable/release_date`,
+`executable = active AND open`). The legacy popup shows a closed build with a
+"Build is closed / Test cases can not be executed" banner and blocks new
+execution while still allowing result review — the modern popup mirrors this:
+
+- The build selector lists **all** builds (closed ones suffixed `(closed)`),
+  so a closed build never silently disappears from the dropdown.
+- Selecting a closed build shows the amber **"Build is closed. Test cases can
+  not be executed."** box and switches the popup to review-only: Save, status
+  buttons, step selects/notes, Notes and Execution-time are disabled, but the
+  build selector stays enabled so the tester can switch back.
+- Switching builds re-runs `GET ?action=init` for the new `setting_build`, so
+  the banner and the prior-execution box always reflect the ACTUAL selected
+  build (a build with no execution hides the prior box).
+- `doSave()` defensively re-validates the selected build and aborts with
+  `esr.errClosedBuild` ("Selected build is closed - result not saved.") if the
+  UI state was somehow bypassed.
+- Server-side the `save` route already rejected closed builds (HTTP 400
+  "Invalid or non-executable build"), so data was always safe; this change only
+  restores the missing user-facing signal.
+
+i18n keys (all 10 locale bundles): `esr.closedBuild`, `esr.buildClosedMsg`,
+`esr.errClosedBuild`.
+
+![Closed-build read-only state](screenshots/issue-1403-execSetResults-closed-build.png)
+
+## Case navigation: Move to Previous / Next + Save and move to next (Refs #1402)
+
+The legacy popup's action bar offered **Move to next test case**, **Save
+result**, **Save result and move to next** and **Move to previous test case**
+(`gui/templates/dashio/execute/include/exec_controls.inc.tpl:84-103`,
+`lib/execute/execSetResults.php:617-632`); the initial 2.0.1 port shipped only
+Save + Cancel. Issue
+[#1402](https://github.com/sebiboga/testlink-upgraded/issues/1402) restores the
+full navigation.
+
+- **BFF** (`api/execsetresults/index.php`): `?action=init` now returns
+  `save_and_move` (from `$tlCfg->exec_cfg->exec_mode->save_and_move`, default
+  `unlimited`) and `nav {mode, prev:{tcase_id,tcversion_id}|null, next:...}`
+  describing the sibling chain:
+  - **unlimited** — cyclic walk of the plan's linked case versions ordered by
+    `node_order, tc_external_id` (deduped by tcversion); Next from the last case
+    wraps to the first, Previous from the first wraps to the last.
+  - **limited** — via the exact legacy `testplan::getTestCaseNextSibling()`
+    (local scope): Next stops at the last case (prev:null / next:null when no
+    sibling), Previous clamps at the first.
+- **Front-end** (`gui/templates/execute/execSetResults.html`): action bar shows
+  `Move to Previous Test Case`, `Save result`, `Save and move to next`,
+  `Move to Next Test Case`, `Cancel`. `navTo(dir)` keeps the selected
+  build/platform, rewrites the popup URL in place (`id/tcase_id/version_id/
+  tcversion_id`) and re-runs `init`. `doSave(navNext=true)` saves then moves to
+  next — including the legacy `not_run` case (nothing recorded, still
+  navigates). Closed-build / read-only state disables `Save`, `Save and move to
+  next`, `Next` and `Previous`.
+- **i18n:** `esr.moveToNext`, `esr.moveToPrevious`, `esr.saveAndMoveNext`,
+  `esr.noNextCase`, `esr.noPrevCase` in all 10 locale bundles.
+
+![Navigation toolbar and cyclic wrap](screenshots/issue-1402-setresults-navigation.png)
