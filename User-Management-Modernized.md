@@ -97,6 +97,14 @@ show an empty cell.
 | E-mail | Yes | Valid email address |
 | Global Role | Yes | Select from available roles (e.g., admin, test designer, tester, etc.) |
 | Locale | No | UI language (e.g., en_GB, ro_RO) |
+| Authentication method | No | Legacy parity `usersEdit.php:440-451` (issue #882): `Default (configured)` — value `''`, follows `config_get('authentication')['method']` — plus one option per `authentication['domain']` key (DB/LDAP), fed by the BFF meta endpoint `GET /api/users/index.php/meta/authentication`. Persisted into `users.auth_method` on create/update. |
+| Expiration Date | No | Date picker (native `type=date`) + **Clear Date** button. Empty or cleared → `expiration_date = NULL`; otherwise stored ISO `Y-m-d` via `tlUser::setExpirationDate()`. Hidden for users listed in `config_get('noExpDateUsers')` (default `['admin']`) — legacy `expDateEnabled` `usersEdit.php:462-467`; the BFF enforces the same guard server-side. |
+
+![Create User modal with Authentication method and Expiration Date fields](issue-882-create-modal-auth-expdate.png)
+
+![Editing admin hides the Expiration Date field (noExpDateUsers)](issue-882-edit-admin-exp-hidden.png)
+
+![Users grid with expiration dates set](issue-882-grid-expiration-dates.png)
 
 ### Tips
 
