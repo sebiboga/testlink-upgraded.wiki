@@ -59,15 +59,17 @@ Isolated probe (PHP 8.3.33, `php -v` + libxml 2.9.14):
 
 ```php
 @libxml_disable_entity_loader(true);
-$zebra = @file_get_contents($targetFile);
-$xml = ($zebra !== false) ? @simplexml_load_string($zebra) : false;
+$rawXml = @file_get_contents($targetFile);
+$xml = ($rawXml !== false) ? @simplexml_load_string($rawXml, 'SimpleXMLElement', LIBXML_NONET) : false;
 @libxml_clear_errors();
 ```
 
 XXE defense-in-depth preserved (loader still disabled during parse), `file_get_contents`
 failure guarded, libxml error state cleared so the degraded "Failed to load XML" path stays
 accurate. No i18n/UI change. Files: `api/planimport/index.php` only
-(commit `2d9b25a44`).
+(commits
+`2d9b25a44` fix + `bfa1f89d2` polish: `LIBXML_NONET` per the repo hardened-parse idiom,
+`$rawXml` naming).
 
 ## Verification (regression matrix, all PASS on localhost:8082, fresh DB)
 
