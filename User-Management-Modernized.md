@@ -64,7 +64,21 @@ The modern screen reimplements this in the toolbar:
 | Global Role | The system-wide role assigned to this user |
 | Locale | The UI language preference |
 | Active | **Active** (green badge) or **Inactive** (red badge) |
+| Expiration Date | Localized expiration date of the account (server-side `localize_dateOrTimeStamp` with the user's `date_format`, e.g. `31/12/2026`); empty cell when no expiry set (legacy parity, issue #883) |
 | Actions | Edit, Enable/Disable, Delete icons |
+
+### Locale & Expiration Date columns (issue #883)
+
+The two legacy columns were re-added to the DataTable (same order as legacy
+`lib/usermanagement/usersView.php:168-180`): **Locale** sits between Role and
+Status, **Expiration Date** between Status and Actions. The BFF list route
+(`api/users/index.php`) already returned `locale` and `expirationDate` for
+every user and now additionally computes `expirationDateFormatted` with the
+same call legacy uses (`localize_dateOrTimeStamp(null,null,'date_format',…)`),
+so e.g. `2026-12-31` renders as `31/12/2026`. Users without an expiration date
+show an empty cell.
+
+![User Management grid with Locale and Expiration Date columns](issue-883-usersview-locale-expiration-columns.png)
 
 ### Actions
 
