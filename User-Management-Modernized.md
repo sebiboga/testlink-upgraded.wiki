@@ -87,6 +87,27 @@ show an empty cell.
 - **Enable/Disable** (toggle icon): Toggles the user between Active (1) and Inactive (0) states
 - **Delete** (trash icon): Soft-deletes the user (sets `active = 2`, hidden from UI but retained in database). **Not available for the admin user**
 
+### Grid Toolbar (issue #891, legacy parity)
+
+A second toolbar row sits under the Create/Export toolbar — the port of the legacy
+ExtJS grid toolbar (`lib/usermanagement/usersView.php:215-217` +
+`lib/functions/exttable.class.php:96-124`). Five buttons:
+
+| Button | Legacy flag | Behaviour |
+|--------|-------------|-----------|
+| **Expand/Collapse Groups** | `toolbarExpandCollapseGroupsButton` | Groups the grid by **role** (DataTables RowGroup, same pattern as the Test Plan with Custom Fields report). Clicking a group header collapses/expands that single group; the button collapses or expands **all** groups at once |
+| **Show all Columns** | `toolbarShowAllColumnsButton` | Reveals/hides the three **hidden technical columns**: **Role ID**, **User ID**, **Is Special** (in demoMode, `Is Special = 1` for `demoSpecialUsers`, default `admin` — legacy `usersView.php:295-303`). Button label flips to "Hide technical columns" while shown; the choice survives a Refresh |
+| **Reset to Default State** | `toolbarDefaultStateButton` | Restores the default grid state: hides the technical columns, expands all groups, clears the search box, sorts by Login ascending, page size 25 |
+| **Refresh** | `toolbarRefreshButton` | Re-fetches the user list from the BFF (`GET /api/users/index.php`), keeping the current column-visibility choice |
+| **Reset Filters** | `toolbarResetFiltersButton` | Clears the DataTables search box, showing "Filters cleared" |
+
+The BFF list route now returns the raw `role_id`, `user_id` and `is_special`
+fields per user so the technical columns are populated client-side.
+
+![User Management grid toolbar — default state](issue-891-grid-toolbar-default.png)
+![User Management grid toolbar — Show all Columns reveals Role ID / User ID / Is Special](issue-891-show-all-columns.png)
+![User Management grid toolbar — all groups collapsed](issue-891-groups-collapsed.png)
+
 ### Reset password (issue #884)
 
 The legacy edit screen had a dedicated **Reset password** form
