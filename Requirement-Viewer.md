@@ -4,11 +4,6 @@ Modernized screen: **Requirement Viewer** (opened from Requirement Overview,
 Requirement Monitoring Overview and Search Requirements). Refs
 [#755](https://github.com/sebiboga/testlink-upgraded/issues/755).
 
-![Requirement Viewer](screenshot-reqview.png)
-
-![reqView toolbar with Direct link box](issue-1305-reqview-directlink-toolbar.png)
-![Print screen](issue-1305-reqprint-screen.png)
-
 ## What it does
 
 Read-only detail view of a single requirement — the Dashio rewrite of the
@@ -61,6 +56,13 @@ an empty version selector; the permission-denied path shows
   `reqOverview.html` (`openReq`), `reqMonitorOverview.html` (`openReq`),
   `searchReq.html` (`openReq`/`openReqVersion`; the legacy revision popup is
   mapped to the version viewer).
+* **Set Results popup** (`execSetResults.html` `openReqWindow()`, Refs #1477):
+  the last legacy screen reference left in the modern UI. The linked
+  requirements list ("LINKED REQUIREMENTS" section) now opens
+  `gui/templates/requirements/reqView.html?id=..&tproject_id=..` instead of
+  `/lib/requirements/reqView.php?showReqSpecTitle=1&requirement_id=..`. The
+  legacy `showReqSpecTitle=1` flag is obsolete — the modern viewer always
+  renders the requirement spec path (`r.spec_path`) in the Overview card.
 * Required right: `mgt_view_req`. The BFF resolves the requirement's own
   test project through a direct JOIN (`requirements` → `req_specs`) instead of
   `requirement_mgr::getTestProjectID()` (that helper throws a DB error on
@@ -92,7 +94,7 @@ reqname, title, body_html}`. Checks `mgt_view_req` (HTTP 403 on missing right).
 
 ## Bugs found while testing
 
-* #765 — legacy `requirement_mgr::getTestProjectID()` + 
+* #765 — legacy `requirement_mgr::getTestProjectID()` +
   `requirement_spec_mgr::get_last_child_info()` emit DB-SQL-error /
   null-array warnings when creating requirements on a first-level spec
   (surfaced while seeding fixtures; the modern viewer does not use this path).
@@ -102,3 +104,7 @@ reqname, title, body_html}`. Checks `mgt_view_req` (HTTP 403 on missing right).
 Suite 764 in `tmp/TLU_Test_Cases.md` — 17/17 PASS (BFF routes, version switch,
 monitor on/off + DB rows, deleted banner, 403 permission path, relations grid,
 deep-link regression). Suite 1305 — Print / Direct link / Help (see below).
+
+![reqView toolbar with Direct link box](screenshots/issue-1305-reqview-directlink-toolbar.png)
+![Print screen](screenshots/issue-1305-reqprint-screen.png)
+![Requirement Viewer opened from the Set Results popup](screenshots/issue-1477-reqview-popup-from-setresults.png)
