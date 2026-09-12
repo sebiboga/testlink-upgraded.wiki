@@ -303,3 +303,47 @@ The initial 2.0.1 port dropped the whole block. Issue #1399 restores it.
 - **Test cases:** TLU suite #1399 (see `tmp/TLU_Test_Cases.md`).
 
 ![Set Results popup: test suite block restored (link + details + suite CFs + attachments)](screenshots/issue-1399-suite-block-implemented.png)
+
+## Header execInfo strip, notes panels, execution meta (issue #1398)
+
+The legacy popup rendered, in its app-header, an "execInfo" strip + the notes
+sections + the type/duration rows that the initial 2.0.1 port dropped:
+
+- **Copy direct link to this execution** — legacy `tplan_id/tcversion_id/
+  build_id` feature-id resolution (`execSetResults.php buildExecContext +
+  getFeatureID`) exposed by init as `feature_id` + `direct_link`. The popup's
+  header **Copy link** button toggles an inline read-only input with the full
+  URL (`basehref/ltx.php?item=exec&feature_id=…&build_id=…`, exactly the legacy
+  format) and a clipboard copy (navigator.clipboard + execCommand fallback).
+- **Print** — header button calling `window.print()`.
+- **Import XML Results** — header button opening the modern import popup
+  `gui/templates/results/resultsImport.html` with `tproject_id`, `tplan_id`,
+  `build_id` and `platform_id` of the current context.
+- **Execute and Save Results** (remote exec) — gated on `exec_cfg->
+  enable_test_automation` (default DISABLED: button hidden and the BFF action
+  answers 403). When enabled, `POST ?action=remote_exec` ports
+  `do_remote_execution()` (lib/execute/execSetResults.php:1066): runs
+  `executeTestCase()` against the automation server configured via the
+  design-time custom fields (`getXMLRPCServerParams`) and, on a `now`
+  result, writes an AUTO execution row
+  (`TESTCASE_EXECUTION_TYPE_AUTO`, `db->db_now()`, `insert_id()`);
+  `configProblems`/`connectionFailure` surface the localized server message.
+- **Notes panels** — collapsible Test Plan / Build / Platform boxes (the
+  execTest.html Refs #1163 pattern) with the plan+build **design-time custom
+  fields** scoped by `show_on_execution=1` (`html_table_of_custom_field_values`
+  equivalent), fed by new init fields `tplan_notes/build_notes/
+  platform_notes/tplan_cfs/build_cfs`. Empty boxes are skipped.
+- **Execution meta row** — "Execution type: Manual/Automated | Estimated
+  execution duration: N minutes" (decimal preserved), from init
+  `execution_type_label` + `estimated_exec_duration`.
+
+BFF additions (all in `api/execsetresults/index.php`): `esrDirectLink()`,
+`esrExecutionTypeLabel()` (uses `TESTCASE_EXECUTION_TYPE_AUTO`), and
+`esrNotesPayload()`. i18n: 14 new `esr.*` keys in all 10 locale bundles.
+Test cases: TLU suite #1398 (see `tmp/TLU_Test_Cases.md`).
+
+![Set Results popup: execInfo strip (copy link / print / import XML) + notes panels + execution meta](screenshots/issue-1398-after.png)
+
+![Set Results popup: header total — Copy link revealing the direct-link box](screenshots/issue-1398-before.png)
+
+![Set Results popup: remote-exec enabled mode — Execute and Save Results button + server feedback toast](screenshots/issue-1398-remoteexec-enabled.png)
