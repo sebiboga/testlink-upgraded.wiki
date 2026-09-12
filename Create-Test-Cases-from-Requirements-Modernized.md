@@ -11,19 +11,26 @@ REST BFF (`api/reqcreatetestcases/index.php`). The screen is reached from the
 modernized Requirement Spec Viewer toolbar (`reqSpecView.html` → "Create Test
 Cases" button).
 
-![Create Test Cases from Requirements](images/rctc-normal.png)
-
-![Create Test Cases - result feedback](images/rctc-feedback.png)
-
-![Create Test Cases - Romanian locale](images/rctc-ro.png)
-
 **URL:** `gui/templates/requirements/reqCreateTestCases.html?spec_id=<req_spec_id>&tproject_id=<id>`
 **BFF API:** `api/reqcreatetestcases/index.php`
 **Rights:** `mgt_view_req` **AND** `mgt_modify_req` on the OWNING test project
 required for every route (legacy `checkRights()` `rightsAnd` parity → 401 anon /
 400 no/invalid spec / 403 no right / 404 unknown spec, spec mismatch).
 
+![Create Test Cases from Requirements](screenshots/rctc-normal.png)
+
+![Create Test Cases - result feedback](screenshots/rctc-feedback.png)
+
+![Create Test Cases - Romanian locale](screenshots/rctc-ro.png)
+
 ---
+## Table of Contents
+1. [What the screen does](#1-what-the-screen-does)
+2. [REST API Reference](#2-rest-api-reference)
+3. [Legacy parity notes](#3-legacy-parity-notes)
+4. [i18n Keys](#4-i18n-keys)
+5. [Security](#5-security)
+6. [Testing](#6-testing)
 
 ## 1. What the screen does
 
@@ -100,9 +107,10 @@ all 10 bundles (`en ro de es fr it ja pt ru zh`).
 ## 6. Testing
 
 See **Suite 1483 — Create Test Cases from Requirements (reqCreateTestCases)**
-in `tmp/TLU_Test_Cases.md` (N/N PASS): init render, status/type labels, needed
+in `tmp/TLU_Test_Cases.md` (20/20 PASS): init render, status/type labels, needed
 + auto-fill toggle, per-row counts, `toggleAll`, create flow (multi-requirement
 counts → generated suite + TCs + `req_coverage` links), post-create coverage
 reload, missing-spec error, no-permission (403), req popup link, reqSpecView
-toolbar entry navigation, locale switch (ro), i18n integrity, and Event Viewer
-cleanliness.
+toolbar entry navigation, locale switch (ro), i18n integrity, plus post-code-review
+re-verification (sticky result feedback, delta-0 autofill, project-scoped
+forged-id guard) and Event Viewer cleanliness.
