@@ -427,3 +427,26 @@ Test cases: TLU suite #1396 (see `tmp/TLU_Test_Cases.md`).
 ![Set Results popup: newest-version warning (v1 executed, v2 available) + "Update Linked TCV To The Latest" button](screenshots/issue-1396-newer-version-warning.png)
 
 ![Set Results popup: after update link — reloaded on v2, warning gone](screenshots/issue-1396-after-update-link.png)
+
+---
+
+## Testcase-scoped custom fields (issue #1395)
+
+The legacy popup rendered the executed test case's OWN custom fields (testcase entity scope) in three sections, dropped in the initial 2.0.1 port:
+
+- **Design-time CF values** — `html_table_of_custom_field_values($tcase_id, 'design', …, $tcversion_id)`, value table `cfield_design_values` keyed by `node_id`=tcversion id, grouped by CF location so `before_steps_results (location 2)` renders between Preconditions and Steps, `standard_location (location 1)` after the steps.
+- **Testplan-design CF values** — `html_table_of_custom_field_values($tcversion_id, 'testplan_design', …, $link_id=testplan_tcversions.id)`, value table `cfield_testplan_design_values` keyed by `link_id`.
+- **Execution-time CF inputs** — `html_table_of_custom_field_inputs($tcase_id, null, 'execution', '_'.$tcase_id, …)` gated on `grants.execute`; values persisted via `write_execution()` → `cfield_mgr::execution_values_to_db()` (exec.inc.php:190-203).
+
+Modern port:
+
+- **BFF** `esrTcaseCfields()` (`api/execsetresults/index.php`) builds one payload consumed by the popup:
+  - `design_cfs` — `[{location, cfs:[{id,label,value}]}]` from `testcase::get_linked_cfields_at_design()` (scope filter `show_on_execution=1`), grouped by `cfield_testprojects.location`, `show_custom_fields_without_value` honored;
+  - `testplan_design_cfs` — from `get_linked_cfields_at_testplan_design()` (link `$feature_id`);
+  - `exec_cfields_html` + `exec_cfields` (metadata `{id,name:'custom_field_<type>_<id>_<tcaseId>',label,type,required}`) gated on `testplan_execute` (mirrors `api/execute`).
+- **UI** (`gui/templates/execute/execSetResults.html`): `renderTcaseCfields()` shows the four blocks (`#cfsBeforeSteps`, `#cfsAfterSteps`, `#cfsTestplanDesign`, `#execCfWrap`); `validateExecCustomFields()` blocks save on missing required / malformed CF values; save form collects every `#execCFields` input under its legacy name; closed builds / read-only freeze the CF inputs.
+- **BFF save** forwards `custom_field_*` payload keys after whitelisting (type,id) against `get_linked_cfields_at_execution()` — forged names can't write unrelated values.
+
+i18n: `esr.cfsBeforeSteps`, `esr.cfsAfterSteps`, `esr.cfsTestplanDesign`, `esr.execCfields`, `esr.cfRequired`, `esr.cfInvalid` in all 10 locale bundles. Test cases: TLU suite #1395.
+
+![Set Results custom fields](issue-1395-execsetresults-custom-fields.png)
