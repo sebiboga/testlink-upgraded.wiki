@@ -387,3 +387,43 @@ the existing `exe.*` translations). Test cases: TLU suite #1397 (see
 ![Set Results popup: assigned tester display (Case with no-tester=false)](screenshots/issue-1397-assigned-display.png)
 
 ![Set Results popup: unassigned warning + Assign task to me checkbox](screenshots/issue-1397-unassigned-warning.png)
+## Newer-version handling: auto-bump, hasNewestVersion warning + update-link (issue #1396)
+
+The legacy popup silently executed the newest **plan-linked** version of the
+requested test case (auto-bump via `getLinkedItems`, execSetResults.php:2085-2090)
+and, when the executed version was NOT the newest one available at all,
+displayed a warning + offered "Update Linked TCV To The Latest"
+(`hasNewestVersion` @ :1725-1728, `updateTPlanLinkToLatestTCV` @ :83-88,
+`exec_show_tc_exec.inc.tpl:455-474`). The initial 2.0.1 port dropped all of it.
+Refs #1396 ports it end-to-end:
+
+- **Auto-bump (BFF `init`)** — new `esrNewestVersion()` compares the requested
+  version against the newest version **linked to the plan** for that test case
+  (join `testplan_tcversions` → `nodes_hierarchy`, max `version`); when a newer
+  linked version exists, init resolves it transparently, exactly like legacy.
+  Payload additions: `has_newest_version` (0/1 — executed version is NOT the
+  newest *available* = `getLatestVersionID` overall), `newest_version_id`,
+  `newest_version_number`.
+- **Warning + update-link button (UI)** — `#newestVerBox` alert (warning icon,
+  `.nv-box` teal/amber palette consistent with the screen) under the card title
+  bar: "Attention: This is not the latest available version (Version v2)" and
+  the "Update Linked TCV To The Latest" button. Rendered by `renderNewestVersion()`
+  only while `grants.can_execute` — read-only / closed-build users see no action.
+- **`POST ?action=update_link` (BFF)** — 405 on GET, 409 when the newest
+  available version is already plan-linked (forged re-point would hit the
+  `testplan_tcversions_tplan_tcversion` unique key), errors when the version
+  does not belong to the test case (404) or the caller can't execute (403),
+  then re-points the **plan link** via the legacy
+  `testcase::updateTPlanLinkToLatestTCV($tcversionId,$tplanId,null)`
+  (which also re-points existing executions + `cfield_execution_values`).
+  Responds `{status,new_tcversion_id,new_version_number}`; the popup
+  rewrites its URL to `version_id`/`tcversion_id = new`, reloads context, and the
+  warning disappears.
+- **i18n** (all 10 bundles): `esr.hasNewestVersionMsg`,
+  `esr.updateLinkToLatestTCVersion`, `esr.errUpdateLink`, `esr.linkUpdated`.
+
+Test cases: TLU suite #1396 (see `tmp/TLU_Test_Cases.md`).
+
+![Set Results popup: newest-version warning (v1 executed, v2 available) + "Update Linked TCV To The Latest" button](screenshots/issue-1396-newer-version-warning.png)
+
+![Set Results popup: after update link — reloaded on v2, warning gone](screenshots/issue-1396-after-update-link.png)
