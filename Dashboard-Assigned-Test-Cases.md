@@ -41,7 +41,9 @@ chips refresh, status badge turns Failed):
   priority_level } ] } ] }`.
 - Parity fix: `platform_id`/`platform_name` are emitted on every row, not only
   when the plan has platforms — the legacy exec/quick-exec links key
-  unconditionally on `platform_id`.
+  unconditionally on `platform_id`. Refinement over legacy: `show_platforms` is
+  `true` only when the plan actually has platforms, so the Platform column hides
+  when the project defines none.
 
 ## HTML screen
 
