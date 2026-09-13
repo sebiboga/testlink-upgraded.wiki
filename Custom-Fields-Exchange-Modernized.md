@@ -62,8 +62,11 @@ it is skipped and reported as not imported. Upload size limited by
 
 Session auth + per-route rights, same-origin proof required on all POSTs
 (`api/_guard.php`), XXE protection (entity loader disabled + `LIBXML_NONET`),
-export filename sanitized (`basename()` + allow-list) before echoing in the
-`Content-Disposition` header.
+export filename sanitized (`basename()` + `[a-zA-Z0-9 _.-]` allow-list) before
+echoing in the `Content-Disposition` header. **#1487 parity fix (2026-09-13):**
+the old `[a-zA-Z0-9_.]` allow-list silently reverted filenames with spaces or
+hyphens to the default `customFields.xml` (legacy honored them); spaces/hyphens
+are accepted now and CRLF injection attempts still fall back safely.
 
 ## i18n
 
@@ -73,3 +76,6 @@ ru, zh`), each validated with `python3 -m json.tool`.
 ## Test cases
 
 15/15 PASS — see `tmp/TLU_Test_Cases.md` → *Task — Issue #1411*.
+Re-verification 17/17 PASS (2026-09-13, fresh DB) → *Task — Issue #1487*
+(export-filename parity fix recorded in `docs/MODERNIZATION-STATUS.md` as row
+#7b / extras entry).
