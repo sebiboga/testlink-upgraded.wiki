@@ -49,7 +49,7 @@ Implementation provenance:
   `locale/en_US/strings.txt:2285`, `locale/en_GB/strings.txt:2316`,
   `locale/ro_RO/strings.txt:33`; `common.php:2112` maps `testStrategyApproach`
   → `approach.html`.
-- i18n: all 10 bundles (de en es fr it ja pt ro ru zh) contain all 9 `ts.approach*`
+- i18n: all 10 bundles (de en es fr it ja pt ro ru zh) contain all 10 `ts.approach*`
   keys + `ts.chapterApproach`/`ts.chapterApproachDesc` with native translations;
   every bundle passes `python3 -m json.tool`.
 - Browser (admin/admin): ASIDE → Test Strategy → **Approach** renders the
@@ -62,7 +62,7 @@ Implementation provenance:
 
 ## Resolution
 
-No code change was needed (nothing to fix). Closed after a 8/8 PASS regression
+No code change was needed (nothing to fix). Closed after an 8/8 PASS regression
 suite (`tmp/TLU_Test_Cases.md`), browser/console/Event-Viewer clean.
 
 ## Screenshots
