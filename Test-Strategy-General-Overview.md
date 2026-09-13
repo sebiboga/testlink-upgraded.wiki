@@ -157,3 +157,31 @@ the second time it went stale). The fix therefore makes `ts.navAdded3`
 (**8/8 PASS**): chapter page EN/RO, ASIDE wiring + icon, overview card 17,
 note text EN/RO count-free, 28 cards + BFF 28 entries, all 10 bundles valid,
 `events` table clean, browser console clean.
+---
+
+## Bugfix — Issue #1442 (Scope chapter verified + header icon fix)
+
+**Symptom.** `gui/templates/strategy/scope.html` rendered the **Objectives**
+chapter icon `fa-bullseye` in its chapter header, while the canonical Scope
+icon is `fa-expand-arrows-alt` (the icon this tracking issue specifies, used by
+`aside.tpl:143` and the BFF chapter map `api/strategy/index.php:60`). A grep
+across all 28 `gui/templates/strategy/*.html` pages confirmed `scope.html` was
+the **only** chapter page whose header icon mismatched its canonical BFF icon.
+
+**Root cause.** The page was created together with `objectives.html` at the
+start of the strategy-chapters run (`08c334b4a`) and inherited the bullseye
+icon as a copy-paste placeholder; the header icon was never aligned when the
+ASIDE sub-menu and BFF map were wired to `fa-expand-arrows-alt`.
+
+**Fix (branch `fix/issue-1442-scope-icon`):** `scope.html:31`
+`fas fa-bullseye` → `fas fa-expand-arrows-alt` (one line; no BFF/JS/i18n
+touched).
+
+![Scope chapter header (English, fixed icon)](screenshots/issue-1442-scope-en-fixed.png)
+![Scope chapter (Romanian, fixed icon)](screenshots/issue-1442-scope-ro-fixed.png)
+
+**Regression:** suite `Regression — Issue #1442` in `tmp/TLU_Test_Cases.md`
+(**9/9 PASS**): chapter page EN/RO, header icon `fa-expand-arrows-alt` post-fix
+(JS-measured), ASIDE wiring, overview card #3 "Scope" + Open chapter, all 28
+chapter header icons match their canonical icons, BFF 28 entries + `ts.scope*`
+(9 keys) in all 10 bundles, `events` table clean, browser console clean.
