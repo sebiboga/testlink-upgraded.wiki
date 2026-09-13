@@ -38,7 +38,7 @@ dedicated page exists (targets `mainframe` so it works inside the Dashio shell).
 | 14 | Risks & Mitigation | — |
 | 15 | Defect Management | — |
 | 16 | Change & Configuration Management | — |
-| 17 | Training Plan | — |
+| 17 | Training Plan | `gui/templates/strategy/training.html` |
 | 18 | Release Information | — |
 | 19 | Severity Configuration | `gui/templates/projects/severityConfig.html` |
 
@@ -110,3 +110,50 @@ card and BFF payload); this is documented, not hidden.
 (**10/10 PASS**): note text EN + RO, card count = 19, all 10 bundles valid,
 aside source icon, chapter 19 opens from aside + overview card (EN + RO),
 severity save regression, `events` table clean, browser console clean.
+
+## Bugfix — Issue #1456 (Training Plan chapter verified + General Overview note regression)
+
+**Scope.** #1456 is the tracking issue for the *Test Strategy chapter: Training
+Plan*. The chapter implementation (`gui/templates/strategy/training.html`,
+icon `fa-graduation-cap`, ASIDE sub-menu **Training**, card 17 "Training Plan"
+with *Open chapter* in the General Overview, `ts.training*` i18n keys in all 10
+bundles) already landed on the default branch (commits `f934433d7` +
+`1ee2e0501` + `945679c5b`) and was re-verified end-to-end in this run
+(8/8 PASS — see `tmp/TLU_Test_Cases.md`).
+
+![Training Plan chapter — Romanian](issue-1456-training-ro.png)
+
+**Defect found while verifying → a regression of the #1458 fix.** The General
+Overview info note (`ts.navAdded3`) claimed *"All 18 chapters of a Test
+Strategy are listed below…"* while the same page renders **28** chapter cards.
+
+- **EN + RO** bundles had been reverted by `5888975934`
+  (`feat(strategy): add Bug Structure and Bug Lifecycle chapters`) from the
+  #1458 recount back to the *original* "All 18 chapters…" wording — even though
+  that same commit appended chapters 20–21 to the BFF map (`8c28f47af` later
+  appended 22–28).
+- The **other 8 bundles** still carried the *old intermediate* #1458 text
+  ("The 18 chapters … and the Severity Configuration chapter …").
+- The static pre-i18n fallback `testStrategy.html:63` also said "18".
+
+![General Overview note — before fix (claims 18, grid shows 28)](issue-1456-overview-stale-note-before.png)
+
+**Root cause.** Any hardcoded chapter count in a user-facing note is brittle:
+every chapter addition silently desynchronizes the note from the grid (this is
+the second time it went stale). The fix therefore makes `ts.navAdded3`
+**count-free**.
+
+**Fix (branch `fix/issue-1456-training-chapter`):**
+- `ts.navAdded3` in **all 10** locale bundles now reads *"All chapters of a
+  Test Strategy are listed below; the chapters with a dedicated page can be
+  opened directly."* (native equivalents in de/es/fr/it/ja/pt/ro/ru/zh;
+  1-line change per file, all `python3 -m json.tool`-valid).
+- `gui/templates/strategy/testStrategy.html:63` fallback updated to the same
+  wording.
+
+![General Overview note — after fix (count-free)](issue-1456-overview-note-after.png)
+
+**Regression:** suite `Regression — Issue #1456` in `tmp/TLU_Test_Cases.md`
+(**8/8 PASS**): chapter page EN/RO, ASIDE wiring + icon, overview card 17,
+note text EN/RO count-free, 28 cards + BFF 28 entries, all 10 bundles valid,
+`events` table clean, browser console clean.
