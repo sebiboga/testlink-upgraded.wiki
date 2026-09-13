@@ -1,0 +1,1 @@
+- Set Results popup: issue-tracker integration restored (create-issue-on-save, copy issues from latest execution, prior-execution bug chips + link/create/unlink modal) — BFF `api/execsetresults` + `execSetResults.html` (Refs #1393).
