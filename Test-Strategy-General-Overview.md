@@ -168,10 +168,13 @@ icon is `fa-expand-arrows-alt` (the icon this tracking issue specifies, used by
 across all 28 `gui/templates/strategy/*.html` pages confirmed `scope.html` was
 the **only** chapter page whose header icon mismatched its canonical BFF icon.
 
-**Root cause.** The page was created together with `objectives.html` at the
-start of the strategy-chapters run (`08c334b4a`) and inherited the bullseye
-icon as a copy-paste placeholder; the header icon was never aligned when the
-ASIDE sub-menu and BFF map were wired to `fa-expand-arrows-alt`.
+**Root cause.** The page was created in `08c334b4a` (together with
+`exitCriteria.html`) as the first pair of chapter sub-pages; at that time
+`fa-bullseye` was the initial icon used for the Scope entry both in
+`scope.html` and in the ASIDE sub-menu (`aside.tpl:141`). When `f934433d7`
+canonized `fa-expand-arrows-alt` (ASIDE + BFF map) and added the remaining
+chapter pages, the `scope.html` header — the source copy created at the start —
+was never aligned to the canonical icon.
 
 **Fix (branch `fix/issue-1442-scope-icon`):** `scope.html:31`
 `fas fa-bullseye` → `fas fa-expand-arrows-alt` (one line; no BFF/JS/i18n
