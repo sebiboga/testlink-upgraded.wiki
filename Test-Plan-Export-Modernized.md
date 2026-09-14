@@ -27,6 +27,14 @@ The BFF reproduces `lib/plan/planExport.php`:
   - `4results` — a format usable to import execution results
 - **Default filename:** `<mode>_<tplan>[+_<platform>][+_<build>].xml` (spaces→_)
 - **File type:** always XML
+- **File formats documentation link:** below the File type select the form shows
+  a **"(View file formats documentation)"** link pointing to
+  `/docs/tl-file-formats.pdf` (opens in a new tab) — parity with the legacy
+  `planExport.tpl:65` link / `PARTIAL_URL_TL_FILE_FORMATS_DOCUMENT`
+  (`cfg/const.inc.php:917`). Label key `pex.viewFileFormatDoc`
+  ([#1386](https://github.com/sebiboga/testlink-upgraded/issues/1386)).
+
+![File formats documentation link on the Export form](planExport-file-formats-doc-link.png)
 
 ## Flow
 
@@ -63,8 +71,10 @@ real plan id (avoids the duplicate-`tplan_id` bug feeding screen plan 0).
 
 ## i18n
 
-All strings use `pex.*` keys present in all ten locale bundles.
+All strings use `pex.*` keys present in all ten locale bundles
+(`pex.viewFileFormatDoc` added for the documentation link in #1386).
 
 ## Test coverage
 
 **Suite 813** in `tmp/TLU_Test_Cases.md` — 14/14 PASS.
+File-format-doc link (issue #1386) covered by **Suite 1498** — 4/4 PASS.
