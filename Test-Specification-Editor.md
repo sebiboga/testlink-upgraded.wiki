@@ -117,3 +117,38 @@ create with "Ready for review" → `tcversions.status=2`; edit to "Final" →
 tracks the value; RO locale renders all 7 workflow labels (Ciornă … Final).
 Event Viewer: no new ERROR/WARNING rows. Test suite: `Task — Issue #908`
 in `tmp/TLU_Test_Cases.md` (PASS).
+
+## Estimated Execution Duration field — Refs #911
+
+**Gap:** the 1.9.20 design-time editor rendered an **Estimated Execution
+Duration (min)** input (`attributesLinear.inc.tpl`, gated as mandatory by
+`$tlCfg->testcase_cfg->estimated_execution_duration->required`, persisted via
+`setEstimatedExecDuration` → `tcversions.estimated_exec_duration`); the
+modernized screen had no field and the BFF silently dropped the value on
+create/update.
+
+**Implemented:**
+
+* **BFF** (`api/testcases/index.php`): new `isDurationRequired()` helper reads
+  the config flag; `context`/`get`/`keywords` responses expose
+  `estimateDurationRequired`; `create`/`update` accept
+  `estimated_execution_duration`, validate it (`is_numeric`; 400
+  `Invalid estimated duration`), enforce it when configured as required
+  (400 `Estimated execution duration is required`), and persist it through
+  `testcase::create/update` options (`estimatedExecDuration`). Empty string on
+  update writes NULL — the legacy always-write semantics.
+* **Editor** (`testSpec.html`): create + edit form gain the decimal input
+  `#tcDurationInput` (red `*` + `required` attribute only when the config flag
+  is set); `saveForm()` blocks non-numeric values (toast) and empty-when-required
+  (toast); the detail view meta-grid shows the value ("… min") when set.
+* **i18n:** `tspec.estimatedDuration`, `tspec.estimatedDurationHint`,
+  `tspec.errDurationInvalid`, `tspec.errDurationRequired` in all 10 bundles.
+
+![Detail view duration meta-item](issue-911-testspec-duration-view.png)
+
+**Verified live** (project "TestSpec Fixture", suite "Suite Alpha"):
+create with 7.5 → `7.50`; edit 42.75 → 55 → view + DB updated; `abc` blocked
+client-side and 400 server-side; with `required='required'` (temp config) empty
+save blocked both client + server; clearing → NULL; `tcView.html` shows the
+value. Event Viewer: no new ERROR/WARNING rows. Test suite:
+`Task — Issue #911` in `tmp/TLU_Test_Cases.md` (12/12 PASS).
