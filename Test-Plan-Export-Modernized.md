@@ -46,6 +46,32 @@ The BFF reproduces `lib/plan/planExport.php`:
    `Pragma: public`, `Cache-Control: must-revalidate`.
 4. Browser saves the XML via blob download; JSON errors surface as a toast.
 
+## Execution-window scoping of the 4results export (form_token)
+
+Legacy parity with `lib/plan/planExport.php:142-151` / the execution-window
+launch (`execNavigator.tpl` → `openExportTestPlan(...,'4results',form_token)`,
+`inc_filter_panel.tpl:204`): when the popup is opened with
+`&form_token=<tree token>`, the exported **For results import** XML is scoped
+to the test cases currently shown in the execution window.
+
+- `POST ?action=export` with `form_token>0` reads
+  `$_SESSION['execution_mode'][token]['testcases_to_show']` and passes it as the
+  `tcaseSet` filter to `exportForResultsToXML()` →
+  `getLinkedStaticView()` restricts the XML via `NH_TCASE.id IN (...)`. Only the
+  `4results` mode is scoped; `linkedItems`/`tree` are unaffected.
+- `GET ?action=info` reports `form_token` + `scopedCount`; the page keeps a
+  hidden `<input name="form_token">` (`planExport.tpl:48` parity) and shows a
+  green hint **"Export limited to the N test case(s) currently shown in the
+  execution window"** (key `pex.scopedNote`, 4results mode only). The
+  `exportContent` mode passed by the launch URL is also preserved.
+- Safety: token is `intval`-cast before session-array indexing (no array
+  injection); the scope set is read server-side from the session, never from the
+  request. Without a token (Test Plan Management → Export) behaviour is
+  unchanged: 4results exports every linked test case.
+- Tracked in [#1385](https://github.com/sebiboga/testlink-upgraded/issues/1385).
+
+![4results export scoped to the 1 execution-window test case](planExport-scoped-4results.png)
+
 ## Error handling
 
 - Invalid `tplan_id` → 400 · Unknown plan → 404 · Unauthenticated → 401
@@ -78,3 +104,5 @@ All strings use `pex.*` keys present in all ten locale bundles
 
 **Suite 813** in `tmp/TLU_Test_Cases.md` — 14/14 PASS.
 File-format-doc link (issue #1386) covered by **Suite 1498** — 4/4 PASS.
+form_token scoping of the 4results export (issue #1385) covered by **Suite 1385**
+— PASS (see `tmp/TLU_Test_Cases.md`).
