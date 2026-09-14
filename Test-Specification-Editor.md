@@ -146,6 +146,8 @@ create/update.
 
 ![Detail view duration meta-item](issue-911-testspec-duration-view.png)
 
+![Editor — estimated execution duration input](issue-911-testspec-duration-edit.png)
+
 **Verified live** (project "TestSpec Fixture", suite "Suite Alpha"):
 create with 7.5 → `7.50`; edit 42.75 → 55 → view + DB updated; `abc` blocked
 client-side and 400 server-side; with `required='required'` (temp config) empty
