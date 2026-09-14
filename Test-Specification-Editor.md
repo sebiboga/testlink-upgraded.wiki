@@ -28,12 +28,12 @@ Single-page replacement of the 1.9.20 *Test Specification* two-frame layout:
   - **Suite selected**: path, sub-suite / test-case counters,
     "New Test Case Here", "New Sub-Suite", "Rename Suite", "Delete Suite".
   - **Test case selected**: identity header (name, version badge, external id
-    badge, executed/inactive badges), meta grid (importance, execution type,
-    internal id), summary and preconditions blocks, numbered steps table,
+    badge, executed/inactive badges), meta grid (status, importance, execution
+    type, internal id), summary and preconditions blocks, numbered steps table,
     assigned keywords chips and the action bar.
-  - **Editor form** (create or edit): name, importance, execution type,
-    summary, preconditions, steps editor (add/remove rows, auto renumbering),
-    project keywords checkboxes.
+  - **Editor form** (create or edit): name, status (workflow domain
+    draft..final), importance, execution type, summary, preconditions, steps
+    editor (add/remove rows, auto renumbering), project keywords checkboxes.
 
 ## Actions
 
@@ -64,7 +64,7 @@ Single-page replacement of the 1.9.20 *Test Specification* two-frame layout:
 
 ## i18n
 
-All labels/toasts/placeholders come from the `tspec.*` block — 61 keys added
+All labels/toasts/placeholders come from the `tspec.*` block — 62 keys added
 to **all 10 locale bundles** (`en, de, es, fr, it, ja, pt, ro, ru, zh`),
 verified valid JSON. Runtime switch via `?locale=` verified (e.g. RO).
 
@@ -80,3 +80,40 @@ verified valid JSON. Runtime switch via `?locale=` verified (e.g. RO).
    the Event Viewer on every context/update call — now null-safe.
 
 All four fixed and re-verified; Event Viewer clean afterwards.
+
+## Test case STATUS field (workflow domain) — Refs #908
+
+**Gap:** the 1.9.20 design-time editor rendered a **Status** select
+(`attributesLinear.inc.tpl`, `<select name="tc_status">` bound to
+`$gui->domainTCStatus`) and persisted it via `setStatus`; the modernized
+screen had dropped the field entirely (create/update never wrote `status`,
+detail view hid it).
+
+**Implemented** (already modernized minus this gap):
+
+* **Editor form** (create + edit) shows a **Status** select with the full
+  workflow domain: Draft (default), Ready for review, Review in progress,
+  Rework, Obsolete, Future, Final. Domain + order come from the BFF
+  (`statusDomain`, derived from `$tlCfg->testCaseStatus`); labels are the
+  existing `tcview.status1..7` i18n keys (all locales).
+* **Persistence:** BFF `create`/`update` read `status` from the POST body,
+  validate it against the domain and persist it through the existing
+  `testcase::create(options['status'])` / `testcase::update($attrib['status'])`
+  path (same `tcversions.status` column the legacy `setStatus()` wrote;
+  `modification_ts`/`updater_id` are updated by `update()` as usual). Absent /
+  invalid value on create falls back to Draft (1); on update the current value
+  is kept.
+* **Detail view** adds a **Status** meta-item with the current workflow label.
+
+![Editor Status select](issue-908-editor-status-select.png)
+
+![Detail view Status badge](issue-908-detail-status-final.png)
+
+![Editor Status select — ro locale](issue-908-editor-status-ro.png)
+
+**Verified live** (project "Demo Project", TC "Login with valid credentials"):
+create with "Ready for review" → `tcversions.status=2`; edit to "Final" →
+`tcversions.status=7` with refreshed `modification_ts`; detail view badge
+tracks the value; RO locale renders all 7 workflow labels (Ciornă … Final).
+Event Viewer: no new ERROR/WARNING rows. Test suite: `Task — Issue #908`
+in `tmp/TLU_Test_Cases.md` (PASS).
