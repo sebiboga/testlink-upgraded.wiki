@@ -19,7 +19,13 @@ BFF (`api/tccreatefromissues/index.php`, session-based auth).
 
 ![Create Test Cases from Issues - clean state with suite context](screenshots/tcfi-empty.png)
 
-![Create Test Cases from Issues - import result (duplicate external-id block)](screenshots/tcfi-result.png)
+![Create Test Cases from Issues - file selected, Import enabled](screenshots/tcfi-file.png)
+
+![Create Test Cases from Issues - import result (test cases created)](screenshots/tcfi-result.png)
+
+![Create Test Cases from Issues - no modify_tc right (403)](screenshots/tcfi-noperm.png)
+
+![Create Test Cases from Issues - French locale](screenshots/tcfi-fr.png)
 
 ![Create Test Cases from Issues - Romanian locale](screenshots/tcfi-ro.png)
 
@@ -91,9 +97,7 @@ All labels/messages use the client-side `TLi18n` module; keys `tcfi.title`,
 `tcfi.tcRows`, `tcfi.fileSelected`, `tcfi.suite`, `footers.tcCreateFromIssues`
 are defined in ALL locale bundles (`gui/templates/i18n/*.json`: de, en, es,
 fr, it, ja, pt, ro, ru, zh). The ASIDE label `href_tc_create_from_issues`
-was added to `labels.aside.tpl` + the 7 locale `strings.txt` files that
-ship `href_tc_import` (en_GB, ro_RO, fr_FR, es_AR, pt_PT, pt_BR, it_IT;
-other locales fall back through `lang_get` like the legacy did).
+was added to `labels.aside.tpl` + all 19 locale `strings.txt` files.
 
 ## 5. Security
 
@@ -115,4 +119,6 @@ project, foreign-container 400, unknown-project 404, duplicate external-id
 block with the legacy path message, malformed XML 422, wrong root 422,
 missing file 400, POST enforcement 405, French server-label localization,
 ASIDE link + label, EN↔RO locale switch (plus RO rerender), Event Viewer
-clean (0 ERROR/WARNING rows). Fixture: `tmp/fixtures_1502.php`.
+clean (0 ERROR/WARNING rows). Re-verified 19/19 green after the
+`8ef9694d3` accidental wipe + restoration (`29af13e99`, `9ec1822b6`).
+Fixture: `tmp/fixtures_1502.php`.
