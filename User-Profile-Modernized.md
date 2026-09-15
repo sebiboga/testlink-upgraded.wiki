@@ -124,19 +124,20 @@ that GitHub account is then shown in the Dashio layout. This was a net-new
 capability (legacy 1.9.20 had no avatar concept at all — `grep -ri avatar`
 returned nothing).
 
-- **Storage:** new `users.github` varchar(100) NULL column, mapped through
-  `tlUser` (`lib/functions/tlUser.class.php`: property, `_clean()`,
-  `readFromDB()`, `writeToDB()`). Present in all three schema seeds
-  (`install/sql/mysql|postgres|mssql/testlink_create_tables.sql`).
+- **Storage (fixed, issue #1510):** `users.github` varchar(100) NULL column,
+  mapped through `tlUser` (`lib/functions/tlUser.class.php`: `github` property,
+  `_clean()` init, `readFromDB()` SELECT + assign, `writeToDB()` UPDATE + INSERT,
+  NULL → `''`). Present in all three schema seeds
+  (`install/sql/mysql|postgres|mssql/testlink_create_tables.sql`) and the 2.0.0
+  alter-tables migration (`install/sql/alter_tables/2.0.0/{mysql,postgres}/`).
+  The handle now survives a reload. Root cause of the silence: the #905 column +
+  mapping were gutted by `8ef9694d3` (#1487) while the #1507 restore re-added only
+  the BFF branch, so `$user->github` was an unwritten dynamic property. Regression
+  suite `Regression — Issue #1510` (12/12 PASS) in `tmp/TLU_Test_Cases.md`.
 - **BFF** (`api/userinfo/index.php`): `GET /api/userinfo` returns
   `github` (whatever the current user carries); `PUT /api/userinfo` accepts
   `github` (trimmed, leading `@` stripped server-side, length-guarded, demo-mode
   gate already enforced).
-  **Known limitation (pre-existing, #1510):** the handle is **not persisted** —
-  there is no `users.github` column in the current schema seeds / DB exports and
-  `tlUser` has no `github` property or read/write mapping, so a saved handle is
-  echoed back in the same session only and lost on reload. The front-end avatar
-  preview works regardless (built client-side from the form field).
   The `avatarUrl` field was **removed** in bugfix #1509: the
   `tlUser::getGithubAvatarUrl()` helper it called no longer exists in the
   codebase (deleted from `lib/functions/tlUser.class.php` in the #1487 codebase
@@ -147,6 +148,7 @@ returned nothing).
   client-side from the `github` field (`userInfo.html` `updateAvatarPreview()`).
 
 ![User Profile — profile screen loads cleanly after #1509 fix (GET /api/userinfo 200)](issue-1509-userinfo-profile-route-200.png)
+![User Profile — GitHub handle persists across reload after #1510 fix](issue-1510-github-persisted.png)
 - **Avatar URL:** `https://avatars.githubusercontent.com/<login>?s=<size>&v=4`
   — the username-based form of the URLs in the issue examples; created
   client-cacheable, no GitHub API call/rate-limit. `getGithubAvatarUrl($size)`
