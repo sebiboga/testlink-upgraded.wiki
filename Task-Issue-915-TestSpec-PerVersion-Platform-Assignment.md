@@ -57,10 +57,6 @@ all 10 bundles (en/de/es/fr/it/ja/pt/ro/ru/zh).
 
 ## Screenshots
 
-Test Specification editor (testSpec.html) — PLATFORMS chips + checkboxes:
-
-![testSpec editor platforms](issue-915-testspec-editor-platforms.png)
-
 Test Specification read-only view — PLATFORMS chips row:
 
 ![testSpec viewer platforms](issue-915-testspec-viewer-platforms.png)
