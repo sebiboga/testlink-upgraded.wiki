@@ -43,6 +43,7 @@ or `gui/templates/requirements/reqEdit.html?spec_id=<spec_node_id>&tproject_id=<
 | Create another after saving (create) | `stay_here` checkbox ("check to create another requirement after saving", BUGID 3953 — create mode only) | **same (added in #1384)** — `stay_here` checkbox in the toolbar, create mode only; when checked the save resets the form (doc id/title/scope empty, status/type/coverage at defaults) and keeps the caller in create mode on the same spec for bulk entry; when unchecked the form transitions to edit mode for the created requirement |
 | Create New Version (edit) | `doAction=doCreateVersion` typewriter copy | `POST ?action=version` — copies content, bumps `version` (+1) |
 | Insert last doc id (create) | icon next to Document ID fills it with the project's last `req_doc_id`; only when `req_cfg->allow_insertion_of_last_doc_id` enabled, `last_doc_id != null`, and create mode (`reqEdit.tpl:295-308`) | **same (added in #1379)** — BFF form responses expose `allow_insert_last_doc_id` + `last_doc_id`; a teal insert icon is rendered next to Document ID in create mode only (config on + project has a prior req) and one-click fills the field; hidden in edit mode and after the first create-save |
+| Event history (edit) | `question.gif` icon next to Document ID, shown only when `$gui->grants->mgt_view_events eq "yes" and $gui->req_id`, calls `showEventHistoryFor(req_id,'requirements')` → `eventviewer.php` in a new tab (reqEdit.tpl:287-292) | **same (added in #1378)** — BFF form responses expose `rights.canViewEvents` (`hasRight('mgt_view_events')`, reqEdit.php:299 parity); a fa-history icon in the Document ID input group is rendered in edit mode only (+ right) and submits the hidden `#eventhistory` GET form to `eventviewer.html?object_id=<req_id>&object_type=requirements` in a new tab |
 | Cancel | return to caller | returns without any DB write |
 
 ## 2. REST API Reference
@@ -123,6 +124,18 @@ the `Select version` dropdown shows `v1r1` and the scope is the v1 text
   mirroring the three-condition TPL gate; the tooltip reuses the legacy
   `insert_last_req_doc_id` label and the click handler is the modern port of
   `insert_last_doc_id()` (reqEdit.tpl:216-225).
+- **Event-history icon (#1378):** mirrors the legacy two-condition TPL gate
+  (`mgt_view_events` right AND `req_id` set, reqEdit.tpl:287-292). BFF `form`
+  responses expose `canViewEvents` via `hasRight('mgt_view_events')` — the exact
+  check done in `lib/requirements/reqEdit.php:299`
+  (`$gui->grants->mgt_view_events`). The screen renders the fa-history icon in the
+  Document ID input group ONLY when `MODE==='edit' && rights.canViewEvents`, and
+  the click handler is the modern port of `showEventHistoryFor(req_id,
+  'requirements')` (testlink_library.js:1381): it submits the hidden
+  `#eventhistory` form (`target=_blank`) to the modern
+  `gui/templates/eventviewer/eventviewer.html?object_id=<req_id>&
+  object_type=requirements`, i.e. the same object-scoped event viewer in a new
+  tab as legacy.
 
 ## 4. i18n Keys
 
@@ -131,9 +144,13 @@ All labels are client-side via `TLi18n`; keys under the `reqe.` namespace
 `reqe.expectedCoverage`, `reqe.scope`, `reqe.save`, `reqe.cancel`,
 `reqe.newVersion`, `reqe.stayHere`, `reqe.spec`, `reqe.version`,
 `reqe.versionSelect`, `reqe.detailHeader`, `reqe.insertLastDocId`
-(insert-last-doc-id tooltip), and
+(insert-last-doc-id tooltip), `reqe.showEventHistory` (event-history icon
+tooltip), and
 validation/toast messages). Present in all 10 bundles
 (`en ro de es fr it ja pt ru zh`).
+
+![Event-history icon in Document ID input group](images/issue-1378-reqedit-event-history-icon.png)
+![Event viewer filtered to the requirement](images/issue-1378-eventviewer-requirements.png)
 
 ## 5. Security
 
@@ -181,6 +198,13 @@ duplicate doc id still rejected server-side, EN→Français tooltip localization
 Event Viewer + console clean.
 
 ![Insert last doc id helper in create mode](images/issue-1379-reqedit-insert-last-docid.png)
+
+**Event-history icon (Task #1378)** — 9/9 PASS: BFF `rights.canViewEvents` present
+in both edit and create payloads (admin `true`, restricted user without
+`mgt_view_events` `false`), fa-history icon visible only in edit mode with
+the right, click opens the object-scoped modern event viewer in a new tab
+(`Filtered by requirements #<id>`), icon hidden in create mode and without the
+right, i18n `reqe.showEventHistory` in all 10 bundles, Event Viewer clean.
 
 ## 7. Unsaved-changes warning (Task #1380)
 
