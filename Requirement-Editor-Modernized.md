@@ -42,6 +42,7 @@ or `gui/templates/requirements/reqEdit.html?spec_id=<spec_node_id>&tproject_id=<
 | Save | `doAction=save` → update/create revision | `POST ?action=save`; on create, builds `nodes_hierarchy` + `requirements` + first `requirements_revisions` row and switches to edit mode |
 | Create another after saving (create) | `stay_here` checkbox ("check to create another requirement after saving", BUGID 3953 — create mode only) | **same (added in #1384)** — `stay_here` checkbox in the toolbar, create mode only; when checked the save resets the form (doc id/title/scope empty, status/type/coverage at defaults) and keeps the caller in create mode on the same spec for bulk entry; when unchecked the form transitions to edit mode for the created requirement |
 | Create New Version (edit) | `doAction=doCreateVersion` typewriter copy | `POST ?action=version` — copies content, bumps `version` (+1) |
+| Insert last doc id (create) | icon next to Document ID fills it with the project's last `req_doc_id`; only when `req_cfg->allow_insertion_of_last_doc_id` enabled, `last_doc_id != null`, and create mode (`reqEdit.tpl:295-308`) | **same (added in #1379)** — BFF form responses expose `allow_insert_last_doc_id` + `last_doc_id`; a teal insert icon is rendered next to Document ID in create mode only (config on + project has a prior req) and one-click fills the field; hidden in edit mode and after the first create-save |
 | Cancel | return to caller | returns without any DB write |
 
 ## 2. REST API Reference
@@ -50,8 +51,8 @@ All routes are session-authenticated and JSON; CSRF Origin header required.
 
 | Method | Route | Body / Query | Returns |
 |---|---|---|---|
-| GET | `?action=form&id=N` | `tproject_id`, optional `version_id`/`req_version_id` | `{mode:'edit', requirement, versions[], show_version_selector, options, tproject_id, tproject_name, rights}` — requirement includes `version_id` and `is_latest`; `versions[]` = {version_id, version, revision, status, is_open} |
-| GET | `?action=form&spec_id=N` | `tproject_id` | `{mode:'create', spec_title, versions:[], show_version_selector:false, tproject_id, tproject_name, options, rights}` — create mode also returns `template_body` (the configured `requirement_template` scaffold, `''` when type is `none`) and pre-fills `requirement.scope` with it (see #1381) |
+| GET | `?action=form&id=N` | `tproject_id`, optional `version_id`/`req_version_id` | `{mode:'edit', requirement, versions[], show_version_selector, options, tproject_id, tproject_name, allow_insert_last_doc_id, last_doc_id, rights}` — requirement includes `version_id` and `is_latest`; `versions[]` = {version_id, version, revision, status, is_open} |
+| GET | `?action=form&spec_id=N` | `tproject_id` | `{mode:'create', spec_title, versions:[], show_version_selector:false, tproject_id, tproject_name, allow_insert_last_doc_id, last_doc_id, options, rights}` — create mode also returns `template_body` (the configured `requirement_template` scaffold, `''` when type is `none`) and pre-fills `requirement.scope` with it (see #1381) |
 | POST | `?action=save` | `{id?, spec_id?, tproject_id, doc_id, title, status, type, scope, expected_coverage, version_id?, stay_here?}` | `{status:'ok', id, version_id, stay_here}` (update or create) — `version_id` targets THAT exact requirement version, absent → latest |
 | POST | `?action=version` | `{id, tproject_id, ...fields}` | `{status:'ok', version}` (create new version) |
 
@@ -111,6 +112,17 @@ the `Select version` dropdown shows `v1r1` and the scope is the v1 text
   re-apply the scaffold after a stay_here bulk-entry reset; the value is also
   written into `requirement.scope` so the editor opens pre-filled exactly like
   legacy (saving without touching the field persists the template as the scope).
+- **Insert last doc id (#1379):** mirrors the legacy compute+gate — BFF `form`
+  responses resolve `requirement_mgr::get_last_doc_id_for_testproject()`
+  (lib/functions/requirement_mgr.class.php:2436, `max()` over the project's
+  requirement IDs → that requirement's `req_doc_id`) exactly like
+  `reqEdit.php:249-251`, gated by `req_cfg->allow_insertion_of_last_doc_id`
+  (config.inc.php:1804, repo default `DISABLED` — same as legacy). Exposure is
+  always present in the payload (flag + value); the screen renders the teal
+  insert icon next to `#reqDocId` ONLY when `MODE==create && flag && value`,
+  mirroring the three-condition TPL gate; the tooltip reuses the legacy
+  `insert_last_req_doc_id` label and the click handler is the modern port of
+  `insert_last_doc_id()` (reqEdit.tpl:216-225).
 
 ## 4. i18n Keys
 
@@ -118,7 +130,8 @@ All labels are client-side via `TLi18n`; keys under the `reqe.` namespace
 (`reqe.pageTitle`, `reqe.title`, `reqe.docId`, `reqe.status`, `reqe.type`,
 `reqe.expectedCoverage`, `reqe.scope`, `reqe.save`, `reqe.cancel`,
 `reqe.newVersion`, `reqe.stayHere`, `reqe.spec`, `reqe.version`,
-`reqe.versionSelect`, `reqe.detailHeader`, and
+`reqe.versionSelect`, `reqe.detailHeader`, `reqe.insertLastDocId`
+(insert-last-doc-id tooltip), and
 validation/toast messages). Present in all 10 bundles
 (`en ro de es fr it ja pt ru zh`).
 
@@ -157,6 +170,17 @@ exposes `template_body`, the create screen pre-fills the Scope textarea on load,
 edit mode stays template-free, stay_here reset re-applies the scaffold, saved
 scope persists the template body, Event Viewer + console clean.
 ![Create mode pre-filled from requirement_template](images/issue-1381-reqedit-template-prefill.png)
+
+See also **Task #1379 — Insert last doc id** suite (10/10 PASS): config-enabled
+create BFF payload exposes `allow_insert_last_doc_id=true` + `last_doc_id`
+(max req id → its `req_doc_id`), create screen renders the teal insert icon with
+the tooltip `Insert Document ID of last created Requirement: "REQ-002"`,
+one-click fill of `#reqDocId`, create-save persists and flips to edit mode
+hiding the icon, edit mode hides it, config-DISABLED + empty-project hide it,
+duplicate doc id still rejected server-side, EN→Français tooltip localization,
+Event Viewer + console clean.
+
+![Insert last doc id helper in create mode](images/issue-1379-reqedit-insert-last-docid.png)
 
 ## 7. Unsaved-changes warning (Task #1380)
 
