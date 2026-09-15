@@ -72,6 +72,13 @@ against the requested `tproject_id`.
   `Anomalie/Tache:104 - …`, `Étapes pour reproduire`).
 - No keywords/custom fields/requirements in a bug-tracker export — the legacy
   branches for those data sources were out of scope of this screen.
+- Two documented deviations from the legacy byte-for-byte behavior (both
+  improvements): (1) `tc_external_id` is set to the bug id — the legacy
+  hardcoded `externalid => null`, so reimporting the same file into another
+  suite is now correctly blocked (`hit_with_same_external_ID`) instead of
+  silently creating duplicates with null external ids; (2) values are trimmed
+  and the `steps_to_reproduce` / `additional_information` sections are omitted
+  when empty (the legacy appended the label even for empty elements).
 
 ## 4. i18n Keys
 
