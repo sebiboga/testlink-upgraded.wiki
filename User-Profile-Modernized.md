@@ -129,9 +129,24 @@ returned nothing).
   `readFromDB()`, `writeToDB()`). Present in all three schema seeds
   (`install/sql/mysql|postgres|mssql/testlink_create_tables.sql`).
 - **BFF** (`api/userinfo/index.php`): `GET /api/userinfo` returns
-  `github` (stored handle) + `avatarUrl`
-  (`tlUser::getGithubAvatarUrl(96)`); `PUT /api/userinfo` accepts `github`
-  (trimmed, leading `@` stripped server-side, demo-mode gate already enforced).
+  `github` (whatever the current user carries); `PUT /api/userinfo` accepts
+  `github` (trimmed, leading `@` stripped server-side, length-guarded, demo-mode
+  gate already enforced).
+  **Known limitation (pre-existing, #1510):** the handle is **not persisted** —
+  there is no `users.github` column in the current schema seeds / DB exports and
+  `tlUser` has no `github` property or read/write mapping, so a saved handle is
+  echoed back in the same session only and lost on reload. The front-end avatar
+  preview works regardless (built client-side from the form field).
+  The `avatarUrl` field was **removed** in bugfix #1509: the
+  `tlUser::getGithubAvatarUrl()` helper it called no longer exists in the
+  codebase (deleted from `lib/functions/tlUser.class.php` in the #1487 codebase
+  hygiene pass), and the re-added call site made `GET /api/userinfo` fatal with
+  `Error: Call to undefined method tlUser::getGithubAvatarUrl()` (HTTP 500,
+  empty body, on every profile read). No consumer used `avatarUrl` — the
+  front-end avatar preview builds `https://avatars.githubusercontent.com/<login>?s=96&v=4`
+  client-side from the `github` field (`userInfo.html` `updateAvatarPreview()`).
+
+![User Profile — profile screen loads cleanly after #1509 fix (GET /api/userinfo 200)](issue-1509-userinfo-profile-route-200.png)
 - **Avatar URL:** `https://avatars.githubusercontent.com/<login>?s=<size>&v=4`
   — the username-based form of the URLs in the issue examples; created
   client-cacheable, no GitHub API call/rate-limit. `getGithubAvatarUrl($size)`
@@ -160,7 +175,7 @@ Example (GitHub avatar in the Dashio navigation bar + profile preview):
 
 | Method + path | Purpose |
 |---|---|
-| `GET /api/userinfo` | Profile payload (includes `authentication`, `isPasswordExternal`, `apiEnabled`, `canViewEvents` — the right-gated Event Viewer flag — `demoMode`, and `github` + `avatarUrl`) |
+| `GET /api/userinfo` | Profile payload (includes `authentication`, `isPasswordExternal`, `apiEnabled`, `canViewEvents` — the right-gated Event Viewer flag — `demoMode`, and `github`) — `avatarUrl` removed in #1509 (see GitHub section below) |
 | `GET /api/userinfo/locales` | Available locales (single source of truth for all locale dropdowns) |
 | `GET /api/userinfo/login-history` | Last 10 successful + failed logins |
 | `PUT /api/userinfo` | Update profile (firstName, lastName, email, locale, github) — **403 in demo mode** |
