@@ -157,3 +157,30 @@ exposes `template_body`, the create screen pre-fills the Scope textarea on load,
 edit mode stays template-free, stay_here reset re-applies the scaffold, saved
 scope persists the template body, Event Viewer + console clean.
 ![Create mode pre-filled from requirement_template](images/issue-1381-reqedit-template-prefill.png)
+
+## 7. Unsaved-changes warning (Task #1380)
+
+Legacy `reqEdit.tpl` (lines 228-235) installs `checkmodified.js`, which sets
+`window.onbeforeunload = doBeforeUnload` and warns with `warning_unsaved` when a
+dirty editor is left (BUGID 4153). The modern screen had no such guard — leaving the
+page after editing silently discarded changes.
+
+Modern `reqEdit.html` now mirrors the same guard:
+
+- `content_modified` / `show_modified_warning` flags + `markModified()` /
+  `resetModified()` helpers (same names as `checkmodified.js`).
+- `doBeforeUnload()` installed on `window.onbeforeunload`; returns
+  `reqe.unsavedWarning` ("You have unsaved changes. Are you sure you want to leave?")
+  and sets `event.returnValue` only when dirty + warning armed.
+- Delegated `input change` tracking on `.form-control` (scope, title, doc id,
+  status, type, expected coverage).
+- `loadForm()` resets the dirty flag after render (also covers the version-switch
+  reload path).
+- Save success resets the dirty flag (legacy Save sets `show_modified_warning=false`).
+- Cancel (`goBack()`) sets `show_modified_warning=false` before navigating
+  (legacy Cancel onclick parity).
+
+i18n: `reqe.unsavedWarning` added to all 10 locale bundles (`en,de,es,fr,it,ja,pt,ro,ru,zh`),
+reusing the exact native translations shipped for `tcedit.unsavedWarning`.
+
+![Dirty editor after editing the scope — leaving fires the unsaved-changes prompt](images/issue-1380-reqedit-unsaved.png)
