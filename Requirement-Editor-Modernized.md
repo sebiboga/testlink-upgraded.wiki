@@ -41,7 +41,7 @@ or `gui/templates/requirements/reqEdit.html?spec_id=<spec_node_id>&tproject_id=<
 | Scope template on create | `renderGui()` default branch pre-fills the Scope editor with the configured `requirement_template` content (`getItemTemplateContents('requirement_template','scope',…)` in lib/functions/common.php:1104 — types `string` / `string_id` / `file`, `none` → empty) | **same (added in #1381)** — the BFF create `form` response resolves the same legacy function and returns the body as `requirement.scope` AND `template_body`; the screen pre-fills the textarea on create and re-applies it after a stay_here bulk-entry reset; edit mode never applies the template (legacy parity) |
 | Save | `doAction=save` → update/create revision | `POST ?action=save`; on create, builds `nodes_hierarchy` + `requirements` + first `requirements_revisions` row and switches to edit mode |
 | Create another after saving (create) | `stay_here` checkbox ("check to create another requirement after saving", BUGID 3953 — create mode only) | **same (added in #1384)** — `stay_here` checkbox in the toolbar, create mode only; when checked the save resets the form (doc id/title/scope empty, status/type/coverage at defaults) and keeps the caller in create mode on the same spec for bulk entry; when unchecked the form transitions to edit mode for the created requirement |
-| Create New Version (edit) | `doAction=doCreateVersion` typewriter copy | `POST ?action=version` — copies content, bumps `version` (+1) |
+| Create New Version (edit) | `doAction=doCreateVersion` → `create_new_version()` (reqCommands.class.php:609): copy the ENTIRE source version (copy_version: scope, status, type, expected_coverage, custom fields, attachments, TC-link handling), set `log_message` from the `ask4log()` prompt (`commit_title` = "Log message" / `please_add_revision_log`), freeze the source version when `req_cfg->freezeREQVersionOnNewREQVersion` (default TRUE), notify requirement monitors (`notify=true`) | **same (added in #1377)** — `POST ?action=version` now calls `requirement_mgr::create_new_version()` with the same opts; the screen prompts for a log message (`reqe.newVersionPrompt`, revision-log pattern) and passes the editor's selected `version_id` as the copy source |
 | Insert last doc id (create) | icon next to Document ID fills it with the project's last `req_doc_id`; only when `req_cfg->allow_insertion_of_last_doc_id` enabled, `last_doc_id != null`, and create mode (`reqEdit.tpl:295-308`) | **same (added in #1379)** — BFF form responses expose `allow_insert_last_doc_id` + `last_doc_id`; a teal insert icon is rendered next to Document ID in create mode only (config on + project has a prior req) and one-click fills the field; hidden in edit mode and after the first create-save |
 | Event history (edit) | `question.gif` icon next to Document ID, shown only when `$gui->grants->mgt_view_events eq "yes" and $gui->req_id`, calls `showEventHistoryFor(req_id,'requirements')` → `eventviewer.php` in a new tab (reqEdit.tpl:287-292) | **same (added in #1378)** — BFF form responses expose `rights.canViewEvents` (`hasRight('mgt_view_events')`, reqEdit.php:299 parity); a fa-history icon in the Document ID input group is rendered in edit mode only (+ right) and submits the hidden `#eventhistory` GET form to `eventviewer.html?object_id=<req_id>&object_type=requirements` in a new tab |
 | Cancel | return to caller | returns without any DB write |
@@ -55,7 +55,7 @@ All routes are session-authenticated and JSON; CSRF Origin header required.
 | GET | `?action=form&id=N` | `tproject_id`, optional `version_id`/`req_version_id` | `{mode:'edit', requirement, versions[], show_version_selector, options, tproject_id, tproject_name, allow_insert_last_doc_id, last_doc_id, rights}` — requirement includes `version_id` and `is_latest`; `versions[]` = {version_id, version, revision, status, is_open} |
 | GET | `?action=form&spec_id=N` | `tproject_id` | `{mode:'create', spec_title, versions:[], show_version_selector:false, tproject_id, tproject_name, allow_insert_last_doc_id, last_doc_id, options, rights}` — create mode also returns `template_body` (the configured `requirement_template` scaffold, `''` when type is `none`) and pre-fills `requirement.scope` with it (see #1381) |
 | POST | `?action=save` | `{id?, spec_id?, tproject_id, doc_id, title, status, type, scope, expected_coverage, version_id?, stay_here?}` | `{status:'ok', id, version_id, stay_here}` (update or create) — `version_id` targets THAT exact requirement version, absent → latest |
-| POST | `?action=version` | `{id, tproject_id, ...fields}` | `{status:'ok', version}` (create new version) |
+| POST | `?action=version` | `{id, tproject_id, version_id?, log_message?}` | `{status:'ok', version, version_id, new_version}` — full copy of the source version (type/coverage/CFs/attachments/scope/status), stores `log_message`, freezes the source per config, notifies monitors (Refs #1377) |
 
 ### Error conditions
 - Missing/invalid session → HTTP 401.
@@ -145,12 +145,57 @@ All labels are client-side via `TLi18n`; keys under the `reqe.` namespace
 `reqe.newVersion`, `reqe.stayHere`, `reqe.spec`, `reqe.version`,
 `reqe.versionSelect`, `reqe.detailHeader`, `reqe.insertLastDocId`
 (insert-last-doc-id tooltip), `reqe.showEventHistory` (event-history icon
-tooltip), and
+tooltip), `reqe.newVersionPrompt` (create-new-version log prompt, added in
+#1377), and
 validation/toast messages). Present in all 10 bundles
 (`en ro de es fr it ja pt ru zh`).
 
 ![Event-history icon in Document ID input group](images/issue-1378-reqedit-event-history-icon.png)
 ![Event viewer filtered to the requirement](images/issue-1378-eventviewer-requirements.png)
+
+## 4b. Create New Version — full legacy parity (Task #1377)
+
+**Gap found:** the modern `?action=version` used `requirement_mgr::create_version()`
+which did a bare INSERT with hard-coded defaults `type=TL_REQ_TYPE_INFO` (1) and
+`expected_coverage=1` — no copy of the source version, no log message, no freeze,
+no monitor notification. Legacy `doCreateVersion()` (reqCommands.class.php:609) →
+`create_new_version()` (requirement_mgr.class.php:2328) does a **full copy**.
+
+**Fix (BFF `api/reqedit/index.php`):** the `version` action now calls
+`requirement_mgr::create_new_version($reqId, $userId, {reqVersionID, log_msg,
+notify:true, freezeSourceVersion})`, where:
+- `reqVersionID` = the editor's selected version (`version_id` body arg, fallback
+  latest) — parity with legacy `reqViewVersionsViewer.tpl:113-114` passing the
+  displayed `req_version_id`;
+- `log_msg` = the value of the new `log_message` body arg (screen prompt);
+- `freezeSourceVersion` = `req_cfg->freezeREQVersionOnNewREQVersion`
+  (config.inc.php:1428, repo default TRUE).
+
+`create_new_version()` internally: computes next version number (last child + 1),
+notifies monitors (`notifyMonitors`, mail cfg `mail_subject_req_new_version` at
+requirement_mgr.class.php:4435), copies the whole source version via
+`copy_version()` (scope/status/type/expected_coverage + `copy_cfields()` +
+`copy_attachments()` + TC-link freeze/close), persists `log_message` and freezes
+the source (`updateOpen(source, 0)`) when configured. Response now returns
+`version` + `version_id`.
+
+**Fix (screen `reqEdit.html`):** `newVersion()` prompts with
+`window.prompt(TLi18n.t('reqe.newVersionPrompt'))` before posting — mirroring the
+modern revision-log pattern (reqSpecView.html:348) and the legacy
+`ask4log()`/`Ext.Msg.prompt` (reqViewVersions.tpl:155). Cancel on the prompt
+aborts without any request. The POST body carries `version_id` (source) and
+`log_message`.
+
+**Related bug fixed (issue #1513):** the legacy `copy_version()` chain emitted
+two `E_WARNING`s under PHP 8 on every new version — `$reqTCLinksCfg->freezeLinkOnNewReqVersion`
+(casing typo; real key `freezeLinkOnNewREQVersion`) and `$this->debugMsg` in
+`closeOpenTCVersionOnOpenLinks()`. Both resolved in
+`lib/functions/requirement_mgr.class.php`; the link-freeze-on-new-req-version
+feature (config default TRUE) now actually takes effect. Event Viewer clean after
+all verification runs.
+
+![Requirement Editor ready to create a new version](images/issue-1377-reqedit-before-new-version.png)
+![New version created — type/coverage preserved, log message stored](images/issue-1377-reqedit-new-version-created.png)
 
 ## 5. Security
 
@@ -166,6 +211,13 @@ See **Suite 66 — Requirement Editor (reqEdit)** in `tmp/TLU_Test_Cases.md`
 (12/12 PASS): edit mode, create mode, validation, create, save persist,
 Create New Version, BFF rights, no-permission, cancel, i18n integrity, legacy
 link switch, and Event Viewer cleanliness.
+
+**Create New Version full parity (Task #1377)** — **Suite 185** in
+`tmp/TLU_Test_Cases.md` (PASS): log-message prompt shown with
+`reqe.newVersionPrompt`, accept creates a full copy (type Feature + coverage 5 +
+scope/status preserved), `log_message` persisted verbatim, source version frozen
+(is_open=0), new version open, prompt Cancel creates nothing, Event Viewer /
+`events` table zero Error/Warning rows, browser console clean.
 
 See also **Task #1384 — stay_here create-another** suite (10/10 PASS): checkbox
 visible/checked in create mode, bulk entry resets the form on same spec, unchecked
