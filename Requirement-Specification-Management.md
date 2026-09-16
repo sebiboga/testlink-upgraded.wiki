@@ -108,8 +108,27 @@ Session-based auth; JSON I/O; per-request right checks
   Fixed with an `is_array()` guard (behavior unchanged). Verified clean
   Event Viewer after the fix.
 
+## Expected-Coverage Configuration Gate ([#1516](https://github.com/sebiboga/testlink-upgraded/issues/1516))
+
+The Create/Edit Requirement modal now honours the two legacy expected-coverage
+configuration gates, mirroring the fix applied to the standalone reqEdit screen
+in [#1376](https://github.com/sebiboga/testlink-upgraded/issues/1376):
+
+1. **Global gate** — `req_cfg->expected_coverage_management`
+   (`config.inc.php:1666`, default `ENABLED`). When set to `DISABLED` the
+   Expected Coverage field is hidden entirely and the saved value is forced to 0.
+2. **Per-type gate** — `req_cfg->type_expected_coverage`
+   (`cfg/const.inc.php:759`). By default, type "1" (Informational) is disabled.
+   For a disabled type the field is hidden and the stored value is forced to 0.
+
+The BFF (`api/reqspec/index.php`) exposes `expectedCoverageManagement` (bool)
+and `expectedCoverageByType` (map) in the `options` action. Save flows
+(`create_req` / `update_req`) persist through `effectiveExpectedCoverage()`,
+returning 0 when either gate blocks the field.
+
 ## Testing
 
 Suite 46 in `tmp/TLU_Test_Cases.md`: 16 / 16 PASS — CRUD round trip,
 duplicate-id validation, permission paths (admin/guest/anonymous),
 Romanian locale render, DB orphan check after deletes, Event Viewer check.
+Suite for [#1516](https://github.com/sebiboga/testlink-upgraded/issues/1516): 12/12 PASS.
