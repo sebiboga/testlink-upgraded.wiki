@@ -258,6 +258,32 @@ the right, click opens the object-scoped modern event viewer in a new tab
 (`Filtered by requirements #<id>`), icon hidden in create mode and without the
 right, i18n `reqe.showEventHistory` in all 10 bundles, Event Viewer clean.
 
+**Design-time Custom Fields (Task #1374)** — the modern editor previously
+dropped the linked custom-field inputs that legacy `reqEdit.php` renders below
+the requirement form. Now fully ported, **12/12 PASS**:
+
+- **BFF** (`api/reqedit/index.php`): `linkedReqCustomFields()` serves the
+  `show_on_design` + `enable_on_design` CFs for the selected project via
+  `get_linked_cfields` (localized labels, `verbose_type`, `possible_values`,
+  `default_value`, stored `value`, `required` from `cfield_testprojects`),
+  converting stored date/datetime unix timestamps to ISO for the HTML5 inputs
+  (mirror of `api/testcases`); create mode sends the definitions without values.
+  Save computes `oldCF`/`newCF`, runs `reqCfValueSet()` (ISO→timestamp,
+  multiselect `|` join, pre-seeds empties for legacy parity) and persists via
+  `cfield_mgr::design_values_to_db`. `simpleReqCompare()` now forces a
+  revision when a CF value changed (legacy `simpleCompare()` parity).
+- **UI** (`reqEdit.html`): a "Custom Fields" card renders each linked CF using
+  the per-type renderer (`string/numeric/float/email/checkbox/list/radio/
+  multiselection/date/datetime/text area`, inputs named
+  `custom_field_<type>_<id>`), prefilled with stored values; readonly mode
+  disables them; save collects + validates (required fields abort with
+  `reqe.cfRequired`).
+- **i18n**: `reqe.customFields`, `reqe.yes`, `reqe.cfSelectEmpty`,
+  `reqe.cfRequired` added to all 10 locale bundles.
+
+![Requirement editor with design-time Custom Field (edit mode)](images/issue-1374-reqedit-cf-design.png)
+![Create mode Custom Field input](images/issue-1374-reqedit-cf-create.png)
+
 ## 7. Unsaved-changes warning (Task #1380)
 
 Legacy `reqEdit.tpl` (lines 228-235) installs `checkmodified.js`, which sets
