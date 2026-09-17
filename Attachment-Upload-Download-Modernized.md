@@ -17,10 +17,6 @@ execution, requirement spec, …) that carries attachments
 **BFF API:** `api/attachments/index.php` (actions `list` | `upload` | `delete` | `download`)
 **Right:** legacy gate = attachment feature enabled (`config_get('attachments')->enabled`), mirrored by the BFF.
 
-![Attachment Upload / Download — normal state](images/issue-1525-attachment-upload.png)
-
-![Attachment Upload / Download — with an uploaded attachment](images/issue-1525-attachment-upload-list.png)
-
 ---
 ## Table of Contents
 1. [What the screen does](#1-what-the-screen-does)
@@ -78,10 +74,10 @@ large, 500 internal.
 
 ## 4. i18n Keys
 
-`att.*` (13 keys: att.title, att.titleChoose removed→`att.name`+`att.optional`,
-att.maxFileSize, att.noAttachments, att.upload, att.uploading, att.uploaded,
-att.file, att.size, att.delete, att.deleteConfirm, att.deleted, att.error,
-att.invalidFile) in all 10 locale bundles (`en/ro/de/es/fr/it/ja/pt/ru/zh`).
+`att.*` (14 keys in all 10 locale bundles `en/ro/de/es/fr/it/ja/pt/ru/zh`):
+att.confirmDelete, att.deleted, att.errorDelete, att.errorList, att.errorUpload,
+att.header, att.invalidFile, att.maxSize, att.noAttachments, att.objectAttachments,
+att.selectFile, att.title, att.upload, att.uploaded.
 
 ## 5. Security
 
