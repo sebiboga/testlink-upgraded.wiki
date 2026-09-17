@@ -142,3 +142,37 @@ enforcement 405, `locale=de` German server messages, EN↔RO UI switch, entry
 button on `reqSpecView.html`, Event Viewer clean (0 ERROR/WARNING rows).
 Fixture: `tmp/fixtures_walk.php` creates the WALK1503 test project (id 25)
 with specs 31 / 36 / 38; rerun after every DB reset/CI re-import.
+## 7. Regression re-record (Refs #1503, #1528)
+
+Screen + BFF + i18n were fully built for #1503, but the **MODERNIZATION-STATUS
+ledger row, Summary extras mention and CHANGELOG line were destroyed by the
+#1487 guts** (`8ef9694d3`) and never restored — only the BFF/HTML/i18n files
+came back via `4bcf10e07` (#1507). This run re-recorded the screen in the
+ledger + CHANGELOG and re-verified it end-to-end.
+
+Two real regressions from the gut were found + fixed:
+
+- **#1504 re-regression** — `requirement_mgr::createFromMap()` still called
+  `lang_get()` with the typos `req_title_lenght_exceeded`/`req_docid_lenght_exceeded`;
+  every import fired two `log_level=32` "not localized" Event Viewer WARNING
+  rows. Restored the corrected spellings in the class label init + both
+  over-length branches and re-added the translated keys to the 16 bundles the
+  guts dropped. Over-length import now returns the clean localized skip
+  `Req title length exceeded/` with zero new events.
+- **#1505 re-regression** — unguarded `$last_version['is_open']` deref
+  (E_WARNING on a version-less docid hit) re-guarded with `is_array()`.
+
+![Re-recorded run - loaded screen with spec context](screenshots/reqfi-screen-1528.png)
+
+![Re-recorded run - 2-issue import result table (Created rows)](screenshots/reqfi-import-result-1528.png)
+
+Verified browser flows: pristine 2-issue import (docid `Mantis Task ID:<id>`,
+title `Issue:<id> - <summary>`, description with `Steps to reproduce` +
+`Additional information` via `<p>`, expected_coverage=1), FROZEN re-import
+skip, cross-branch `Already exists on other branch`, 401 anon, 400 missing
+file, 422 malformed/wrong-root, 404 unknown spec, 400 invalid params, 405
+POST-on-init, 403 CSRF + grant map, EN↔RO + `de` locale, toolbar button on
+`reqSpecView.html` shown on `r.rights.manage`. Event Viewer clean after the
+fix (AUDIT only); console clean. Regression suite #1528 20/20 PASS in
+`tmp/TLU_Test_Cases.md`; fixture `tmp/fixtures_1503.php` (project 6 WALK1503,
+spec 7 RS-WALK, 9 RS-OTHER).
