@@ -176,3 +176,29 @@ POST-on-init, 403 CSRF + grant map, EN↔RO + `de` locale, toolbar button on
 fix (AUDIT only); console clean. Regression suite #1528 20/20 PASS in
 `tmp/TLU_Test_Cases.md`; fixture `tmp/fixtures_1503.php` (project 6 WALK1503,
 spec 7 RS-WALK, 9 RS-OTHER).
+
+---
+
+## Verification appendix — gap #1349 entry-point (2026-09-19)
+
+The originating gap issue **#1349** ("Create Req from Issue XML action in
+reqSpecView") is closed by the toolbar entry point of this screen: the modern
+Requirement Specification Viewer shows **Create Requirements from Issues**
+(`#createFromIssuesLink`, reqSpecView.html:93) only when the BFF `spec_view`
+payload carries `rights.manage` (`mgt_modify_req` on the owning project), and
+wires it (reqSpecView.html:472-473) to `reqFromIssues.html?req_spec_id=&tproject_id=`.
+
+Re-verified end-to-end on a freshly imported DB (admin/admin, fixture
+`tmp/fixtures_1503.php`): button rendered on spec 2 (RS-WALK), import screen
+loaded with project/spec context, pristine 2-issue import created requirements
+with exact legacy mapping (docid `Mantis Task ID:<id>`, title
+`Issue:<id> - <summary>`, description with steps-to-reproduce +
+additional-information via `<p>`, expected_coverage=1), same-spec re-import
+skipped as FROZEN (amber rows), Event Viewer clean (0 >= 32), console clean.
+Suite **1349** 6/6 PASS in `tmp/TLU_Test_Cases.md`.
+
+![Viewer toolbar with Create Requirements from Issues](screenshots/issue-1349-reqspecview-toolbar.png)
+
+![Create Requirements from Issues screen with context](screenshots/issue-1349-reqfi-screen-loaded.png)
+
+![Re-import result — FROZEN duplicate skip](screenshots/issue-1349-reqfi-result-frozen.png)
