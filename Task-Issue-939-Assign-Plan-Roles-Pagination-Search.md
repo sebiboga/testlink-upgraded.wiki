@@ -40,8 +40,15 @@ Landed on `task/issue-939` (`gui/templates/usermanagement/usersAssignPlan.html`,
     searchable — only **Login** (1) + **Last Name** (2) are searched,
     replicating the legacy "searchable only on the user column" rule;
   - `language.search` = localized `assign.searchUsers` ("User");
-  - `stateSave: true` (legacy `DataTables.inc.tpl` parity) — reload restores
-    page / page-length / search string / sort.
+  - **view state is preserved explicitly, not via `stateSave`**: legacy
+    `DataTables.inc.tpl` set `stateSave:true` for full page navigations, but the
+    modern same-page plan switcher must never leak the previous plan's
+    page/search into the next plan. `applyBulkRole()` captures
+    search/len/order/page before the re-render and `renderUsersTable(keep)`
+    re-applies them — an in-plan bulk "Do" keeps the user's view exactly like
+    the legacy pure-DOM `set_combo_group()`; `loadUsers` never passes `keep`, so
+    every project/plan load starts a clean grid (cross-plan isolation verified
+    with the fixture's second plan PLAN939-R2).
 - **State-driven data model (the key decision).** DataTables pagination keeps
   only the current page in the DOM and caches cell HTML at init, so DOM-only
   change tracking would drop edits made on page 2 when browsing back to page 1.
@@ -82,10 +89,11 @@ Assign Test Plan Roles — DataTable with 20/40/60/All entries menu, "User" sear
 
 ## Verification evidence
 
-Fixture `tmp/fixtures_939.php`: project `PLANROLES939` (id 4) + active test plan
-`PLAN939-R1` (id 5) + 25 users `u93901..u93925` (global roles 4/6/7/9 cycled,
-all active) + overrides `u93901=7`, `u93904=7`, `u93911=6`, `u93921=9`;
-`admin` = locked global-admin row. 26 active users ⇒ 2 pages at page size 20.
+Fixture `tmp/fixtures_939.php`: project `PLANROLES939` + active test plan
+`PLAN939-R1` (25 users `u93901..u93925`, global roles 4/6/7/9 cycled, all
+active; overrides `u93901=7`, `u93904=7`, `u93911=6`, `u93921=9`) + second
+active plan `PLAN939-R2` (cross-plan isolation test); `admin` = locked
+global-admin row. 26 active users ⇒ 2 pages at page size 20.
 
 1. **Legacy chrome**: search label "User"; entries menu 20/40/60/**All**;
    `Showing 1 to 20 of 26 entries`; pages 1/2; footer "26 users".
@@ -108,8 +116,13 @@ all active) + overrides `u93901=7`, `u93904=7`, `u93911=6`, `u93921=9`;
    "Toate" / "Se afiseaza 1 pana la 20 din 26 inregistrari"; zero active users →
    "No users in this project." placeholder, no DataTable wrapper, footer
    "0 users"; events only INFO(16)/AUDIT, **zero rows log_level ≥ 32**.
+8. **Cross-plan isolation**: on `PLAN939-R1` set search `u9391` (10 rows);
+   switch to `PLAN939-R2` → search box empty, 26 rows, "26 users" footer; switch
+   back to `PLAN939-R1` → also clean (no `stateSave` in the modern switcher);
+   an in-plan bulk "Do" instead keeps the current search/page (view preserved
+   by `applyBulkRole` capture + `renderUsersTable(keep)`).
 
-Full manual pass: `tmp/TLU_Test_Cases.md` — **Suite 939 — 7/7 PASS**.
+Full manual pass: `tmp/TLU_Test_Cases.md` — **Suite 939 — 8/8 PASS**.
 Code review (subagent) before commit: no blockers/majors; XSS-clean (all
 user/role strings escaped via `esc()`, options built as strings).
 
