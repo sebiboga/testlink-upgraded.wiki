@@ -75,6 +75,62 @@ view-only user sees the download link only (below).
 
 ![reqSpecView attachments view-only](issue-1352-reqspecview-attachments-viewer.png)
 
+## Requirement Operations (Refs #1348)
+
+Legacy `reqSpecViewButtons.inc.tpl:125-138` renders a `req_operations` fieldset
+**only when** `grants->req_mgmt == yes`, and inside it three action links
+**only when** the spec has requirements. The modern viewer keeps the exact gate:
+a **Requirement Operations** group (`#reqOpsGroup`,
+`gui/templates/requirements/reqSpecView.html:97-102`) appears in the toolbar
+iff the BFF `spec_view` payload reports `rights.manage == true`
+(`mgt_modify_req` on the owning project) **and**
+`spec.requirements_count > 0` (`reqSpecView.html:492-496`). It hosts three
+actions:
+
+![Requirement Operations toolbar group for a manager on a non-empty spec](issue-1348-rsv-ops-toolbar.png)
+
+| Action | Modern screen | Legacy source |
+|---|---|---|
+| **Create Test Cases** | `reqCreateTestCases.html?spec_id=&tproject_id=` (already-modernized screen) | `reqSpecEdit.php?doAction=createTestCases` (`reqSpecView.tpl:41-43`) |
+| **Copy Requirements** | `reqCopy.html?id=<spec>&tproject_id=` | `reqSpecEdit.php?doAction=copyRequirements` (`reqSpecView.tpl:59-61`) |
+| **Bulk Monitoring** | `reqBulkMon.html?id=<spec>&tproject_id=` | `reqSpecEdit.php?doAction=bulkReqMon` (`reqSpecView.tpl:69-70`) |
+
+### Copy Requirements screen (`reqCopy.html`)
+
+Port of legacy `reqSpecCommands::copyRequirements()` → `reqCopy.tpl`. On load
+the BFF `GET api/reqspec/index.php?action=copy_options&id=<spec>` returns the
+spec's requirements (latest version each), the project's req-spec
+**destination containers** (tree subtree, `createHierarchyMap('dotted',
+doc_id)`, non-rspec node types excluded) and project context:
+
+![Copy Requirements screen: target select + Copy Test Case Assignments + requirement checkboxes](issue-1348-reqcopy-screen.png)
+
+The screen offers a **choose target specification** select (dotted doc_id
+labels, e.g. `.SRS-RSV-002:Destination Specification RSV8`), a **Copy Test
+Case Assignments** checkbox (on by default), a DataTable of the source
+requirements with per-row checkboxes (+ select-all) and **Copy** → confirm →
+`POST action=copy_reqs` → `requirement_mgr::copy_to()` per selected requirement
+(+ `copy_also.testcase_assignment`, `audit_requirement_copy` **COPY** audit
+event), then a localized "Copied requirements" summary. Copied requirements get
+the ` (1)` doc-id suffix (legacy parity):
+
+![Copy Requirements result — 3 copied requirements report](issue-1348-reqcopy-after.png)
+
+### Bulk Monitoring screen (`reqBulkMon.html`)
+
+Port of legacy `reqSpecCommands::bulkReqMon()` → `reqBulkMon.tpl`. The BFF
+`GET action=bulk_mon_options` returns the spec's requirements with the current
+user's per-requirement monitor flag (`getMonitoredByUser` scoped to the spec)
+and `enable_start_btn`/`enable_stop_btn` parity. The screen renders a DataTable
+with per-requirement **On/Off** monitor state and **Toggle / Start / Stop
+Monitoring** buttons, each posting `POST action=bulk_mon_toggle` (`op` =
+`toogleMon`/`startMon`/`stopMon`), mirroring `doBulkReqMon()`:
+
+![Bulk Monitoring screen — REQ-002 already On, buttons disabled until selection](issue-1348-bulkmon.png)
+
+Both copy/monitor BFF routes enforce the legacy rights: `mgt_view_req` to reach
+the payload, `mgt_modify_req` to write.
+
 ## Deleting / not-found & permissions
 
 * Nonexistent spec (`get_by_id()` fatals on missing ids, Refs #569) is probed
