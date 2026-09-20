@@ -142,7 +142,8 @@ Suite 1548 in `tmp/TLU_Test_Cases.md`. Verified live in the browser
 (admin, project NWALK id=32 / plan 33):
 
 - 12 sections / 109 mainframe links rendered by the frameset; accordion
-  autoClose + dcjq arrows; open section scrolls into view.
+  autoClose + dcjq arrows (FontAwesome-drawn, no `nav-expand.png` 404); open
+  section scrolls into view.
 - `Event viewer` leaf → main-frame navigation, `li.active` (from
   `syncAsideActiveLink`) + `tl-sub-selected` + `localStorage.tlAsideSelected`.
 - Rail toggle: `tlSetRail(true)`/`(false)` — body.rail + iframe class +
@@ -151,5 +152,9 @@ Suite 1548 in `tmp/TLU_Test_Cases.md`. Verified live in the browser
 - Shim: authed `lib/general/asideMenu.php` serves the modern screen; anonymous
   hits redirect to `login.php`; anonymous `aside.html` shows the 401 error
   state with Retry.
+- Base href parity: relative aside.tpl hrefs (`projectsView.html`,
+  `projects/severityConfig.html`, `documentation/documentation.html`) resolve
+  against the app root via `<base href="/">` — clicking Documentation opens the
+  modern docs screen in the mainframe.
 - Event Viewer clean after the final pass (three `E_WARNING` rows from
   dev-cycle BFF closure bugs have since been fixed). Console clean.
