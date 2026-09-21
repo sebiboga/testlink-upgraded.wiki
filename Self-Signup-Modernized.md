@@ -59,6 +59,12 @@ a localized disabled banner is displayed instead and all inputs are disabled.
   `writeToDB`, `checkDetails` — identical semantics to legacy `firstLogin.php`.
 - External password management (SSO/LDAP) skips the local password step instead
   of failing with `E_PWDEMPTY` (bug #785).
+- The external-management flag is derived from `tlUser::isPasswordMgtExternal()`
+  (`api/auth/index.php:272`) — the SAME source as legacy `firstLogin.php:75` and
+  as the page flag (`loginPageConfig`). Earlier the BFF probed
+  `config_get('external_password_mgmt', false)` (an UNDEFINED key) which logged
+  a spurious WARNING on every signup and made the flag dead code; parity restored
+  (task #1337, sibling bug #1342).
 
 ## API endpoints
 
