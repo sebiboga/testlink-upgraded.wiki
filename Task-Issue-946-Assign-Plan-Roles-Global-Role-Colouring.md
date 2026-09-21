@@ -35,12 +35,16 @@ returned no global-role/colour data at all.
   colour map via `tlRole::getRoleColourCfg()`; otherwise returns
   `['enabled'=>false,'map'=>[]]`.
 - `userGlobalRoleColour(&$db,&$u,$colourCtx)` — resolves the user's GLOBAL role
-  description (`tlRole::$name` == `roles.description`, the key legacy looks up)
-  and its configured colour ('' when off / not configured).
+  RAW description (`$u->globalRole->name` == `roles.description`, the key legacy
+  looks up) and its configured colour ('' when off / not configured).
+  IMPORTANT: the lookup uses the raw `->name`, NOT `getDisplayName()` — the
+  latter rewrites `<no rights>` into `<no_rights>` and would miss the `grey`
+  map entry (parity bug caught in code review).
 - Both `GET /roles/meta/tplan-roles` and `GET /roles/meta/tproject-roles` now
   emit per-item `globalRoleName` + `roleColour` and a top-level `roleColouring`
-  bool. The tproject route is covered too because legacy `usersAssign.tpl` is the
-  SHARED template for project and plan contexts.
+  bool (computed once via `globalRoleColourContext($db)` per route). The
+  tproject route is covered too because legacy `usersAssign.tpl` is the SHARED
+  template for project and plan contexts.
 
 **Front-end** (`gui/templates/usermanagement/usersAssignPlan.html` +
 `usersAssignProject.html`):
@@ -56,28 +60,21 @@ returned no global-role/colour data at all.
 
 ## Verification (browser, admin/admin, fixtures_946: tproject=1, tplan=2, flag ENABLED)
 
-Plan grid — per-role colour coding on the Login/Name cells:
-
-![issue-946-assignplan-role-colors](issue-946-assignplan-role-colors.png)
-
-Project grid (shared legacy template):
-![issue-946-assignproject-role-colors](issue-946-assignproject-role-colors.png)
-
-Changed row keeps its tint and gains the modified badge:
-![issue-946-assignplan-role-colors-modified](issue-946-assignplan-role-colors-modified.png)
-
-Verified:
 - Plan grid computed backgrounds match `$g_role_colour`: admin `white`,
-  u946designer `cyan`, u946guest `pink`, u946senior `#FFA`, u946tester `wheat`;
-  u946leader stays plain — its `acqua` value is invalid CSS injected verbatim
-  (legacy-identical).
+  u946designer `cyan`, u946guest `pink`, u946senior `#FFA`, u946tester `wheat`,
+  u946norights `grey` (RAW description key — proves `->name` not
+  `getDisplayName()`); u946leader stays plain — its `acqua` value is invalid CSS
+  injected verbatim (legacy-identical).
 - Colours persist through DataTables search + sort re-draws (createdRow).
 - Changed row keeps its tint + gains `.changed` class/badge.
 - Config gating: flag DISABLED → all plain, `roleColouring:false`;
   flag ENABLED → tints. Repo default stays `DISABLED`.
 - Event Viewer: no new Error/Warning; console clean.
 
-Fixture: `tmp/fixtures_946.php`. Task suite: `tmp/TLU_Test_Cases.md` —
-**Suite 946, 7/7 PASS**.
+Screenshots: `docs/screenshots/issue-946-assignplan-role-colors.png`,
+`issue-946-assignproject-role-colors.png`, `issue-946-assignplan-role-colors-modified.png`.
+Fixture: `tmp/fixtures_946.php`.
+
+Task suite: `tmp/TLU_Test_Cases.md` — **Suite 946, 7/7 PASS**.
 
 Refs #946.
