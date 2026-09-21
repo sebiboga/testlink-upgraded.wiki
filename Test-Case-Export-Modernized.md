@@ -38,7 +38,7 @@ same logic as the legacy `initializeGui()` and `init_args()`.
 | **Heading** | Export title + breadcrumb context (test project name) |
 | **File name** | Text input, pre-filled with the default filename; editable |
 | **Format** | Type select, populated dynamically from the BFF `types` map — **XML** and **Markdown**. The default filename extension follows the selection (`.xml` / `.md`). A *view file format documentation* hint link (`tcx.fileFormatsDoc` → `docs/tl-file-formats.pdf`) sits below the select |
-| **Options** | Checkboxes: external ID, with project prefix, summary, preconditions, steps, requirements, custom fields, keywords, attachments |
+| **Options** | Checkboxes: external ID, with project prefix, summary, preconditions, steps, requirements, custom fields, keywords, attachments — plus **Export skeleton** (structure only) for suite/project modes |
 | **Action** | **Export** (downloads the selected format) and **Cancel** |
 
 **Prefix mirroring:** unchecking *Include external ID* disables and unchecks
@@ -99,6 +99,35 @@ its ExternalID and never creates duplicates.
 | Project with no suites | warn box `tcx.noTestsuitesToExport` |
 | Not authenticated | HTTP 401 `{"status":"error","message":"Not authenticated"}` |
 | Nothing generated (0 bytes) | HTTP 400 "Nothing to export for the given selection" |
+
+## Skeleton export — "Export skeleton" option (#1326)
+
+Legacy `lib/testcases/tcExport.php:145` reads the `exportSkel` request flag and,
+for every export that is NOT a single test case, sets `$opt['skeleton'] = 1`
+before calling `exportTestSuiteDataToXML()`. The exporter honours that with
+`$topt['excludeTC']`, producing a **structure-only** XML: the
+`<testsuite id name><node_order/><details/>` tree with NO `<testcase>` elements.
+In the tl-classic template the flag was a second submit button `exportSkel`
+("Export skeleton"), which the Dashio theme dropped while the controller feature
+stayed live — so the modern `tcExport.html` could not reach it (gap, [#1326]).
+
+The BFF already implemented the flag (`api/testcasesexport/index.php:320-322`,
+byte-identical output to legacy); the gap was the missing UI affordance plus
+`doExport()` never sending the parameter. Implemented:
+
+- A **"Export skeleton"** checkbox (`#exportSkel`, labels/hint via
+  `tcx.exportSkel` / `tcx.exportSkelHint`).
+- Visibility gated to the suite/project export modes (test-suite deep, suite
+  children, whole project); hidden for the single-testcase mode (legacy contract:
+  `exportSkel` is a no-op for one-TC exports) and gated to the **XML** type
+  (Selecting Markdown hides + unchecks it).
+- `doExport()` appends `exportSkel=1` to the POST body when checked.
+
+Verified end-to-end on the `TP1326` fixture: checkbox on → POST `exportSkel=1` →
+322-byte structure-only XML (byte-identical to legacy); off → full 2291-byte XML
+with test cases.
+
+![Export skeleton option](issue-1326-skeleton-option.png)
 
 ## Suite-level export launchers (#1325)
 
@@ -173,7 +202,8 @@ localized warn box (superset — legacy hid the form). Two gaps were fixed in-ru
 (file-format documentation link; `tcx.type.*` keys in 8 bundles). One gap
 remains **open**: the suite-level export has no modern launcher (legacy
 `containerView.tpl` → `tcExport.php?containerID=<suite>`); tracked in
-[#1325](https://github.com/sebiboga/testlink-upgraded/issues/1325). Cleanup of
+[#1325](https://github.com/sebiboga/testlink-upgraded/issues/1325). The
+**skeleton export** gap is **closed** (see above, #1326). Cleanup of
 the legacy files: [#1324](https://github.com/sebiboga/testlink-upgraded/issues/1324).
 
 ## Screenshots
@@ -190,4 +220,4 @@ the legacy files: [#1324](https://github.com/sebiboga/testlink-upgraded/issues/1
 
 ---
 
-_TestLink 2.0.1 · Test Case / Suite / Project Export · Refs #803 · MD round-trip #842 / #852 / #853 · SCREEN-COMPARE #1323 (gaps #1324 #1325)_
+_TestLink 2.0.1 · Test Case / Suite / Project Export · Refs #803 · MD round-trip #842 / #852 / #853 · SCREEN-COMPARE #1323 (gaps #1324 #1325) · skeleton #1326_
