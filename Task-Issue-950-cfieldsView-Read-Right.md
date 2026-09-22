@@ -46,10 +46,13 @@ $canView  = $user->hasRight($db, 'cfield_view') || $user->hasRight($db, 'cfield_
 $canManage = $user->hasRight($db, 'cfield_management');
 ```
 
-- global gate rejects only when `!$canView` — HTTP 403 `{"status":"error","message":"No permission"}`;
-- READ routes (`GET /` list, `GET /{id}`, `GET /meta/types`, `GET /meta/nodes`) require `$canView`;
+- global gate (`:50`) rejects only when `!$canView` — HTTP 403 `{"status":"error","message":"No permission"}`;
+- READ routes (`GET /` list, `GET /{id}`, `GET /meta/types`, `GET /meta/nodes`)
+  require `$canView`;
 - WRITE routes (`POST /`, `PUT /{id}`, `DELETE /{id}`) require `$canManage` (`deny()` helper);
-- all `/assignment` endpoints require `$canManage` — parity with legacy `cfieldsTprojectAssign.php:150`;
+- all `/assignment` endpoints (`GET /assignment`, `POST /assignment/link`,
+  `POST /assignment/unlink`, `PUT /assignment`) require `$canManage` — parity with
+  legacy `cfieldsTprojectAssign.php:150`;
 - `GET /` list payload now carries `can_manage` (0/1) so the client can render
   read-only state without a second round-trip.
 
@@ -66,24 +69,29 @@ $canManage = $user->hasRight($db, 'cfield_management');
   shows the `cf.msg.readOnly` hint. The **Export** button stays — a
   `cfield_view` user may export (legacy gate `cfieldsExport.php:111`).
 
+No client-side data flow changes: the same list/type/node payloads are used.
+
+## Stored-XSS hardening (discovered + fixed during testing, bug #1561)
+
+While browser-testing, a custom field named `"> <img src=x onerror=alert(73)>`
+fired `alert(73)` on screen load: DataTables writes row cells via `html()`, so
+the unescaped `cf.label`/`cf.name` values executed as markup, and the previous
+inline `onclick="deleteCf(id,'name')"` only escaped single quotes (a `"` in the
+name broke out of the attribute). Fixed in the same pass:
+- `escAttr()` helper (HTML-escapes `& < > " '`);
+- name/label/type cell values passed through `escAttr()` before DataTables;
+- the row trash icon now carries `data-delete-id`/`data-delete-name` (escaped)
+  and a delegated `$(document).on('click', '.action-btn.danger[data-delete-id]', …)`
+  handler calls `deleteCf(id, name)` with the decoded value — no inline JS string.
+
 ## i18n
 
-Two keys added to **all 10** locale bundles: `cf.msg.noPermissionLog` (full-page
-denial message) and `cf.msg.readOnly` (view-only toolbar hint).
+Two keys added to **all 10** locale bundles
+(`gui/templates/i18n/{en,de,es,fr,it,ja,pt,ro,ru,zh}.json`):
+- `cf.msg.noPermissionLog` — full-page denial message (server 403 equivalent);
+- `cf.msg.readOnly` — view-only toolbar hint.
 
-## Screenshots
-
-**View-only user (`cviewer`, only `cfield_view`)** — full list, Export only, read-only hint:
-
-![cviewer read-only](issue-950-cviewer-readonly.png)
-
-**User with no cfield right (`cfnouser`)** — localized denial, toolbar+table hidden:
-
-![no-rights denied](issue-950-norights-denied.png)
-
-**Admin (full rights)** — all buttons + per-row Edit/Delete:
-
-![admin full](issue-950-admin-full.png)
+All bundles re-validated with `python3 -m json.tool`.
 
 ## Verification evidence
 
@@ -95,8 +103,15 @@ denial message) and `cf.msg.readOnly` (view-only toolbar hint).
   localized "You do not have permission to view custom fields…" message; toolbar
   and table hidden.
 - **admin**: full UI (Create/Export/Upload + Edit/Delete per row), create via
-  modal → POST 200 → row appears, list reloads; regression clean.
+  modal → POST 200 → row appears (3 custom fields), list reloads; regression clean.
 - Event Viewer/`events`: only log_level 16 audit INFO rows — **0 Error/Warning**.
 - Browser console: no JS exceptions. Inline JS `node --check` clean; all 10 bundles valid.
+
+Screenshots: `docs/screenshots/issue-950-cviewer-readonly.png`,
+`docs/screenshots/issue-950-norights-denied.png`,
+`docs/screenshots/issue-950-admin-full.png` (mirrored to wiki).
+
+Fixture: role `cf_viewer` (10) + `cviewer` user + `cfnouser` user created via SQL
+during the run (DB is freshly imported each CI run).
 
 Refs #950.
