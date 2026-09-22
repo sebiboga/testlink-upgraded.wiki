@@ -64,10 +64,6 @@ Suite **1562 (Screen — Execution Navigator)** in `tmp/TLU_Test_Cases.md` —
 Screenshots: `docs/screenshots/execnavigator_tree_admin.png`,
 `docs/screenshots/execnavigator_ro_locale.png`.
 
-![Execution Navigator tree (admin)](execnavigator_tree_admin.png)
-
-![RO locale](execnavigator_ro_locale.png)
-
 ## Bugs related
 
 - **#1567** — legacy SQL defect surfaced while building this screen: duplicate
