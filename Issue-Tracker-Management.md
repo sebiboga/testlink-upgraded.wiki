@@ -8,23 +8,20 @@ Issue Tracker Management permite integrarea TestLink cu sisteme externe de urmar
 
 ---
 
-## Access rights (Refs #959)
+## Access rights (Refs #959, #960)
 
-The screen mirrors legacy `lib/issuetrackers/issueTrackerView.php:61-66`: a user
-holding **either** `issuetracker_view` **or** `issuetracker_management` can browse
-the tracker list. A user with neither right is denied server-side:
-`api/issuetracker/index.php` returns **HTTP 403** `No permission` on EVERY route
-(list, meta, CRUD and the GitHub `/oauth/*` endpoints — legacy `checkRights` is a
-page-level gate). `issuetracker_management` write-gating (create/edit/delete) is
-tracked separately (issue #960).
+The screen mirrors legacy `lib/issuetrackers/issueTrackerView.php`. The **read**
+gate (#959) allows **either** right to browse the list; the **write** gate (#960)
+mirrors legacy `$gui->canManage = hasRight('issuetracker_management')` — create,
+edit, delete and the GitHub tracker-create/link route all require
+`issuetracker_management` (HTTP 403 + audit event otherwise, matching
+`issueTrackerView.tpl` + `issueTrackerEdit.php`).
 
 | Right | List/read | Create/Edit/Delete | GitHub OAuth |
 |-------|-----------|--------------------|--------------|
 | neither | ❌ 403 + denied screen | ❌ | ❌ |
-| `issuetracker_view` only | ✅ | (see #960) | ✅* |
-| `issuetracker_management` | ✅ | ✅ (see #960) | ✅ |
-
-\* OAuth flows sit under the same global gate; a denied user cannot start them.
+| `issuetracker_view` only | ✅ | ❌ 403 (UI hides all write controls) | ❌ (UI hides entry) |
+| `issuetracker_management` | ✅ | ✅ | ✅ |
 
 On the client, `gui/templates/issuetracker/issuetrackerView.html` `showDenied()`
 hides the toolbar and table and renders the localized message `it.msg.noPermission`
