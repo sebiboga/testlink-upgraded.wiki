@@ -111,6 +111,41 @@ The BFF mirrors `lib/testcases/tcEdit.php` + `testcaseCommands`:
 | **Actions** | **Save**, **Cancel**, **Create New Version** |
 | **Overlay/toast** | Loading overlay + Bootstrap-toast messages for save/errors/confirms |
 
+## Create New Version — clones the EDITED version and freezes the source
+
+Issue [#1315](https://github.com/sebiboga/testlink-upgraded/issues/1315) — the
+initial modernization called
+`create_new_version($tcaseId, $userId)` **without** the submitted `tcversion_id`,
+so `testcase::create_new_version()` (testcase.class.php:2445-2448) fell back to
+the **latest** version as clone source, and the BFF never froze the source
+version. Parity with the legacy controller (`lib/testcases/tcEdit.php`
+`createNewVersion():838-852`) restored:
+
+- **Source of the clone = the version being edited.** The front-end already
+  POSTed `tcversion_id: ctx.tcversionId` (`doNewVersion():512-517`); the BFF now
+  passes that `$tcverId` as the third `$source_version_id` argument of
+  `create_new_version()`. A v1 → "Create New Version" now clones v1, not the
+  latest v2.
+- **Source freeze (legacy switch).** After a successful creation the BFF reads
+  `config_get('testcase_cfg')->freezeTCVersionOnNewTCVersion` (default **TRUE**,
+  `config.inc.php:1352`) and applies
+  `setIsOpen($tcaseId, $sourceTCVID, !freeze)` — the edited version is closed
+  (is_open=0) so it can no longer be modified; the new draft version is open.
+- **Configurable like legacy.** With `freezeTCVersionOnNewTCVersion=FALSE` the
+  source version stays open after the clone; the clone source is still the
+  edited version.
+- **Fallback path.** When `tcversion_id` is omitted, `resolveContext()` defaults
+  to the latest active version — matching the legacy
+  `do_create_new_version_from_latest` (`tcEdit.php:280-282`), which also goes
+  through the same freeze logic.
+- Rights check unchanged: `mgt_modify_tc` on the owning project (`403`).
+
+![Create New Version from v1 — new v3 cloned from the edited v1 (summary V1 SUMMARY, no smoke keyword), v1 frozen](tcedit-create-new-version-clones-edited.png)
+
+Regression **Suite 1315** in `tmp/TLU_Test_Cases.md` — 6/6 PASS (default-config
+clone/freeze, keyword no-leak, configurable freeze=FALSE, from-latest fallback,
+editor reload, clean Event Viewer).
+
 ## Flow
 
 1. On load the page calls `GET /api/testcasesedit/?action=edit` with
@@ -136,8 +171,11 @@ The BFF mirrors `lib/testcases/tcEdit.php` + `testcaseCommands`:
   lacks `mgt_modify_tc`; `404` when context invalid.
 - `POST ?action=update` (JSON) → `200 {status:ok}`; `400` on empty title;
   `403` no right.
-- `POST ?action=create_version` (JSON) → `200` with new version identity;
-  `403` no right.
+- `POST ?action=create_version` (JSON `{tcase_id, tcversion_id, tproject_id}`)
+  → `200` with new version identity; clones the **edited** `tcversion_id` (the
+  POSTed one; falls back to the latest active version when absent) and,
+  when `testcase_cfg.freezeTCVersionOnNewTCVersion` is on (default), freezes the
+  source version (is_open=0); `403` no right.
 - Any other action → `404`; no session → `401`.
 
 ## i18n
