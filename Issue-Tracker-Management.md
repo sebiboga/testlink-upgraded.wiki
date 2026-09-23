@@ -4,7 +4,33 @@ Issue Tracker Management permite integrarea TestLink cu sisteme externe de urmar
 
 **Path:** System > Issue Tracker Management  
 **URL:** `gui/templates/issuetracker/issuetrackerView.html`  
-**Prerequisite:** `issuetracker_management` right
+**Prerequisite:** `issuetracker_view` **OR** `issuetracker_management` right (legacy `checkRights` parity)
+
+---
+
+## Access rights (Refs #959)
+
+The screen mirrors legacy `lib/issuetrackers/issueTrackerView.php:61-66`: a user
+holding **either** `issuetracker_view` **or** `issuetracker_management` can browse
+the tracker list. A user with neither right is denied server-side:
+`api/issuetracker/index.php` returns **HTTP 403** `No permission` on EVERY route
+(list, meta, CRUD and the GitHub `/oauth/*` endpoints — legacy `checkRights` is a
+page-level gate). `issuetracker_management` write-gating (create/edit/delete) is
+tracked separately (issue #960).
+
+| Right | List/read | Create/Edit/Delete | GitHub OAuth |
+|-------|-----------|--------------------|--------------|
+| neither | ❌ 403 + denied screen | ❌ | ❌ |
+| `issuetracker_view` only | ✅ | (see #960) | ✅* |
+| `issuetracker_management` | ✅ | ✅ (see #960) | ✅ |
+
+\* OAuth flows sit under the same global gate; a denied user cannot start them.
+
+On the client, `gui/templates/issuetracker/issuetrackerView.html` `showDenied()`
+hides the toolbar and table and renders the localized message `it.msg.noPermission`
+("You do not have permission to view issue trackers…") in red:
+
+![norights denied](issue-959-denied-norights.png)
 
 ---
 
