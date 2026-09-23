@@ -40,6 +40,7 @@ hides the toolbar and table and renders the localized message `it.msg.noPermissi
 5. [Exemplu Practic — GitHub](#5-exemplu-practic--github)
 6. [Legarea cu Test Cases](#6-legarea-cu-test-cases)
 7. [BFF API](#7-bff-api)
+8. [Environment Column (Refs #961)](#8-environment-column-refs-961)
 
 ---
 
@@ -281,3 +282,17 @@ curl -b cookies.txt http://localhost:8082/api/issuetracker/index.php
   "total": 1
 }
 ```
+
+## 8. Environment Column (Refs #961)
+
+Every tracker row shows its per-tracker environment state in the **Environment**
+column — legacy `checkEnv()` parity (see
+[Task-Issue-961-issuetracker-Env-Column](Task-Issue-961-issuetracker-Env-Column)):
+
+- green **OK** badge when the tracker interface's environment is ready;
+- red badge with the failure message (e.g. "You need to enable SOAP extension")
+  when not.
+
+The **Server URL** cell matches the cfg tag written by each tracker template —
+`<uribase>` (bugzilla/fogbugz/jira/mantis/…) **or** `<url>` (redmine/gitlab and
+the GitHub-OAuth-created trackers) — so the cell is never blank.
