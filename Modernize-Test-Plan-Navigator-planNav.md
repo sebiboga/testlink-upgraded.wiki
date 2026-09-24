@@ -134,3 +134,48 @@ bundles** (validated with `python3 -m json.tool`). No hardcoded strings.
 ## Test cases
 
 Suite 1572 (8/8 PASS) appended to `tmp/TLU_Test_Cases.md`.
+---
+
+## Task #1573 — BFF hardening batch (Refs #1573)
+
+Follow-up hardening of the planNav REST BFF (`api/plannav/index.php`) and the
+screen JS, resolving the six items raised during the #1572 code review.
+
+### BFF changes (`api/plannav/index.php`, rewritten)
+
+1. **DB-error JSON contract:** every route is wrapped in `try { … } catch
+   (Throwable $e)`; on a DB failure the API now exits `HTTP 500` with
+   `{"status":"error","message":"Internal error"}` instead of leaking the legacy
+   HTML error page.
+2. **405 for known non-GET routes, 404 for unknowns:** `/init`, `/suites`,
+   `/reqs` under POST/PUT/DELETE return `405` JSON before the 404 fallback.
+3. **keyword_id filter parity:** the keyword join is applied to the deep
+   linked-count aggregation too — a filtered suite reports zero linked counts
+   instead of `total=0 deep_linked=2`.
+4. **Session default plan:** a param-less load re-opens `$_SESSION['testplanID']`
+   (bare `?testproject_id=1` shows the last-used plan 20, not newest).
+5. **O(N) deep aggregation:** single bottom-up post-order pass replaces nested
+   per-branch queries — 4000-suite chain `/suites` ~0.367 s → ~0.028 s.
+
+### Screen changes (`gui/templates/plans/planNav.html`)
+
+- Request-token guards `initSeq` / `treeSeq`: every boot/tree fetch increments
+  its token and stale deferred handlers early-return, so a slow response for an
+  old plan/keyword/group-by can never overwrite the new tree; the detail fetch
+  is guarded on the combined token.
+
+### Verification
+
+- Suite 1573 (6/6 PASS) appended to `tmp/TLU_Test_Cases.md`; Event Viewer clean.
+- `curl`: 405/404/500 all JSON; kw parity; session default plan 20; 4000-chain
+  0.028 s.
+- Browser: tree 1/3·2/2·0/1, reqcov 2/2 ✓✓, plan+group-by switching, param-less
+  reload → plan 20, all [200], 0 JS errors, race bursts settle correctly.
+
+![Plan Navigator — hardened suite tree](issue-1573-plannav-suites-hardened.png)
+
+![Plan Navigator — hardened requirement coverage](issue-1573-plannav-reqcov-hardened.png)
+
+## Test cases
+
+Suite 1573 (6/6 PASS) appended to `tmp/TLU_Test_Cases.md`.
