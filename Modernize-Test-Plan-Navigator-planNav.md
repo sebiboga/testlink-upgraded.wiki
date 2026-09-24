@@ -148,7 +148,8 @@ screen JS, resolving the six items raised during the #1572 code review.
    `{"status":"error","message":"Internal error"}` instead of leaking the legacy
    HTML error page.
 2. **405 for known non-GET routes, 404 for unknowns:** `/init`, `/suites`,
-   `/reqs` under POST/PUT/DELETE return `405` JSON before the 404 fallback.
+   `/reqs` under POST/PUT/DELETE return `405 "Method not allowed"` JSON before
+   the 404 fallback.
 3. **keyword_id filter parity:** the keyword join is applied to the deep
    linked-count aggregation too — a filtered suite reports zero linked counts
    instead of `total=0 deep_linked=2`.
@@ -161,8 +162,11 @@ screen JS, resolving the six items raised during the #1572 code review.
 
 - Request-token guards `initSeq` / `treeSeq`: every boot/tree fetch increments
   its token and stale deferred handlers early-return, so a slow response for an
-  old plan/keyword/group-by can never overwrite the new tree; the detail fetch
-  is guarded on the combined token.
+  old plan/keyword/group-by can never overwrite the new tree; `boot()` also
+  bumps `treeSeq` on entry (a plan switch invalidates an in-flight tree
+  immediately) and restores the plan select to the last good plan on failure.
+  Item-detail rendering is synchronous from the fetched tree, so it needs no
+  separate guard.
 
 ### Verification
 
