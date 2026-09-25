@@ -399,3 +399,57 @@ Verificarea browser a acoperit listă, detaliu, UI și apărarea server-side:
 trackerul legat nu are Trash și `DELETE` direct răspunde HTTP 400. Detalii,
 matricea de test și capturile sunt în
 [Task 971 — linked Code Tracker delete gating](Task-Issue-971-codetracker-link-count-delete-gating.md).
+
+---
+
+## 12. Rand cu tip necunoscut: lista nu mai cade cu HTTP 500 (Refs #1597)
+
+Un singur rand din `codetrackers` cu un `type` in afara setului
+`{1 = stash/rest, 200 = github/rest}` (`lib/functions/tlCodeTracker.class.php:28-29`)
+anula **toata** lista: `GET /api/codetracker/index.php` raspundea **HTTP 500 cu
+corp gol (0 octeti)**, gridul afisa doar cele 6 antete fara randuri si fara
+footer, iar in Event Viewer se adaugau 6 avertismente `log_level = 2` la fiecare
+incarcare. Cauza: `getImplementationForType()` citea
+`$this->systems[$type]` fara `isset` (:115), asa ca un tip necunoscut returna
+stringul literal `"Interface"`, iar sonda `checkEnv` (:569) arunca
+`Error: Class "Interface" not found` in interiorul lui `getAll()` — inainte de
+`out()`, deci pentru **orice rol**, inclusiv utilizatori cu doar
+`codetracker_view`.
+
+Starea poate aparea doar printr-o migrare/import, o baza de date editata manual
+sau o implementatie eliminata intr-o versiune ulterioara: `POST`/`PUT` valideaza
+tipul (`api/codetracker/index.php:308`), iar rutele cu token stocat il re-verifica
+(:463 si `githubInterfaceFor()` :370).
+
+Corectia este in biblioteca, nu in BFF:
+
+- `getImplementationForType()` returneaza `null` pentru un tip din afara mapei
+  (:115-127) — elimina cele 4 avertismente de offset si acopera si
+  `getByID():358` (detaliu/edit) si legacy `codeTrackerView.php:23`;
+- blocul `checkEnv` din `getAll()` (:578-599) degradeaza **doar randul** respectiv
+  (`env_check_ok = false`, mesaj gol) si continua lista;
+  `class_exists()` este apelat cu `@` pentru ca autoloaderul
+  (`lib/functions/common.php:122`) sa nu mai logeze cele doua avertismente
+  `Failed opening …class.php` (acelasi rationament ca in
+  `api/reqmgrsystems/index.php:107`);
+- `trackerToJSON()` expune `typeKnown`, iar gridul afiseaza in coloana **Type**
+  mesajul deja localizat `ct.msg.invalidType` („Code Tracker type 5 is unknown.”)
+  si in coloana **Environment** fallback-ul `ct.envKo` — **fara** cheie i18n
+  noua ( exista deja in toate cele 10 bundle-uri).
+
+Randul degradat este si **reparabil din UI**: modalul de editare se deschide,
+lista de tipuri ofera doar valori valide, iar salvarea cu un tip valid rescrie
+randul (`type` 5 → 1), dupa care acesta apare verde `OK`.
+
+Verificat pe baza noua: pre-fix `HTTP 500 len=0` + fatal + 6 avertismente, post-fix
+`HTTP 200 len=314` cu randul listat, tipurile valide 1/200 in continuare verzi
+`OK`, `GET /{id}` cu `implementation: ""`, `test_connection` tot 400
+„Unknown code tracker type”, console fara erori, `events` cu `log_level = 2`
+neschimbat. Suita de regresie 1597: **7/7 PASS**.
+
+Detalii complete si capturi before/after:
+[Bug fix Issue #1597](Bugfix-Issue-1597-Codetracker-Unknown-Type-500.md).
+
+![Inainte: antete fara randuri](issue-1597-codetracker-unknown-type-before.png)
+
+![Dupa: randul degradat listat, cu ambele diagnostice](issue-1597-codetracker-unknown-type-after.png)
