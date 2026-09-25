@@ -12,7 +12,7 @@ legacy popup `lib/requirements/reqView.php`, backed by a new JSON BFF action
 
 | Section | Content |
 |---|---|
-| Toolbar | version selector (`vN rM`, closed versions tagged `*`), refresh, **New Revision**, **Freeze this version** / **Unfreeze this version**, monitoring toggle, **Print**, **Direct link** (toggle), **Help** |
+| Toolbar | version selector (`vN rM`, closed versions tagged `*`), refresh, **New Revision**, **Create a new version**, **Delete this version**, **Edit**, **Delete**, **Copy**, **Freeze this version** / **Unfreeze this version**, monitoring toggle, **Print**, **Direct link** (toggle), **Help** |
 | Print | opens the new print screen `printReq.html` in a resizable popup |
 | Direct link | shows the requirement permalink (`linkto.php?tprojectPrefix=<T>&item=req&id=<docID>`) plus a version-specific link and a **Copy** button (clipboard API with `execCommand` fallback; teal toast on success) |
 | Help | links to the GitHub wiki Requirement-Viewer page |
@@ -76,6 +76,33 @@ Port of the legacy `reqViewVersionsViewer.tpl` "New Revision" button
 - No audit event is emitted on purpose: legacy `doCreateRevision` emits none
   and no locale key exists (a `TLS()` call would raise a Not-localized Event
   Viewer warning); the revision journal lives in `req_revisions`.
+
+## Edit / Delete / Copy requirement actions (Refs #1300)
+
+The viewer now restores the three legacy requirement-management actions that
+were missing from the modern toolbar:
+
+- **Edit** is shown for a caller with `req_mgmt` when the displayed version is
+  open, including an explicitly selected historical open version. It opens
+  `reqEdit.html?id=<requirement_id>&tproject_id=<project>&version_id=<version_id>`;
+  the editor and save request use that exact database version id.
+- **Delete** is shown for `req_mgmt` only on the current open version. It asks
+  for confirmation, then calls `DELETE /api/requirements/index.php/{id}` to
+  remove the complete requirement and all versions, distinct from
+  **Delete this version**.
+- **Copy** is shown for `req_mgmt` only on the current version and opens the
+  destination-selection screen with the source requirement preselected. It is
+  not the Direct link clipboard **Copy** button. The single-requirement screen
+  calls `POST /api/requirements/index.php/copy`; the existing specification
+  copy flow remains available for multi-requirement copies.
+
+The BFF rechecks authentication, project ownership and `req_mgmt` on every
+write. Copy propagates the test-case-assignment option and records the legacy
+COPY audit event; full deletion notifies monitors, uses the
+`ALL_VERSIONS` sentinel and records the DELETE audit event. Unknown resources
+return structured JSON 404 responses.
+
+![Requirement Viewer with Edit, Delete and Copy actions](screenshots/issue-1300-reqview-actions.png)
 
 ## Freeze / Unfreeze version (Refs #1302)
 
@@ -185,7 +212,10 @@ bundles: en, de, es, fr, it, ja, pt, ro, ru, zh. The New Revision port adds
 3 more keys to every bundle: `reqv.newRevision`, `reqv.newRevisionPrompt`,
 `reqv.revisionCreated`. The Freeze/Unfreeze port adds 6 more keys to every
 bundle: `reqv.freeze`, `reqv.unfreeze`, `reqv.freezeConfirm`,
-`reqv.unfreezeConfirm`, `reqv.frozenOk`, `reqv.unfrozenOk`.
+`reqv.unfreezeConfirm`, `reqv.frozenOk`, `reqv.unfrozenOk`. The Edit/Delete/Copy
+port adds `reqv.deleteConfirm` and `reqv.requirementDeleted` to all 10 bundles;
+the existing `common.edit`, `common.delete` and `rco.copy` keys are reused for
+the action labels.
 
 ## BFF
 
@@ -237,6 +267,22 @@ the ONLY version. Notifies monitors then `requirement_mgr::delete`; writes the
 legacy audit event "Version {v} of Req 'DOCID:{doc}' - {title} was deleted."
 Returns `{status:'ok', req_id, version_id, version, remaining_versions}`.
 
+`POST /api/requirements/index.php/copy` (Refs #1300)
+
+Copies one requirement to a target requirement specification. Body:
+`{req_id, container_id, copy_testcase_assignment}`. The route authenticates the
+caller, resolves the source and target specifications in the same project,
+requires `req_mgmt`, invokes `requirement_mgr::copy_to()` with the legacy
+`copy_also.testcase_assignment` option and writes the legacy COPY audit event.
+Returns `{status:'ok', id, message, audit_message}` or structured errors.
+
+`DELETE /api/requirements/index.php/{requirementId}` (Refs #1300)
+
+Deletes the complete requirement and all versions. The route re-checks project
+ownership and `req_mgmt`, calls the legacy deletion path with `ALL_VERSIONS`,
+notifies monitors and writes the DELETE audit event. It is intentionally
+separate from `DELETE /api/requirements/index.php/versions/{versionId}`.
+
 ## Bugs found while testing
 
 * #765 — legacy `requirement_mgr::getTestProjectID()` +
@@ -256,6 +302,9 @@ Suite 1301 — New Version / Delete Version buttons, prompt + confirm dialogs,
 create→auto-freeze-source roundtrip, delete→toast, frozen/single-version
 gating, 409 last-version guard, no-rights 403, Event-Viewer + console
 hygiene — 10/10 PASS.
+Suite 1300 — Edit / Delete / Copy actions, exact-version edit save, frozen and
+historical-version gates, single-requirement destination copy, full deletion,
+invalid-id 404s, syntax/i18n/Event-Viewer hygiene — 7/7 PASS.
 
 ![reqView toolbar with Direct link box](screenshots/issue-1305-reqview-directlink-toolbar.png)
 ![Print screen](screenshots/issue-1305-reqprint-screen.png)
