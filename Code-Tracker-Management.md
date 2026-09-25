@@ -20,6 +20,7 @@ Code Tracker Management permite integrarea TestLink cu sisteme de control al ver
 8. [Git-nativ: GitHub Code Tracker](#8-git-nativ-github-code-tracker-refs-433)
 9. [Format Configuratie (XML) si Depanare](#9-format-configuratie-xml-si-depanare--issue-432)
 10. [Validarea Tipurilor de Code Tracker](#10-validarea-tipurilor-de-code-tracker-refs-1577)
+11. [Link-count si delete gating (Refs #971)](#11-link-count-si-delete-gating-refs-971)
 
 ---
 
@@ -382,3 +383,19 @@ Viewer: cele 10 avertismente pre-fix au ramas neschimbate, fara avertismente
 noi.
 
 Detalii complete si capturi: [Bug fix Issue #1577](Bugfix-Issue-1577-Codetracker-Invalid-Type-Warnings.md).
+
+---
+
+## 11. Link-count si delete gating (Refs #971)
+
+In implementarea #970, lista modernă a primit deja `link_count`, iar UI-ul ascunde
+iconița Trash pentru un tracker legat de un proiect. Pentru ca și răspunsul
+de detaliu să păstreze contractul legacy, `GET /api/codetracker/index.php/{id}`
+apelează acum relația `getLinks($id)` și numără proiectele legate înainte de
+serializare. Astfel, un consumator al detail API nu mai vede valoarea implicită
+`0` pentru un tracker legat.
+
+Verificarea browser a acoperit listă, detaliu, UI și apărarea server-side:
+trackerul legat nu are Trash și `DELETE` direct răspunde HTTP 400. Detalii,
+matricea de test și capturile sunt în
+[Task 971 — linked Code Tracker delete gating](Task-Issue-971-codetracker-link-count-delete-gating.md).
