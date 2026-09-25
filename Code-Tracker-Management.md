@@ -19,6 +19,7 @@ Code Tracker Management permite integrarea TestLink cu sisteme de control al ver
 7. [BFF API](#7-bff-api)
 8. [Git-nativ: GitHub Code Tracker](#8-git-nativ-github-code-tracker-refs-433)
 9. [Format Configuratie (XML) si Depanare](#9-format-configuratie-xml-si-depanare--issue-432)
+10. [Validarea Tipurilor de Code Tracker](#10-validarea-tipurilor-de-code-tracker-refs-1577)
 
 ---
 
@@ -356,3 +357,28 @@ cu mesaj prietenos localizat (`ct.validation.xmlFormat`), fara sa mai ajunga pe 
 ![Mesaj prietenos dupa fix](issue-432-after.png)
 
 Detalii complete: [Issue #432](https://github.com/sebiboga/testlink-upgraded/issues/432).
+
+---
+
+## 10. Validarea Tipurilor de Code Tracker (Refs #1577)
+
+API-ul BFFAccepta orice integer la `type`, inclusiv un sistem inexistent. Un
+request create cu `type: 6` returna HTTP 200 si stoca o linie imposibil de
+serializat; listarea si stergerea generau zece avertismente PHP 8.3.
+
+Incepand cu #1577:
+
+- tipul este normalizat strict si verificat impotriva sistemelor **enabled**;
+- un tip necunoscut sau dezactivat returneaza HTTP 400
+  `{"status":"error","code":"invalid_type","type":N}`;
+- un corp JSON care nu este obiect returneaza HTTP 400 `invalid_body`;
+- la PUT, omiterea lui `type` ramane o actualizare partiala si pastreaza tipul;
+- drepturile `codetracker_management` sunt verificate inaintea validarii;
+- UI-ul afiseaza mesajul localizat `ct.msg.invalidType`.
+
+Matricea de regresie a acoperit CRUD pentru tipurile 1/200, tranzitii
+`1↔200`, tipuri invalide, corpuri malformate, permisiuni 401/403 si Event
+Viewer: cele 10 avertismente pre-fix au ramas neschimbate, fara avertismente
+noi.
+
+Detalii complete si capturi: [Bug fix Issue #1577](Bugfix-Issue-1577-Codetracker-Invalid-Type-Warnings.md).
