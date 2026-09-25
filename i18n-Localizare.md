@@ -173,10 +173,23 @@ Ordinea de prioritate (de la cea mai mare la cea mai mica):
 | Prioritate | Sursa | Exemplu | Cand se foloseste |
 |-----------|-------|---------|-------------------|
 | 1 | `?locale=` URL param | `?locale=ro` | Override explicit — utilizatorul a schimbat limba |
-| 2 | Profilul din DB | `ro_RO` | Prima accesare — detecteaza automat din profil |
-| 3 | Default | `en` | Daca nu e logat sau profilul nu are locale setat |
+| 2 | `localStorage('tl_locale')` | `ro` | Comutarea manuala facuta in switcher — tine pe toate ecranele |
+| 3 | Profilul din DB | `ro_RO` | Prima accesare — detecteaza automat din profil |
+| 4 | Default | `en` | Daca nu e logat sau profilul nu are locale setat |
 
-**Important:** `localStorage` NU mai este folosit pentru detectare (a fost eliminat pentru ca suprascria setarea din profil).
+**Pasul 2 a fost refacut in #1586.** Comutarea manuala din switcher se
+salveaza in `localStorage('tl_locale')` si este citita la fiecare incarcare,
+asa ca revenirea la un launcher prin butonul **Cancel / Back** (care nu
+transporta `?locale=`) pastreaza limba. Consultarea profilului din DB **nu**
+scrie in `localStorage`, deci o valoare salvata e intotdeauna o alegere
+explicita a utilizatorului. Pentru simetrie, formularul de profil
+(`userInfo.html`) scrie acum in magazin aceeasi valoare pe care o salveaza in
+DB — altfel schimbarea limbii din profil ar parea fara efect pe ecranele
+modernizate.
+
+Daca bundle-ul unei limbi lipseste, valoarea care a picat este eliminata din
+`localStorage` (numai la un 404 real, nu la o eroare de retea) si urmatoarea
+incarcare revine la profil — nu se "lipeste" sesiunea de Engleza.
 
 ---
 
@@ -191,10 +204,12 @@ Switcherul apare in header-ul fiecarei pagini modernizate:
 ```
 
 **Comportament:**
-1. Dropdown cu 10 limbi
+1. Dropdown cu 19 locale (limbile din profil; cele fara bundle JSON raman in Engleza)
 2. La selectie: se adauga `?locale=xx` in URL → pagina se reincarca
-3. Selectia este valabila doar pentru sesiunea curenta (nu se salveaza in localStorage)
-4. Limba urmatoarei pagini vine din profilul utilizatorului
+3. Selectia se salveaza in `localStorage('tl_locale')` si se aplica **tuturor**
+   ecranelor modernizate, inclusiv dupa revenirea la un launcher prin
+   Cancel / Back (refacut in #1586)
+4. Fara o alegere explicita, limba vine din profilul utilizatorului
 
 ---
 
