@@ -32,14 +32,15 @@ Measured pre-fix result:
    `$tlCfg->gui->{$cfg_section}->pagination->length`, but no `codeTrackerView`
    object exists in `config.inc.php` or the loaded input-dimensions file.
 3. PHP therefore produced three chained warnings and assigned no page length.
-4. Before the tracker loop, the template requested only `$labels.alt_delete`.
+4. Before the tracker loop, the template requested only
+   `$labels.alt_delete`.
 5. The delete icon read `$labels.testproject_alt_delete`, a different key that
    was never loaded, producing one missing-key warning for every unlinked tracker
    and an empty tooltip.
 
-The `codeTrackerView` section does contain `pagination_length = 20` in
-`gui/templates/conf/input_dimensions.conf`, so the value was already loaded
-correctly; only the access path was wrong.
+The `codeTrackerView` section does contain
+`pagination_length = 20` in `gui/templates/conf/input_dimensions.conf`, so the
+value was already loaded correctly; only the access path was wrong.
 
 **Why it breaks now:** the defect was latent in the Dashio theme introduced by
 commit `4fe583e2d094ebe692dac13fd4c384c2322036fa`. PHP 8 converts the missing
@@ -69,6 +70,18 @@ This mirrors the working legacy Code Tracker template and the established
 - **Add a fabricated `$tlCfg->gui->codeTrackerView` object:** this duplicates
   configuration state and would hide the mismatch between the loaded Smarty
   configuration and the template access path.
+  > **Superseded by #1591.** This alternative was later adopted — but together
+  > with the real config block, not instead of it: `config.inc.php` now defines
+  > `$tlCfg->gui->codeTrackerView->pagination` and `codeTrackerView.tpl:26`
+  > reads it again. Rationale: `pagination_length` is a bare scalar, so this
+  > screen rendered `"lengthMenu": [ 20 ]` (a page-size control with one
+  > unusable choice) instead of the 20/40/60/All menu of its sibling list
+  > screens, and leaving the two mechanisms in place kept the duplicate source
+  > of truth that this page warned about. Warnings stay fixed. See
+  > `docs/Bugfix-Issue-1591-Missing-Pagination-Config-Empty-LengthMenu.md`
+  > ("Relationship to #1580"). The passages below that describe
+  > `{$ll = #pagination_length#}` and the "configured option 20" therefore
+  > describe the state between #1580 and #1591.
 - **Use a Smarty default such as `|default:20`:** a fallback could suppress the
   warning but would silently ignore configured values. The configured value must
   be consumed directly.
@@ -107,14 +120,10 @@ This mirrors the working legacy Code Tracker template and the established
   `en_GB`, and the temporary view-only user removed.
 - Regression suite in `tmp/TLU_Test_Cases.md`: 7/7 PASS for issue #1580.
 
-## Screenshot
-
 The fix intentionally produces no visual redesign, so a duplicate before/after
-image would not add evidence. The corrected-state screenshot shows the populated
-page-length control and the resolved `delete` tooltip; the probative comparison
-is the measured DOM and Event Viewer delta documented above.
-
-![Issue 1580 corrected Code Tracker list with delete tooltip](issue-1580-after.png)
+image would not add evidence. The retained screenshot shows the corrected
+`delete` tooltip and the populated page-size control; the probative comparison is
+the measured DOM and Event Viewer delta documented above.
 
 ## Files changed
 
@@ -122,7 +131,7 @@ is the measured DOM and Event Viewer delta documented above.
   value and label key access.
 - `tmp/TLU_Test_Cases.md` — issue #1580 regression suite and result.
 - `docs/screenshots/issue-1580-after.png` — corrected-state evidence.
-- `CHANGELOG` and this Wiki/docs mirror.
+- `CHANGELOG` and this documentation mirror.
 
 ## Result
 
