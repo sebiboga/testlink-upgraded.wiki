@@ -19,7 +19,7 @@ legacy popup `lib/requirements/reqView.php`, backed by a new JSON BFF action
 | Overview | identifier (`docID`), requirement title, requirement spec path, type, status, frozen, author, created / modified, coverage `pct% (covered/expected)` |
 | Scope | approval-scope note text (legacy *"approval scope"* field) |
 | Custom fields | values of requirement-level custom fields (dates localized by the BFF) |
-| Linked Test Cases | DataTables grid: TC external id, test case name (opens the modern `tcView.html`), TC version |
+| Linked Test Cases | DataTables grid: TC external id, test case (legacy label `PREFIX-ID : name`, opens the modern `tcView.html`), TC version and an **Actions** column with the execution-history icon, the design icon and — when the `req_tcase_link_management` right is granted and the link is deletable — the remove-link icon. An **Add link to test case** button (same grant + latest requirement version) opens a modal with the test case external id |
 | Relations | DataTables grid: relation, target requirement (`docID : title`, clickable), project, status |
 | Monitors | DataTables grid: user login of every user monitoring the requirement (gated on `monitor_requirement` right; shows empty-state message when no monitors) |
 
@@ -216,8 +216,38 @@ bundle: `reqv.freeze`, `reqv.unfreeze`, `reqv.freezeConfirm`,
 port adds `reqv.deleteConfirm` and `reqv.requirementDeleted` to all 10 bundles;
 the existing `common.edit`, `common.delete` and `rco.copy` keys are reused for
 the action labels.
+The coverage link management port (Refs #1299) adds 16 more keys to all 10 bundles: `reqv.actions`, `reqv.addLinkToTestCase`, `reqv.design`, `reqv.executionHistory`, `reqv.obsolete`, `reqv.removeLinkToTestCase`, `reqv.removeLinkConfirm`, `reqv.tcIdentity`, `reqv.tcIdentityHelp`, `reqv.linkAdded`, `reqv.linkRemoved` and the four validation messages `reqv.errFullExternalId`, `reqv.errOtherProject`, `reqv.errTcaseMissing`, `reqv.errLinkExecuted`, `reqv.errNotLatestVersion`. `TLi18n.has()` was added to `gui/templates/i18n/i18n.js` so a screen can fall back to the server-rendered legacy message when a key is missing.
 
 ## BFF
+
+`POST /api/requirements/index.php/coverage` — add a test case link (Refs #1299)
+
+Body `{req_id, version_id, tcaseIdentity, tproject_id?}`; mirrors
+`reqCommands::addTestCase()` (`lib/requirements/reqCommands.class.php:891-955`).
+Checks the `req_tcase_link_management` grant on the requirement's own project
+(HTTP 403), the version ownership (400) and `can_manage_coverage` = the displayed
+version is the latest one (409, `message_key reqv.errNotLatestVersion`). Then it
+requires a **full external id** (`reqv.errFullExternalId`), enforces the project
+prefix (`reqv.errOtherProject`), rejects unknown test cases
+(`reqv.errTcaseMissing`) and, when `testcase_cfg.reqLinkingDisabledAfterExec` is
+on, rejects test cases whose latest version was already executed
+(`reqv.errLinkExecuted`). The link is written with
+`requirement_mgr::assign_to_tcase()` (latest active tcversion ↔ latest
+requirement version) including the legacy audit event. Returns
+`{status:'ok', action:'add', req_id, req_version_id, tcase_id, tcaseIdentity}`.
+
+`DELETE /api/requirements/index.php/coverage` — remove a test case link
+
+Body `{req_id, version_id, tcversion_id}`. The identity is the legacy one,
+`(req_version_id, tcversion_id)`, **not** `tcase_id`: a test case can have several
+linked versions. The server re-checks `can_be_deleted` (409 `Link cannot be
+deleted`) and deletes through
+`requirement_mgr::delReqVersionTCVersionLink()` (audit event included). Returns
+`{status:'ok', action:'remove', req_version_id, tcversion_id}`.
+
+`GET /view` additionally returns `coverage[].can_be_deleted` (the legacy remove
+gate), `can_manage_coverage`, `glue_char` and `piece_sep`.
+
 
 `GET /api/requirements/index.php/view?id=N[&version_id=M]`
 
@@ -305,6 +335,9 @@ hygiene — 10/10 PASS.
 Suite 1300 — Edit / Delete / Copy actions, exact-version edit save, frozen and
 historical-version gates, single-requirement destination copy, full deletion,
 invalid-id 404s, syntax/i18n/Event-Viewer hygiene — 7/7 PASS.
+Suite 1299 — add/remove test case links, exec-history + design icons, obsolete
+tooltip, add gating on the latest version, `can_be_deleted` gate on remove,
+legacy validation messages, rights gate (no rights / `mgt_view_req` only) — 13/13 PASS.
 
 ![reqView toolbar with Direct link box](screenshots/issue-1305-reqview-directlink-toolbar.png)
 ![Print screen](screenshots/issue-1305-reqprint-screen.png)
@@ -312,3 +345,5 @@ invalid-id 404s, syntax/i18n/Event-Viewer hygiene — 7/7 PASS.
 ![Requirement Viewer after creating a revision (v1r2)](issue-1303-reqview-new-revision-v1r2.png)
 ![Requirement Viewer with the Freeze button (open version)](issue-1302-reqview-freeze-open.png)
 ![Requirement Viewer after freeze — Unfreeze button on frozen version](issue-1302-reqview-unfreeze-frozen.png)
+![Add link to test case modal with the legacy validation message](screenshots/issue-1299-reqview-coverage-add-modal.png)
+![Linked Test Cases grid with history / design / remove icons](screenshots/issue-1299-reqview-coverage-actions.png)
