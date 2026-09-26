@@ -162,3 +162,38 @@ over), invalid source 400, no-copy regression, edit-mode hiding, payload
 ![Create modal with "Create from existing Test Project?" dropdown](images/issue-989-copy-from-project-modal.png)
 
 ![Edit modal with Show event history](images/issue-991-event-history-modal.png)
+
+## 7. Requirement Feature quick toggle (Issue #988)
+
+The modern screen restored the legacy **"Requirement Feature"** column that the
+2.0.1 rewrite had dropped. Legacy (`dashio/project/projectView.tpl:92`,
+`:126-134`) had a dedicated, deliberately non-sortable and non-filterable column
+whose whole content was a click-to-change `fa-toggle-on` / `fa-toggle-off` icon
+posting `doAction=enableRequirements|disableRequirements`;
+`lib/project/projectEdit.php:87-88` routed that to
+`testproject::enableRequirements()` / `disableRequirements()`
+(`lib/functions/testproject.class.php:3935-3951`), which flip **only**
+`requirementsEnabled` and log no event.
+
+Implemented as:
+
+* **BFF** `POST /api/projects/<id>/requirements` with `{"enabled":0|1}` in
+  `api/projects/index.php`, calling the same manager methods — so a click does
+  **not** re-run the duplicate name/prefix checks nor emit a spurious
+  `audit_testproject_saved` the way a full `PUT` would. `404` unknown project,
+  `400` bad payload, `403` without `mgt_modify_product`.
+* **Screen** the column itself in `gui/templates/projectsView.html`, between
+  "Code Tracker" and "Status", with the legacy "Active (click to set inactive)" /
+  "Inactive (click to set active)" tooltips, `role="button"` + `tabindex="0"` +
+  `aria-pressed`, and Enter/Space activation. Not sortable, no filter input, like
+  legacy's `icon_cell`.
+* **i18n** 4 new keys in all 10 locale bundles, wording taken from the legacy
+  `th_requirement_feature` / `active_click_to_change` strings.
+
+Verified by *Suite 988* (14/14 PASS) — both toggle directions persist across a
+reload, the other three option flags and all row fields are untouched, and the
+`events` table gains **zero** rows across three toggles (legacy parity).
+
+![Requirement Feature column](issue-988-requirement-feature-column.png)
+
+Details: [Task-Issue-988-projectsView-Requirement-Feature-Toggle.md](Task-Issue-988-projectsView-Requirement-Feature-Toggle.md)
