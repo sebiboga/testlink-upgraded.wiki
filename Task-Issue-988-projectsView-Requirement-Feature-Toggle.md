@@ -1,11 +1,4 @@
-# Task — Issue #988: requirement-feature quick toggle in `projectsView.html`
-
-**Status:** implemented, verified, pushed
-**Issue:** [#988](https://github.com/sebiboga/testlink-upgraded/issues/988) — *Implement requirement-feature quick toggle in projectsView list (gap vs legacy)*
-**Branch:** `task/issue-988`
-**Commits:** `b163061d3` (feature), `cf52a3701` (docs), `edf53ce3c` (test suite)
-**Test suite:** `tmp/TLU_Test_Cases.md` → *Suite 988* (14/14 PASS)
-**Related bug found:** [#1633](https://github.com/sebiboga/testlink-upgraded/issues/1633)
+# Task — Issue #988: requirement-feature quick toggle in `projectsView`
 
 Modernization of the **Test Project Management** screen
 (`gui/templates/projectsView.html`) restoring the legacy
