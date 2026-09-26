@@ -180,15 +180,26 @@ over a live session):
 
 ## Screenshots
 
-* `docs/screenshots/issue-1631-before-toolbar-live.png` — **before**: `u1631a` sees the
-  `testplan_roles_assign_disabled` notice *and* a live toolbar with the 11-role combo and an
-  enabled "Do".
-* `docs/screenshots/issue-1631-before-no-projects.png` — **before**: `u1631b` sees a live toolbar
-  over a completely blank work area, no notice at all.
-* `docs/screenshots/issue-1631-after-toolbar-suppressed.png` — **after**, state A (re-taken after
-  the code-review fixup).
-* `docs/screenshots/issue-1631-after-no-projects.png` — **after**, state B (re-taken after the
-  code-review fixup, so it shows the corrected `not_for_you` notice).
+**Before** — `u1631a` (project visible, no assignable plan): the
+`testplan_roles_assign_disabled` notice *and* a live toolbar with the 11-role combo and an
+enabled "Do" button.
+
+![before: no assignable plan - dead toolbar](issue-1631-before-toolbar-live.png)
+
+**Before** — `u1631b` (no accessible project at all): a live toolbar over a completely blank
+work area, no notice at all.
+
+![before: no accessible project - blank work area](issue-1631-before-no-projects.png)
+
+**After** — `u1631a`: the whole form is suppressed, only the tab bar and the notice remain
+(legacy parity: title + menu + one message).
+
+![after: no assignable plan - form suppressed](issue-1631-after-toolbar-suppressed.png)
+
+**After** — `u1631b`: the same suppressed state, re-taken after the code-review fixup so it
+shows the corrected `not_for_you` notice.
+
+![after: no accessible project - form suppressed](issue-1631-after-no-projects.png)
 
 Test suite: `tmp/TLU_Test_Cases.md`, section
 *Task — Issue #1631: suppress the whole assignment toolbar in the
