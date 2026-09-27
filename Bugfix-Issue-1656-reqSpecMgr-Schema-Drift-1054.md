@@ -7,13 +7,19 @@ in headless Chrome as `admin`; see `tmp/TLU_Test_Cases.md` § *Regression — Is
 
 Screenshots:
 
-* `docs/screenshots/issue-1656-legacy-reorder-dberror.png` — **before**: the legacy
-  "Change Requirement Specifications order" screen answers with a raw
-  `DB Access Error` backtrace page.
-* `docs/screenshots/issue-1656-legacy-reorder-fixed.png` — **after**: the drag & drop
-  tree with both specifications listed.
-* `docs/screenshots/issue-1656-srs-create-duplicate-rejected.png` — **after**: the
-  duplicate-title guard that used to `die()` now rejects a repeated title/doc_id.
+**before** — the legacy "Change Requirement Specifications order" screen answers with a
+raw `DB Access Error` backtrace page instead of the tree:
+
+![before: legacy reorder screen dies with DB Access Error](issue-1656-legacy-reorder-dberror.png)
+
+**after** — the drag & drop tree with both specifications listed:
+
+![after: legacy reorder screen lists SRS Alpha and SRS Beta](issue-1656-legacy-reorder-fixed.png)
+
+**after** — the duplicate-title guard that used to `die()` now rejects a repeated
+title/doc_id:
+
+![after: duplicate requirement specification rejected](issue-1656-srs-create-duplicate-rejected.png)
 
 ---
 
