@@ -76,6 +76,67 @@ Opened by clicking a specification title:
 
 ![Delete confirmation](screenshot-reqspecmgmt-delete-confirm.png)
 
+## Requirements Filter Panel ([#1025](https://github.com/sebiboga/testlink-upgraded/issues/1025))
+
+The 2.0.1 rewrite originally dropped the entire filter panel that 1.9.20
+provides through `gui/templates/dashio/include/inc_filter_panel.tpl` +
+`tlRequirementFilterControl` and `get_filtered_req_map()`
+(`lib/functions/treeMenu.inc.php:1753-1889`). It has been ported end to end.
+
+### Controls
+
+Document ID · Title · Status · Requirement Type · Req. Spec. Type ·
+Expected No. of Testcases · Has Relation of Type · Test Case ID ·
+project Custom Fields (opt-in). Plus **Apply**, **Reset Filters**,
+**Simple / Advanced Filters** and the "Update list after every operation"
+setting. Advanced turns the single selects into multi-selects; Simple warns
+before trimming a multi-selection.
+
+**Apply is authoritative** — typing alone does not re-query, matching the
+legacy button-driven panel.
+
+![Requirements filter panel with the Custom Field filters shown](issue-1025-reqSpecMgmt-filter-panel.png)
+
+### Legacy semantics preserved
+
+* **`Any` disables the filter.** `0` anywhere in a multi-select returns `null`
+  for that filter, i.e. unfiltered — not "match nothing".
+* **A bare Test Case prefix is not a filter.** `filter_tc_id=REQA-` is treated
+  as "not filled in"; `REQA-101` is a real filter.
+* **Expected coverage `0` is not a filter**; only a value `> 0` applies.
+* **Subtree pruning.** A specification whose own *plus subtree* requirements no
+  longer match disappears from the list, exactly as legacy did.
+* **Relation sides.** `3` / "related to" is an *equal* relation and matches
+  either side of `req_relations`; `2_source` / `2_destination` are directional.
+  Equal relations are published under the **bare** relation id, which is what
+  legacy `init_relation_type_select()` sends.
+
+### BFF additions
+
+```
+GET ?action=options&tproject_id=N   -> also tcPrefix, childRequirementsManagement,
+                                       expectedCoverageManagement, filterCFields,
+                                       relationTypes, reqStatuses, reqTypes, specTypes
+GET ?action=specs&tproject_id=N[&filter_*] -> filtered spec list
+GET ?action=reqs&spec_id=N&tproject_id=N[&filter_*] -> filtered requirements
+```
+
+`filter_doc_id`, `filter_title`, `filter_status`, `filter_type`,
+`filter_spec_type`, `filter_relation`, `filter_coverage`, `filter_tc_id` and
+`filter_cf_<fieldId>` (comma-separated values allowed). All values are escaped
+with `$db->prepare_string()`; an injection probe returns 0 rows with no error.
+
+### Deliberate deviation
+
+Filtering is evaluated on the **latest** spec revision / requirement version.
+Legacy matched *any* revision, which on the modern tables (built from the latest
+revision) could return rows the table never shows.
+
+### i18n
+
+20 new `rsf.*` keys in **all 10** locale bundles (`de, en, es, fr, it, ja, pt,
+ro, ru, zh`).
+
 ## i18n
 
 42 new keys (`rs.*`) added to **all** locale bundles: en, de, es, fr, it,
@@ -132,3 +193,4 @@ Suite 46 in `tmp/TLU_Test_Cases.md`: 16 / 16 PASS — CRUD round trip,
 duplicate-id validation, permission paths (admin/guest/anonymous),
 Romanian locale render, DB orphan check after deletes, Event Viewer check.
 Suite for [#1516](https://github.com/sebiboga/testlink-upgraded/issues/1516): 12/12 PASS.
+Suite for [#1025](https://github.com/sebiboga/testlink-upgraded/issues/1025) (filter panel): 40/40 PASS — 22 BFF filter cases across both actions, the legacy `Any` / prefix-only / equal-relation / subtree-pruning rules, an SQLi probe, 7 live browser interactions, clean console, 0 new Event Viewer Error/Warning rows.
