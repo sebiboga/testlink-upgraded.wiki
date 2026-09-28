@@ -79,6 +79,29 @@ Three details that matter for parity:
   `results.status_label_for_exec_ui` gets it in the breakdown with no code change, and
   `statusLabel()` falls back to a capitalized key for statuses without an `md.status*` key.
 
+### 4. Exact PHP rounding — `roundPct()`
+
+> **Gotcha found while reviewing this port:** `getPercentage()` uses PHP `round()`, which
+> rounds half **away from zero**. Reproducing it with a JS float is **not always possible**:
+> `23/160*100` is `14.374999999999998` in IEEE-754, so `Math.round(x*100)/100` *and*
+> `toFixed(2)` both report `14.37` where PHP reports `14.38`. Measured over the whole
+> reachable domain (`active` 1..400, `qty` 0..`active`, 80 600 pairs) both JS variants
+> diverge from PHP on **10** pairs, all exact ties.
+
+The percentage is a *rational*, so `roundPct()` rounds it as one with `BigInt`:
+
+```js
+var den = BigInt(active);
+var scale = 10n ** BigInt(precision);
+var num  = BigInt(qty) * 100n * scale;                 // value = num/den, in 1/scale %
+return Number((2n * num + den) / (2n * den)) / Number(scale);   // ties away from zero
+```
+
+Exhaustive re-check against the PHP reference: **0 divergences in 80 600 pairs** (precision 0
+and 4 spot-checked too). Falls back to the float form where `BigInt` is unavailable. A
+malformed `qty` is coerced with `Number(...) || 0` and a missing `overall.progress` renders
+`0` instead of `undefined`.
+
 The whole assembled line is escaped with `esc()`. The previous code escaped only the label,
 and the labels come from user-editable `lang` strings.
 
@@ -92,12 +115,16 @@ identical; it only matters for installs that tune the precision.
 
 ### 3. i18n — new key `md.statusBreakdownItem`
 
-`"{label}: {qty} [{pct}%]"`, added to **all 10** bundles (`en, de, es, fr, it, ja, pt, ro, zh`).
-`fr` uses the French spacing `"{label} : {qty} [{pct} %]"`. The existing
-`md.statusNotRun` / `md.statusPassed` / `md.statusFailed` / `md.statusBlocked` /
-`md.overallProgress` keys were already present in every bundle and are reused — no other new
-key was needed. The `", "` separator is a literal, exactly as in legacy (punctuation is not
-localized in TestLink's own string tables).
+`"{label}: {qty} [{pct}%]"` and `"{label}: {pct}%"` (the overall-progress item), added to **all 10**
+bundles (`en, de, es, fr, it, ja, pt, ro, zh`).
+
+The pattern is **identical in every locale on purpose**: legacy concatenates the literal
+`" ["` … `"%]"` (not a translatable string) for every locale, so a French-specific
+`[12.5 %]` would *break* byte-identity with legacy French rather than improve it. The
+existing `md.statusNotRun` / `md.statusPassed` / `md.statusFailed` / `md.statusBlocked` /
+`md.overallProgress` keys were already present in every bundle and are reused. The `", "`
+join separator stays a literal, exactly as in legacy (punctuation is not localized in
+TestLink's own string tables).
 
 ## Verification
 
@@ -105,6 +132,7 @@ localized in TestLink's own string tables).
 |---|---|
 | flag ON, `locale=en` | `Not Run: 4 [50%], Passed: 2 [25%], Failed: 1 [12.5%], Blocked: 1 [12.5%], Overall Progress: 50%` — byte-identical to legacy |
 | flag OFF | `{text:"MD Demo Plan", hasSubline:false}` — collapsed form preserved |
+| flag ON, `locale=fr` | `Non Exécuté: 4 [50%], Réussi: 2 [25%], Échoué: 1 [12.5%], Bloqué: 1 [12.5%], Progression globale: 50%` |
 | flag ON, `locale=ro` | `Neexecutat: 4 [50%], Reușit: 2 [25%], Eșuat: 1 [12.5%], Blocat: 1 [12.5%], Progres general: 50%` |
 | rounding source | `Failed: 1 [12.5%]` — plan `active` (8) used, not `executed` (4) |
 | Show all columns | 7 → 11 headers, qty columns revealed (`metricsDashboard.php:126`) |
