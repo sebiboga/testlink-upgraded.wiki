@@ -106,7 +106,7 @@ above) — faithfully reproduced. The badge therefore means "**you touched this 
 not "this row changed in the DB"; `changed` is deliberately not recomputed after a save
 (the screen reloads the model from the server).
 
-![effective plan role pre-selected](screenshots/1664-effective-plan-role-preselect.png)
+![effective plan role pre-selected](1664-effective-plan-role-preselect.png)
 
 ## Related
 
