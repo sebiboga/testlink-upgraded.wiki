@@ -139,3 +139,28 @@ for the complete HOW.
 ![grouped grid with the new toolbar](issue-1018-metrics-dashboard-grouped-toolbar.png)
 
 ![show all columns + one group collapsed](issue-1018-metrics-dashboard-all-columns-collapsed.png)
+
+## Per-status breakdown behind `show_test_plan_status` (issue #1019, 2.0.1)
+
+The test-plan cell now renders the legacy per-status breakdown when the config flag
+`$tlCfg->metrics_dashboard->show_test_plan_status` (`config.inc.php:977`, default `false`)
+is enabled. See
+[Issue-1019-MetricsDashboard-PerStatus-Breakdown](Issue-1019-MetricsDashboard-PerStatus-Breakdown)
+for the complete HOW.
+
+- The cell shows `Not Run: 4 [50%], Passed: 2 [25%], Failed: 1 [12.5%], Blocked: 1 [12.5%],
+  Overall Progress: 50%` — byte-identical to legacy
+  (`lib/results/metricsDashboard.php:50-72`).
+- Quantities and percentages come from the **plan-level** `overall` block with
+  `overall.active` as the denominator, not from the per-platform row.
+- The status list is read from the BFF `status_set`
+  (`array_keys(results.status_label_for_exec_ui)`), so a custom exec status appears with no
+  code change.
+- `/api/metrics/index.php/dashboard` now also returns `precision`
+  (`config_get('dashboard_precision')`); the builder defaults to 2 decimals.
+- One new i18n key `md.statusBreakdownItem` in all 10 locale bundles; the existing
+  `md.status*` / `md.overallProgress` keys are reused.
+- With the flag **off** the collapsed form is unchanged (no sub-line).
+- Regression suite 1019: 15/15 PASS, clean console, Event Viewer 0 new Error/Warning.
+
+![per-status breakdown in the test-plan cell](issue-1019-metrics-per-status-breakdown.png)
