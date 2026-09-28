@@ -1,13 +1,12 @@
-# Requirement Specification Tree (reqSpecListTree) Modernized
+# Requirement Specification Tree (reqSpecListTree) Modernized — docs mirror
 
-> Refs [#1695](https://github.com/sebiboga/testlink-upgraded/issues/1695); bugs
-> [#1696](https://github.com/sebiboga/testlink-upgraded/issues/1696) (legacy
-> loader has no rights check — open) and
-> [#1697](https://github.com/sebiboga/testlink-upgraded/issues/1697) (project-id
-> existence oracle — fixed); read-parity follow-up
-> [#1699](https://github.com/sebiboga/testlink-upgraded/issues/1699) (container children were
-> invisible — closed). Docs
-> mirror: `docs/Requirement-Specification-Tree-Modernized.md`.
+> Docs mirror of the wiki page
+> **`Requirement-Specification-Tree-Modernized.md`** (Refs
+> [#1695](https://github.com/sebiboga/testlink-upgraded/issues/1695), bugs
+> [#1696](https://github.com/sebiboga/testlink-upgraded/issues/1696) /
+> [#1697](https://github.com/sebiboga/testlink-upgraded/issues/1697)). Same
+> content as the wiki; kept in sync with `tmp/wiki-repo/` + `docs/` ledger +
+> `CHANGELOG` per the ASIDE-parity workflow.
 
 Modernization of the **requirement specification tree navigator** — the ExtJS
 `test project -> specification -> requirement` frame of 1.9.20. The legacy
@@ -31,12 +30,6 @@ controller was `lib/requirements/reqSpecListTree.php` (84 lines), which built th
 | Locale | server `strings.txt` | `rstl.*` (43 keys) + `footers.reqSpecListTree` in all 10 TLi18n bundles, per-screen switcher |
 | Entry point | not linked from the ASIDE menu | ASIDE **Requirements Design** entry + `$actions->reqSpecListTree`; the legacy controller is now a session-guarded **302 shim** |
 
-![Tree with the specifications expanded and the requirements of one specification lazy-loaded](screenshots/issue-1695-reqspectreelist-tree.png)
-![Expand all — every specification expanded, all requirements fetched](screenshots/issue-1695-reqspectreelist-expandall.png)
-![Requirements disabled for the test project](screenshots/issue-1695-reqspectreelist-reqsdisabled.png)
-![Unknown test project — the state card carries no raw machine code](screenshots/issue-1695-reqspectreelist-notfound.png)
-![A user without the *Manage requirements* right — denied state, reorder link inert](screenshots/issue-1695-reqspectreelist-noright.png)
-![Română](screenshots/issue-1695-reqspectreelist-ro.png)
 
 ---
 ## 1. What the screen does
@@ -140,11 +133,13 @@ the branch silently — a specification that still held content rendered as half
   `node_order, id` — the legacy loader emitted them from one node set ordered by `node_order`, and
   `id` makes the tie deterministic.
 * **Counts.** A specification's badge stays the count of its *direct* requirement children; the
-  container carries its own. This is exactly how the legacy labels read.
+  container carries its own, so the two never double-count.
+* **Bad `container` argument.** Absent means "the specification's own children"; present but not a
+  positive id is `400 invalid_container`, so a caller bug is never silently degraded into the
+  specification's children.
 * **Flag gate.** With the option off, `containers` is `[]` and `&container=` answers
   `400 child_requirements_mgmt_disabled` — the pairing was not part of the supported UI then
   (`$forbidden_parent['requirement_spec']` becomes `'requirement_spec'`).
-
 
 ## 5. Data model gotchas found while building it
 
@@ -161,7 +156,7 @@ the branch silently — a specification that still held content rendered as half
 * `testprojects.options` must serialize an **object**, not an array:
   `testproject::parseTestProjectRecordset()` keeps an unserialized object and silently replaces
   an array with the all-disabled defaults, so an array blob makes `requirements_enabled` 0 and
-  hides the whole screen.
+  hides the whole screen. This bit the #1699 fixture, not the product.
 * `requirementChildren()` used to read `$r['type']` / `$r['version']` from a `SELECT` that
   projected neither column. Every requirement therefore answered the constant
   `"type":"","version":0` and the `events` table filled with `E_WARNING Undefined array key "type"`
@@ -223,17 +218,28 @@ is **no** `ERROR` and **no** `WARNING` entry after 13:58, i.e. the whole browser
 
 ## 9. #1699 — container children re-parented into a specification
 
-![container rows in the specification tree](issue-1699-reqspectreelist-container.png)
-
-
 Suite **1699** in `tmp/TLU_Test_Cases.md`: **16 functional + 9 security + 3 defect cases, all
 PASS**. The gap, the fix and the security matrix are described in §4.1; the second (unrelated but
 found and measured on the same code path) defect — the undefined `type` / `version` array keys —
 is in §5.
 
-Fixture: project 38 `TLU1699 Owner`, specification 40 `RS-001` holding container 39
-`TLU1699 Container Project` with `REQ-003` / `REQ-004`, plus specification 50 `RS-002` holding
-the empty container 900. Recreate it with `php tmp/fixture_1699.php` on a fresh import.
+Fixture (fresh import has 0 projects — recreate it; the authoring script was `tmp/fixture_1699.php`):
+
+| node | type | parent | name |
+|---|---|---|---|
+| 38 | 1 testproject | – | TLU1699 Owner `T1699A` |
+| 40 | 6 requirement_spec | 0 | RS-001 My specification |
+| 42 / 44 | 7 requirement | 40 | REQ-001 / REQ-002 |
+| **39** | **1 testproject (container)** | **40** | **TLU1699 Container Project `T1699B`** |
+| 46 / 48 | 7 requirement | 39 | REQ-003 / REQ-004 |
+| 50 | 6 requirement_spec | 0 | RS-002 Second specification |
+| 52 | 7 requirement | 50 | REQ-005 |
+| 900 | 1 testproject (empty container) | 50 | TLU1699 Empty Container `T1699C` |
+
+The container is produced exactly as `reqTreeReorder` / legacy
+`tree::change_parent()` do: `UPDATE nodes_hierarchy SET parent_id = <spec> WHERE id = <project
+node>`, plus requirement rows whose `srs_id` points at the container. Note that
+`testprojects.options` must hold a serialized **object** (§5) or `requirements_enabled` reads 0.
 
 | what | measured |
 |---|---|
