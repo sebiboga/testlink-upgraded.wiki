@@ -110,3 +110,32 @@ project, mirroring legacy `R_PARAMS`.
 - `lib/functions/common.php` — aside link switched to the new screen
 - `lib/functions/tlTestPlanMetrics.class.php` — bug fixes #559 / #561
 - `gui/templates/i18n/*.json` — `md.*` keys
+
+## Test-plan grouping, grid toolbar and column filters (issue #1018, 2.0.1)
+
+The Test Plan Progress grid was upgraded from a flat table to the full legacy
+`Ext.Table` grid chrome. See
+[Issue-1018-MetricsDashboard-Grouping-Toolbar-Filters](Issue-1018-MetricsDashboard-Grouping-Toolbar-Filters)
+for the complete HOW.
+
+- Rows are **grouped by test plan** with the legacy header
+  `Test Plan: <name> - Overall Progress: X% (N Item[s])`; the grouped Test Plan column is
+  hidden in the child rows (`hideGroupedColumn`), and a header click collapses/expands that
+  group.
+- Grouping is enabled only when platforms are shown (legacy parity).
+- The DataTables **RowGroup** plugin is loaded from
+  `https://cdn.datatables.net/rowgroup/1.4.1/…` — the versioned
+  `cdn.datatables.net/1.13.7/js/dataTables.rowGroup.js` path 404s.
+- The status **qty** columns are hidden by default (legacy `'hidden' => true`) and are
+  revealed by the new **Show all columns** button.
+- New toolbar: **Expand all groups**, **Collapse all groups**, **Show all columns**,
+  **Reset Filters**, **Reset to default state**, **Refresh**.
+- A `<tfoot>` row carries one **per-column filter** input, and a **platform list-filter**
+  `<select>` reproduces the legacy `'filter' => 'list', 'filterOptions' => $platforms`.
+- Sort parity: progress **DESC**, with the group ascending so groups stay contiguous.
+- 13 new i18n keys in all 10 locale bundles.
+- Regression suite 1018: 12/12 PASS, clean console, Event Viewer `log_level IN (2,3)` = 0.
+
+![grouped grid with the new toolbar](issue-1018-metrics-dashboard-grouped-toolbar.png)
+
+![show all columns + one group collapsed](issue-1018-metrics-dashboard-all-columns-collapsed.png)
