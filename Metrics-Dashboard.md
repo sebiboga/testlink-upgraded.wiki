@@ -164,3 +164,13 @@ for the complete HOW.
 - Regression suite 1019: 15/15 PASS, clean console, Event Viewer 0 new Error/Warning.
 
 ![per-status breakdown in the test-plan cell](issue-1019-metrics-per-status-breakdown.png)
+
+## Bugfix #1698 — unknown `executions.status` code
+
+A row in `executions` whose status code is outside `config results.status_code` used to be counted under an
+empty-string `''` key (plus one `E_WARNING Undefined array key` per call), which the dashboard then
+counted as *executed*: `progress` could not be explained by any status column. Such rows are now
+counted on the explicit **Unknown** status — the BFF appends it to `status_set` only when a plan
+really has such rows, and the screen renders an `Unknown` bar + `Unknown %` column for it. One
+aggregated Event Viewer warning (`activity=EXEC_STATUS`) names the offending codes. Details, before /
+after measurements and the follow-ups: [Bugfix-Issue-1698](Bugfix-Issue-1698-Metrics-Unknown-ExecStatus-Counter.md).
