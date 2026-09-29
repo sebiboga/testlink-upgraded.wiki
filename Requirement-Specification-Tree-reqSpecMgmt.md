@@ -100,3 +100,7 @@ return `true` after the ownership probe.
 ## Screenshot
 
 ![hierarchical specification tree](images/issue-1026-spec-tree.png)
+
+## Related
+
+- [Task #1028 — spec / requirement detail deep links](Task-Issue-1028-reqSpecMgmt-detail-deep-links.md) — the legacy tree node `href` (`REQ_SPEC_MGMT` / `REQ_MGMT`) ported to a per-row eye link into `reqSpecView.html` / `reqView.html`, gated on `mgt_view_req`.
