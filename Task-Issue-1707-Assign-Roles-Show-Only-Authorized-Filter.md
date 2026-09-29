@@ -150,7 +150,7 @@ Three keys, added to all 10 locale bundles (`en ro de es fr it ja pt ru zh`):
 | `assign.noAuthorizedUsers` | No authorized user matches the current filter. |
 | `assign.unauthorizedHidden` | `{n}` unauthorized user(s) hidden |
 
-## Verification (fixture `AN1707`, private project #7 / private plan #9, 5 users of which 3 are `<no rights>`)
+## Verification (fixture `AN1707`, private project #10 / private plan #12, 5 users of which 3 are `<no rights>`; control project `AN1707PUB` #13 public)
 
 | Check | Result |
 |---|---|
@@ -158,11 +158,12 @@ Three keys, added to all 10 locale bundles (`en ro de es fr it ja pt ru zh`):
 | search box + filter | `search('an1707designer')` → 0 rows + `No authorized user matches the current filter.`; `search('admin')` → 1 row |
 | sort redraw | `order([1,'desc']).draw()` keeps 2 rows |
 | bulk Do (role 7) with filter ON | admin + the 3 `<no rights>` rows untouched; only the authorized uid 5 changed |
-| Save payload (plan) | `{"tplan_id":9,"assignments":{"5":7}}` — hidden rows absent; DB `5/9/6 → 5/9/7` |
+| Save payload (plan) | `{"tplan_id":12,"assignments":{"5":7}}` — hidden rows absent; DB `5/12/6 → 5/12/7` |
 | project grid, box ticked | 2 rows visible; footer `5 users — 3 unauthorized user(s) hidden` |
-| Save payload (project) | `{"tproject_id":7,"assignments":{"5":7}}`; DB `5/7 → 5/7/7` |
+| Save payload (project) | `{"tproject_id":10,"assignments":{"5":7}}`; DB `5/10 → 5/10/7` |
 | untick | all 5 rows restored, footer `5 users` |
 | pagination-disabled fallback | off: all visible; on: the 3 `<no rights>` rows `display:none` |
+| control: PUBLIC project `AN1707PUB` #13, box ticked | 5 rows, `Showing 1 to 5 of 5 entries`, footer `5 users` (nothing hidden) |
 | ro locale | `Afișează doar utilizatorii autorizați` / `2 utilizator(i) neautorizați ascunși` |
 | `node --check` both scripts, `python3 -m json.tool` all bundles | clean |
 | browser console / Event Viewer | 0 errors, 0 warnings; `events` has no `log_level` 1/2 rows |
@@ -179,9 +180,10 @@ Three keys, added to all 10 locale bundles (`en ro de es fr it ja pt ru zh`):
 ## Resume / re-test
 
 ```bash
-php tmp/fixtures_1707.php        # private project AN1707 (#7) + plans #8/#9, 5 users, 3 <no rights>
+php tmp/fixtures_1707.php        # private AN1707 (#10) plans #11/#12 + public AN1707PUB (#13) plan #14
 # login admin/admin, then open:
-#   http://localhost:8082/gui/templates/usermanagement/usersAssignPlan.html?tproject_id=7&tplan_id=9
-#   http://localhost:8082/gui/templates/usermanagement/usersAssignProject.html?tproject_id=7
+#   http://localhost:8082/gui/templates/usermanagement/usersAssignPlan.html?tproject_id=10&tplan_id=12
+#   http://localhost:8082/gui/templates/usermanagement/usersAssignProject.html?tproject_id=10
+#   http://localhost:8082/gui/templates/usermanagement/usersAssignPlan.html?tproject_id=13&tplan_id=14  (control)
 # tick "Show only authorized users" -> 2 rows; footer reports 3 hidden; Save excludes them.
 ```
