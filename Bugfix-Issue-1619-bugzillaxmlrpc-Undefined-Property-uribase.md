@@ -171,6 +171,47 @@ guards the defect while all five control cases pass on both sides. `php -l` clea
 * `setCfg()` itself still produces a `stdClass` (`:165`); hardening that shared base class
   would change behaviour for every tracker type, so the read is guarded at the call site.
 
+### 7.1 Found by the mandatory code review of this fix (measured, NOT fixed here)
+
+The review of this diff found that `is_scalar()` is needed at **two more `(string)` casts in
+the same class** for the *element-valued* variant of the identical root cause — an element
+with children decodes to a nested `stdClass`, not a missing property:
+
+* `completeCfg():104` — the `issueDefaults` loop. `property_exists()` is **true** for a
+  nested `stdClass`, so the guard passes and the cast throws. Affects `version`, `severity`,
+  `op_sys`, `priority`, `platform`.
+* `createAPIClient():294` — `new Zend_XmlRpc_Client((string)$this->cfg->urixmlrpc)`.
+  `completeCfg()` only *skips* that assignment when `property_exists` is true, so a nested
+  `<urixmlrpc>` reaches the cast, and the resulting `Error` escapes **both**
+  `catch(Exception)` blocks (`:131`, `:146`) — so the log line this fix hardened is never
+  even reached.
+
+Measured:
+
+```
+<version><x/></version>       Error: Object of class stdClass could not be converted to string
+<platform><x/></platform>     Error: Object of class stdClass could not be converted to string
+<urixmlrpc><x/></urixmlrpc>   Error: Object of class stdClass could not be converted to string
+<version>1.0</version>        connected=true          (control)
+```
+
+Live over HTTP as `admin`, `POST /api/issuetracker/test-connection`:
+
+```
+version-nested   -> 502 {"status":"error","connected":false,"message":"Connection check failed"}
+urixmlrpc-nested -> 502 {"status":"error","connected":false,"message":"Connection check failed"}
+control          -> 200 {"status":"ok","connected":true,"message":"Connection OK"}
+```
+
+The 502 rather than an empty 500 is only because `api/issuetracker/index.php:265` catches
+`\Throwable`; `tlIssueTracker::checkConnection()` (`tlIssueTracker.class.php:800`)
+instantiates with **no** `try`/`catch` at all, so the legacy connection-check path dies with
+an empty HTTP 500. Filed as **#1711**.
+
+A consequence worth recording: a *"0 diagnostics"* assertion **cannot** observe an
+uncatchable `Error`, so the 14 PASS above must be read together with #1711's numbers — they
+are not evidence that the class is clean.
+
 ## 8. Screenshots
 
 ![Issue Tracker grid after the fix: the bad-cfg row IT_BZ1619_BADCFG is still listed, with no Server URL and Environment OK](issue-1619-issuetracker-grid-after.png)
