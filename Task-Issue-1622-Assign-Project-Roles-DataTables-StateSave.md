@@ -148,3 +148,12 @@ Full suite (20 rows, executed): `tmp/TLU_Test_Cases.md` →
 | `CHANGELOG` | 2.0.1 entry |
 | `docs/screenshots/issue-1622-view-state-restored.png` | restored view |
 | `docs/screenshots/issue-1622-view-state-restored-toast.png` | restore + toast |
+
+---
+
+## Follow-up
+
+The restore toast added by this page mis-fired on **every** revisit: the default-view test could
+never be true (DataTables 1.13.7 always stores a `search` **object**, and `String(st.order)` is
+`"1,asc"`, not `'[[1,"asc"]]'`). Fixed by #1733 —
+[Bugfix 1733 — "Saved view restored" toast fired on EVERY revisit of Assign Test Project Roles](Bugfix-Issue-1733-UsersAssignProject-Saved-View-Toast.md).

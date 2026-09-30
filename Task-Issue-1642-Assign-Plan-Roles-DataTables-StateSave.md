@@ -181,3 +181,11 @@ Full suite (18 rows, executed twice — the second pass against the final commit
 | `CHANGELOG` | 2.0.1 entry |
 | `docs/screenshots/issue-1642-view-state-restored.png` | restored view + restore toast |
 | `docs/screenshots/issue-1642-plan-switch-no-leak.png` | plan switched — default view, no leak |
+
+---
+
+## Follow-up
+
+The default-view test corrected here (compare the search **string** and `JSON.stringify(st.order)`)
+was applied to the twin project screen by #1733 —
+[Bugfix 1733 — "Saved view restored" toast fired on EVERY revisit of Assign Test Project Roles](Bugfix-Issue-1733-UsersAssignProject-Saved-View-Toast.md).
