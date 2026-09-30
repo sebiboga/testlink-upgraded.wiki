@@ -522,10 +522,14 @@ have enough rights…”* deny box. The helper keys on the HTTP status, so an *a
 (`401 {"message":"Not authenticated"}`, no `code` key) is handled too.
 
 Because the Dashio shell never refreshes the session timer, this is the normal fate of a shell tab
-left open past the timeout — a screen that handles the 401 itself bounces by itself. So far the
-**two assign-roles screens** do (this one and
-[Assign Test Plan Roles](#4-assign-test-plan-roles), #1646); other user-management screens
-(`usersView.html`, `rolesView.html`, …) still need the same treatment — filed as a follow-up task.
+left open past the timeout — a screen that handles the 401 itself bounces by itself. **All four
+user-management screens now do**: the two assign-roles screens (this one, #1620, and
+[Assign Test Plan Roles](#4-assign-test-plan-roles), #1646), plus **User Management** and
+**Role Management** themselves (#1760 — 12 and 8 request paths respectively, and
+`api/users/index.php` never enforced the inactivity window at all, so a stale session could even
+create users).
+
+Details: [Task-Issue-1760-User-Role-Management-Session-Expired-Bounce.md](Task-Issue-1760-User-Role-Management-Session-Expired-Bounce.md)
 
 ![session expired bounce](screenshots/issue-1620-usersAssignProject-session-expired.png)
 
