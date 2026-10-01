@@ -114,7 +114,7 @@ up after a fresh login.
 | 8 | Oversized uploads (empty `tmp_name`) were reported as "please choose a file" | read `$_FILES['error']` first; clamp the advertised cap to the PHP runtime |
 | 9 | The export was a plain download navigation → 4xx/5xx JSON saved as a file while the UI claimed success | fetch, check `res.ok`, download the blob only on success |
 | 10 | Typed filename wiped by the re-render, disable guard a no-op, download name unbounded | `CTX.filename`, `CTX.busy`, 255-char cap server-side |
-| 11 | CSV import of a zero-row body reported success | compare the keyword count before/after → `wrong_keywords_file` |
+| 11 | CSV import of a zero-row body reported success | compare the keyword count before/after → `wrong_keywords_file` (XML arm later replaced the count with a real row report, see #1666 below) |
 | 12 | 10 `kw.*` keys orphaned by the modal removal | removed from all 10 bundles |
 
 ## 7. Bug filed and fixed
@@ -128,6 +128,21 @@ import model: the first parsed row is skipped when it matches the localized expo
 *Bugfix-Issue-1616-Keyword-CSV-Import-Header-Row*. Suite 1616 13/13 PASS.
 
 ![Import dialog after a clean round trip (header skipped)](screenshots/issue-1616-import-header-skipped.png)
+
+### #1666 — XML round-trip import wrongly refused with 400 `wrong_keywords_file`
+
+Exporting a project's keywords to XML and re-importing that same file answered
+**400 `wrong_keywords_file`** ("the format could not be read") whenever the import touched
+only keywords that **already exist**: `api/keywordsxml/index.php` used the keyword **COUNT
+DELTA** as a proxy for "rows read", and an update-in-place merge leaves the count flat.
+`importKeywordsFromSimpleXML()` now reports the same per-row `{rows, imported, skipped,
+errors[]}` as the CSV arm since #1605, and the XML arm is gated on that report instead of
+the count; the CSV arm keeps its own semantics and a `<keywords/>` document with no child is
+still refused. The screen needed no change — it already rendered `skipped > 0` as
+`kwxml.partialImportMsg`. Details: *Bugfix-Issue-1666-Keyword-XML-Roundtrip-Import*.
+Suite 1666 41/41 PASS (28/41 before the fix). A code review of that fix found the **same** count-delta proxy on the second import route `api/keywords/index.php/import`, which answered `422 EMPTY_FILE` — "the file has no data rows" — for a full round trip; it is fixed too.
+
+![Import dialog after a clean XML round trip](screenshots/issue-1666-xml-roundtrip-import.png)
 
 ## 8. Wiring
 
