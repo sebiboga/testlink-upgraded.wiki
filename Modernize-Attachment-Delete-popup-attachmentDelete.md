@@ -168,3 +168,33 @@ attachment; ids are dynamic and never hardcoded).
 - `docs/screenshots/issue-1638-attachmentDelete-*.png` — browser evidence
 
 Refs #1638.
+
+## Issue #1647: object-level authorization on attachment delete (SECURITY FIX)
+
+**2026-10-01**
+
+A rights-less authenticated user could delete any attachment of any object by
+POSTing to `api/attachmentsdelete/index.php?action=delete` or
+`api/attachments/index.php?action=delete`. The endpoints proved *ownership*
+(`(table,fk_id)` match + session allow-list) but never asked *authorization*
+on the owning object (`$currentUser` was never used for a rights decision).
+
+**Fix:** shared gate `api/_attachauth.php` derives the owning test project from
+the stored row for every supported `fk_table` (`nodes_hierarchy`, `testprojects`,
+`testplans`, `builds`, `executions`, `execution_tcsteps`,
+`req_specs`/`requirement_specs`, `requirements`, `req_versions`, `keywords`,
+`cfields`/`custom_fields`, `tcversions`) and requires the caller to hold a
+visibility right on it via `tlUser::hasRight()`. The check runs after the
+ownership proof and uses row values (never caller-supplied). `NO_RIGHT` → 403;
+the UI maps that to the existing "Not allowed" state. Admins unaffected; the
+private-project rule (#1763) is enforced; the `?action=init` metadata oracle
+is also closed. `?action=list`/`download` remain ungated (public share-link
+route #1541) — deferred as a separate change.
+
+**Verification:** 10/10 PASS (rights-less account denied on both endpoints and
+both owner kinds, admin unchanged, globally privileged user kept on public
+project and denied on private). Event Viewer: no Error/Warning.
+
+![Attachment Delete popup after #1647 fix](1647-attachment-delete-popup.png)
+
+Refs #1647.
