@@ -188,8 +188,25 @@ visibility right on it via `tlUser::hasRight()`. The check runs after the
 ownership proof and uses row values (never caller-supplied). `NO_RIGHT` → 403;
 the UI maps that to the existing "Not allowed" state. Admins unaffected; the
 private-project rule (#1763) is enforced; the `?action=init` metadata oracle
-is also closed. `?action=list`/`download` remain ungated (public share-link
-route #1541) — deferred as a separate change.
+is also closed. `?action=list`/`upload`/`download` remain ungated (the download path is the
+public share-link route #1541); they were measured during the run and are tracked
+in **#1768**.
+
+**Code review outcome (mandatory review):** two blockers found and fixed —
+(1) the "no derivable project" fallback was *fail-open*: `hasRight($db,$right,0)`
+skips the private-project guard (`tlUser.class.php:886`), so a globally privileged
+account (built-in roles 4/6/7/9) could still delete attachments of a **private**
+project it has no role on — now an owner whose project cannot be derived is denied,
+except the two project-less owners (node type 13 platform / 14 user);
+(2) `req_versions` resolved through `latest_req_version`, a `GROUP BY max()` view
+that only knows the newest version of each requirement, so attachments of older
+versions (the `reqView` version selector can attach to those) fell into that same
+fail-open path — now resolved through the `nodes_hierarchy` parent walk. Also
+closed: the rights gate now runs **before** the ownership proof so
+`ATTACHMENT_NOT_ALLOWED` vs `NO_RIGHT` can no longer enumerate which object owns a
+guessed attachment id; the untranslated English `message` was dropped from the
+`api/attachments` 403 so `reqSpecView`/`reqView` fall back to their localized key;
+the unused `attAuthHasColumn()` was deleted.
 
 **Verification:** 10/10 PASS (rights-less account denied on both endpoints and
 both owner kinds, admin unchanged, globally privileged user kept on public
