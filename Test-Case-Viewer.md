@@ -93,6 +93,14 @@ and drive button/banner visibility.
 * BFF: `hasTestPlans` exposed on `view`; latest version computed over ALL
   versions even when the payload is filtered to one requested version.
 
+## Relations (task #1040)
+
+Per-version relations (header + count, **New relation** form, `# / Type | Test Case |
+Set by | icon` table, delete confirmation modal, delete/warning icons) — see
+[Task-Issue-1040-TcView-Relations](Task-Issue-1040-TcView-Relations).
+
+![relations restored](issue-1040-tcview-relations.png)
+
 ## Related
 
 * Legacy popup warnings surfaced while testing (pre-existing):
