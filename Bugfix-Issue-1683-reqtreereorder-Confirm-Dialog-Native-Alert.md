@@ -213,12 +213,14 @@ At `47ae21765`:
 
 ```
 $ grep -rn 'BSS\|bootstrap\.Modal\|getInstance()\|getOrCreateInstance' gui/templates/ api/
-gui/templates/requirements/reqTreeReorder.html:534:  // is no BSS/bootstrap.Modal constructor …   <- comment only
-$ grep -rn 'data-bs-' gui/templates/*/*.html
-(no hits)
-$ grep -rn 'new BSS.Modal' gui/templates/*/*.html
-(no hits)
+gui/templates/requirements/reqTreeReorder.html:534:  // is no BSS/bootstrap.Modal constructor and no getInstance().
+
+$ grep -rn 'new BSS.Modal\|data-bs-' gui/templates/*/*.html
+(no output)
 ```
+
+The single surviving hit is the **comment** that `f790f7241` left behind explaining *why* the v4/v5 API is not
+used — not a call site.
 
 * **1 file, 1 screen**; **2 destructive user actions** affected.
 * Purely client-side — **no `api/` code was involved**, so there was no data-integrity exposure and nothing
@@ -253,13 +255,18 @@ grep -rn 'new BSS.Modal\|bootstrap\.Modal\|getInstance()\|data-bs-' gui/template
 ```
 
 The same grep for **dead BS4/5 CSS classes** is *not* clean — those fail silently because Bootstrap 3
-ignores unknown classes:
+ignores unknown classes. Only `modal-xl` and `modal-dialog-centered` qualify: `modal-lg` is a **valid** BS 3.4.1
+class (`bootstrap.min.css`: `.modal-lg{width:900px}`), so it must stay out of the pattern.
 
 ```
-grep -rn 'modal-dialog-centered\|modal-lg\|modal-xl\|modal-sm modal-dialog-centered' gui/templates/*/*.html
+$ grep -rn 'modal-dialog-centered\|modal-xl' gui/templates/*/*.html
+gui/templates/documentation/documentation.html:82:  <div class="modal-dialog modal-xl modal-dialog-centered">
+gui/templates/requirements/reqTcAssign.html:167:  <div class="modal-dialog modal-dialog-centered" style="max-width:520px;">
+gui/templates/requirements/reqTcBulkAssign.html:134:  <div class="modal-dialog modal-dialog-centered" style="max-width:520px;">
 ```
 
-Three screens still carry them — tracked as **[#1796](https://github.com/sebiboga/testlink-upgraded/issues/1796)**:
+Exactly three screens still carry them — tracked as
+**[#1796](https://github.com/sebiboga/testlink-upgraded/issues/1796)**:
 
 * `gui/templates/documentation/documentation.html:82` — `modal-dialog modal-xl modal-dialog-centered`; measured
   on the live dialog: `width: 600px`, `margin-top: 30px`, i.e. the *View* dialog is BS3-default-width and
