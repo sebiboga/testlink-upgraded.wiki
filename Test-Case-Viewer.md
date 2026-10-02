@@ -122,3 +122,23 @@ legacy `linkto.php`, so opening it lands in the modern viewer. It is emitted by
 login, exactly like the legacy gateway.
 
 ![Direct link panel open](https://raw.githubusercontent.com/sebiboga/testlink-upgraded/wiki/images/issue-1043-tcview-directlink.png)
+
+## Operations panel (issue [#1044](https://github.com/sebiboga/testlink-upgraded/issues/1044))
+
+The header now carries the legacy **cog** icon (`tcView.tpl:136-141`) again: an **Operations**
+button toggles a strip below the toolbar that holds the two legacy `groupBtn` fieldsets of
+`tcView_viewer.tpl:143-316` — *Test Case Operations* (New Sibling, Move / Copy, Delete Test Case)
+and *Test Case Version Operations* (New Version, New Version From Latest, Freeze/Unfreeze
+Version, Delete This Version). All buttons are gated by the server-computed `canDo` map
+(`api/testcases/index.php`, a port of `testcase::getShowViewerActions()`), so Panel A disappears
+in `editOnExec` mode exactly as in 1.9.20.
+
+Freeze/Unfreeze, Delete This Version and Delete Test Case are new BFF actions
+(`api/testcasesedit/index.php` → `set_is_open` / `delete`); the last one reproduces the legacy
+`testcase::ALL_VERSIONS` semantics, the executed-test-case and frozen-version refusals, and the
+audit events. New Sibling and Move / Copy reuse the modern twins of the legacy `tcEdit.php`
+create form and of `tcMove.tpl`.
+
+Details: [Task-Issue-1044-TcView-Operations-Panel](Task-Issue-1044-TcView-Operations-Panel).
+
+![operations panels](1044-tcview-operations-panels.png)
