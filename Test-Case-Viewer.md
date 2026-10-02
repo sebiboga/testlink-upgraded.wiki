@@ -106,3 +106,19 @@ Set by | icon` table, delete confirmation modal, delete/warning icons) — see
 * Legacy popup warnings surfaced while testing (pre-existing):
   [#541](https://github.com/sebiboga/testlink-upgraded/issues/541).
 * Test suite: `tmp/TLU_Test_Cases.md` § 24 (Suite ID 35).
+
+## Direct link (issue [#1043](https://github.com/sebiboga/testlink-upgraded/issues/1043))
+
+The viewer header now carries the legacy `toggle_direct_link` affordance: a **Direct link**
+button (fa-link) next to the other toolbar actions opens a dark permalink bar below the toolbar
+showing the permanent URL of the test case and a **Copy** button (toast
+`Direct link copied to clipboard`). Clicking the button again hides the bar.
+
+The link is the same one the 1.9.20 header exposed
+(`$gui->direct_link`, `tcView.tpl:131,145`), but it now points at the 2.0.1 deep-link gateway
+`gui/templates/links/directLink.html?tprojectPrefix=<PFX>&item=testcase&id=<PFX-N>` instead of the
+legacy `linkto.php`, so opening it lands in the modern viewer. It is emitted by
+`api/testcases/index.php` (`action=view` → `direct_link`). Anonymous visitors are sent to the
+login, exactly like the legacy gateway.
+
+![Direct link panel open](https://raw.githubusercontent.com/sebiboga/testlink-upgraded/wiki/images/issue-1043-tcview-directlink.png)
