@@ -98,3 +98,79 @@ All strings use `reqexp.*` keys present in all ten locale bundles.
 
 **Suite 1001** in `tmp/TLU_Test_Cases.md` — see the suite for the executed
 matrix (scopes × attachments × filename validation × right gate).
+---
+
+# Export file name budget (legacy `FILENAME_MAXLEN`) — issue #1295
+
+## What legacy did
+
+`gui/templates/dashio/requirements/reqExport.tpl:65-69` loaded
+`gui/templates/conf/input_dimensions.conf` and rendered the file-name field
+with the budget configured there:
+
+```
+{config_load file="input_dimensions.conf" section=$cfg_section}
+...
+<input type="text" name="export_filename" id="export_filename"
+       maxlength="{#FILENAME_MAXLEN#}" ... size="{#FILENAME_SIZE#}"/>
+```
+
+`gui/templates/conf/input_dimensions.conf:22-23`:
+
+```
+FILENAME_MAXLEN=50
+FILENAME_SIZE=50
+```
+
+That `maxlength` was the **only** enforcement point: both
+`lib/requirements/reqExport.php::doExport()` and the BFF pass
+`export_filename` straight into the `Content-Disposition` header, so any HTTP
+client bypassing the browser could put an unbounded name into the header.
+
+## What the modern screen did (the gap)
+
+No limit anywhere in the modern stack — `reqExport.html` rendered
+`<input id="exportFilename" required>` with no `maxlength`/`size`, and the BFF
+did not cap the value either. Measured pre-fix with a 204-char name
+(`'A'*200 + '.xml'`): both the legacy page and the BFF emitted all 204
+characters into the response header.
+
+## What it does now
+
+| Layer | Behaviour |
+|---|---|
+| BFF `filenameDimensions()` | reads `FILENAME_MAXLEN` / `FILENAME_SIZE` from `gui/templates/conf/input_dimensions.conf` (safe default 50/50) — same pattern as `api/reqtcassign` `scopeShortTruncate()` → `SCOPE_SHORT_TRUNCATE` |
+| BFF `?action=options` | returns `filename_maxlen` and `filename_size` |
+| BFF `clampExportFilename()` | caps the name before the header is built; counts **characters** (like the browser attribute), UTF-8 safe, with a byte-loop fallback if mbstring is missing |
+| Screen `updateLimitHint()` | applies `maxlength`/`size` from the API response (never hardcoded) and renders the live budget hint |
+| Screen `trimToMaxlen()` | paste / drop / autofill guard — the HTML `maxlength` never fires on those paths — plus a red toast |
+
+New i18n keys `reqexp.filenameLimit` and `reqexp.errFilenameTooLong` in all
+ten locale bundles (e.g. Romanian: `50 din 50 caractere`,
+`Numele fișierului de export este limitat la {max} caractere`).
+
+## Parity re-verification done with the fix
+
+The audit that opened #1295 was right that the screen is at parity, but its
+fixture had no attachments, so `exportAttachments=1` "changing nothing" was
+never actually exercised. `tmp/fixtures_1295.php` adds real attachments to a
+req spec and to a requirement; with them, legacy and modern output are
+byte-identical in all three scopes, with and without the flag:
+
+| Scope | attachments off | attachments on |
+|---|---|---|
+| `tree` | 1022 B, 0 `<attachment>` | 1390 B, 1 `<attachment>` |
+| `branch` | 1022 B, 0 `<attachment>` | 1390 B, 1 `<attachment>` |
+| `items` | 471 B, 0 `<attachment>` | 839 B, 1 `<attachment>` |
+
+The CSV dropdown is **not** a gap: `requirement_spec_mgr::$export_file_types`
+is `array("XML" => "XML")`, so the legacy UI offered XML only and its
+`case 'csv'` branch of `doExport()` was unreachable there too.
+
+**Suite 1295** in `tmp/TLU_Test_Cases.md` — 16/16 PASS (options payload, browser
+typing, autofill bypass, exact-50, whitespace-only, end-to-end download,
+Romanian locale, 6-combination byte-diff matrix vs legacy, clamped-content
+matrix, header-name edge cases, multi-byte budget, 403 rights gate for a
+`<no rights>` user, Event Viewer clean).
+
+![export file name budget](issue-1295-reqexport-filename-limit.png)
