@@ -14,6 +14,10 @@ Ajută echipele de QA să:
 
 ## Istoric
 
+- **9 septembrie 1947** — prima bug de calculator documentată: un fluture prins într-un relay al
+  calculatorului **Harvard Mark II**, notat și păstrat cu banda adezivă în jurnalul de funcționare
+  de echipa lui Grace Hopper. De atunci, *debugging*. Vezi
+  **[Prima Bug din Istorie](Prima-Bug-Istorica)**.
 - **Lansat:** 2004 - SourceForge
 - **Versiunea curentă:** v1.9.20 (Raijing)
 - **Versiunea în dezvoltare:** v2.0 cu UI modern

@@ -8,7 +8,7 @@
 
 ---
 
-## 📚 Documentație Completă (31 Pagini)
+## 📚 Documentație Completă (32 Pagini)
 
 ### 🚀 Inceput (Orientare):
 1. **[Ce este TestLink](Ce-este-TestLink)** - Overview, istoric, cazuri de utilizare
@@ -62,6 +62,7 @@
 29. **[REST API Testing](REST-API-Testing)** - API testing guide
 30. **[System Information & Diagnostics](System-Information-Diagnostics)** - System info, logs, troubleshooting
 31. **[CHANGELOG 2.0.1](CHANGELOG-2.0.1)** - What was implemented in TestLink 2.0.1 (Refs #1424)
+32. **[Prima Bug din Istorie](Prima-Bug-Istorica)** - 9 septembrie 1947: fluturele din Harvard Mark II, originea cuvântului *bug* și a debugging-ului (Refs #1288)
 
 ---
 
@@ -114,6 +115,7 @@
 | i18n / Localizare | ✅ | i18n — Localizare |
 | Pluginuri | ✅ | Pluginuri |
 | Best Practices | ✅ | Bune Practici |
+| Istoric / Originele termenului *bug* | ✅ | Prima Bug din Istorie |
 
 ---
 
