@@ -79,7 +79,9 @@ the legacy `login-model-marcobiedermann.tpl` block that rendered `{$labels.demo_
 | Trigger | `GET /api/auth/config` → `"demoMode": true` (`api/auth/index.php`, `config_get('demoMode')`) |
 | Element | `#demoUsageBox` in `gui/templates/auth/login.html`, class `alert-box alert-demo` |
 | Position | After the error/info notes, before the login fields (legacy order: note → demo banner → form) |
-| Content | 4 lines — DEMO/RESPECT warning, re-install notice, data-deletion notice, "support our work" |
+| Content | 4 lines - DEMO/RESPECT warning, re-install notice, data-deletion notice, "support our work" |
+| Reveal | `#revealDemoNotice()` waits for the locale bundle to settle (no English flash, no layout shift); if the bundle is unreachable or stalls past 1.5 s it strips `data-i18n-html` and shows the inline English fallback - the banner is never silently dropped and the bare key `auth.demoUsage` never reaches the screen |
+| A11y | `role="status" aria-live="polite"` so the post-load reveal is announced; decorative icon `aria-hidden`; `#14524e` on `#e2f7f5` = 8.04:1 (WCAG AAA) |
 | Styling | Teal `#e2f7f5` with a 4 px `#4ECDC4` left border; the 4th line is bold |
 | i18n key | `auth.demoUsage`, translated in **all 10** bundles, injected with `data-i18n-html` so the legacy `<br>` / `<b>` markup survives |
 
