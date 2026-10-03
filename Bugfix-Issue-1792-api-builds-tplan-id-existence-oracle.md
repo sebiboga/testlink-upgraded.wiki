@@ -32,9 +32,9 @@ else.
 Two traps, both of which produce a **false negative** (the bug looks absent):
 
 - **The endpoint is path-routed, not `?action=`-routed.** `$segments = explode('/', $path)`
-  (`api/builds/index.php:63`). The issue body's repro commands (`?action=delete`, …) do not
+  (`api/builds/index.php:64` post-patch, `:49` pre-patch). The issue body's repro commands (`?action=delete`, …) do not
   reach these handlers at all.
-- **The body is JSON.** `getBody()` = `json_decode(file_get_contents('php://input'))` (`:52`).
+- **The body is JSON.** `getBody()` = `json_decode(file_get_contents('php://input'))` (`:52` pre-patch, `:67` post-patch).
   Posting `tplan_id=…&name=…` as form data answers a uniform
   `400 {"message":"Invalid test plan id"}` for **every** id.
 - Login is `POST /login.php` with **`tl_login` / `tl_password`**
@@ -55,7 +55,7 @@ if (!canManage($user, $db, $ctx['tproject_id'])) {
 
 `resolveTplan()` necessarily runs before the permission check, and `canManage()` is only
 reached for plans that exist — so the split **is** the status code. `assertBuildInTplan()`
-(`:169`) carried the same inversion, which is why the build-addressed mutations
+(`:118` pre-patch, `:191` post-patch) carried the same inversion, which is why the build-addressed mutations
 (`PUT /{id}`, `POST /{id}/flags`, `DELETE /{id}`) leaked too.
 
 **Contrast with the clean sibling.** `api/plans/index.php:127-131` takes `tproject_id` **from
@@ -112,12 +112,48 @@ shared helper solves).
 
 ## Impact on the UI
 
-No new user-visible string and **no new i18n key**: every message is one this endpoint already
-emitted on its 404 path. `gui/templates/plans/buildEdit.html:314-315` already branches
-`403 → no-rights` / `404 → build-not-found` and keys its not-found state off
-`error_code: build_not_found`, so the modal shows its existing "not found" state for an
-unentitled caller and is unchanged for an entitled one. `buildsView.html:255` still maps
-`Insufficient rights` for the `tplan_id=0` list, which keeps its 403.
+No **new** i18n key is needed — every message is one this endpoint already emitted on its 404
+path, and all the keys referenced below already exist in **all ten** locale bundles. But the
+fix is *not* invisible to the client, and the first version of this document claimed
+otherwise; that claim was wrong and is corrected here.
+
+Code review caught two real defects in the client half:
+
+- **`buildEdit.html:193` mapped the wrong string.** `errText()` looked up `'Invalid test plan
+  id'` (lower-case `test`, lower-case `id`) while the server emits `'Invalid Test Plan ID'`.
+  Case-sensitive key lookup, so the entry never fired: `buildEdit.html:268` (the old 403 →
+  `common.forbidden` + `bedit.noRight` card) became unreachable and the modal fell back to
+  rendering the **raw English machine string** with code `http_404`, and so did `save()` →
+  `fail()` at `:461` on `POST /`. Corrected to the exact server string (the old spelling is
+  kept as a second key so no other caller of it can regress).
+- **`buildsView.html:255` had no mapping for `'Build not found'` at all**, so `setFlag`,
+  `saveBuild` and `doDelete` rendered raw English where they had rendered localized
+  `common.forbidden` before. `'Build not found': 'bedit.msg.buildNotFound'` added.
+
+Net effect on an unentitled caller: the localized "no rights" card is replaced by the localized
+"not found" state on the two plan-addressed legs — deliberate, since a page that says "you may
+not manage this" has just confirmed the plan exists. On `GET /{id}` the not-found state was
+already reachable (`buildEdit.html:314-315` keys off `error_code: build_not_found`), so that
+route is unchanged. `buildsView.html:255` still maps `Insufficient rights`, which the
+`tplan_id=0` list keeps using.
+
+### Residual risk (stated, not papered over)
+
+- **A third body existed on the build axis, one level down.** `resolveBuild()` answered
+  `404 "Invalid Test Project ID"` when `build.testproject_id` pointed at a project node that no
+  longer resolved — distinguishable from an absent build's `404 "Build not found"`, i.e. the
+  same oracle one level deeper. It now fails through the caller's family
+  (`resolveBuild(&$db,$b,'plan'|'build')`).
+  **Honest caveat:** I could **not** demonstrate this branch was *reachable* pre-patch — every
+  `GET` route 404s on the build lookup first, and the mutating routes are stopped earlier by
+  the same-origin guard. So it is defence-in-depth that removes a distinct string from the
+  code, not a proven live leak, and the new suite section 2b is deliberately labelled
+  **invariant-preserving**: it asserts the post-fix property and passes both pre- and
+  post-fix, so it must not be counted as discriminating evidence.
+- **A timing side channel survives.** An absent id short-circuits after one lookup, a present
+  one continues into `canManage()`. Status and body are now identical, but existence remains
+  measurable in response time. Not fixed here; it needs constant-work refusal, which is a
+  larger change than this bug warrants.
 
 ## Verification
 
@@ -132,10 +168,12 @@ unentitled caller and is unchanged for an entitled one. `buildsView.html:255` st
 | 7 | Every *positive* `tplan_id` collapses onto one answer for a no-rights caller | **PASS** |
 | 8 | Browser (chrome-devtools MCP): screen renders, API calls from the page's origin | **PASS** — 0 console errors |
 | 9 | Event Viewer `log_level IN (1,2)` before/after | **PASS** — 0 new ERROR/WARNING |
-| 10 | Suite detects the defect | **PASS** — 22 of its 67 assertions fail without the patch |
+| 10 | Suite detects the defect | **PASS** — 22 of its 69 assertions fail against the pre-patch file |
+| 11 | `resolveBuild()` emits no third 404 body (review finding) | **PASS** — dangling-owner build answers exactly like an absent one (2b; non-discriminating, see residual risk) |
+| 12 | Client maps the new answers to existing i18n keys (review finding) | **PASS** — `buildEdit.html` key corrected to the exact server string, `buildsView.html` mapping added; all keys present in 10/10 bundles |
 
-`php tmp/verify_1792.php` → **67 passed, 0 failed**; with the fix stashed → **45 passed,
-22 failed**. `php -l` clean. Regression suite: `## Regression — Issue #1792` in
+`php tmp/verify_1792.php` → **69 passed, 0 failed**; against the pre-patch file
+(`git show c8da709a7^:api/builds/index.php`) → **47 passed, 22 failed**. `php -l` clean. Regression suite: `## Regression — Issue #1792` in
 `tmp/TLU_Test_Cases.md`.
 
 ![Builds & Releases for an entitled admin after the fix](1792-builds-opaque.png)
@@ -144,8 +182,9 @@ unentitled caller and is unchanged for an entitled one. `buildsView.html:255` st
 
 | file | change |
 |---|---|
-| `api/builds/index.php` | `outPlanNotFound()`, `outBuildNotFound()`, `resolveTplanGated()`; all 7 handlers rewired; `resolveTplan()` + `assertBuildInTplan()` use the helpers; header docblock and the misleading `:115` comment rewritten (net −463 bytes) |
+| `api/builds/index.php` | `outPlanNotFound()`, `outBuildNotFound()`, `resolveTplanGated()`; all 7 handlers rewired; `resolveTplan()` + `assertBuildInTplan()` use the helpers; header docblock and the misleading `:115` comment rewritten |
+| `gui/templates/plans/buildEdit.html` | `errText()` key corrected to the exact server string `Invalid Test Plan ID` (see "Impact on the UI") |
 | `tmp/fixtures_1792.php` | isolated project/plan/build + `role_id = 3` user, self-validating, idempotent |
-| `tmp/verify_1792.php` | 67-assertion regression harness (fails 22 without the patch) |
+| `tmp/verify_1792.php` | 69-assertion regression harness (fails 22 against the pre-patch file) |
 | `tmp/TLU_Test_Cases.md` | `## Regression — Issue #1792` suite, sections A–G |
 | `CHANGELOG` | `[KEY BUGFIX - SECURITY] - #1792` |
