@@ -73,6 +73,59 @@ for the fragment branch, because the legacy call sites assign the answer into
 `innerHTML` (`URL/Referer` are validated authoritatively and the `X-Requested-With`
 hint never overrides a foreign `Origin`, issue #1679).
 
+### Follow-up: the BFF's own fragment route had no such gate (#1808)
+
+Investigating the above re-opened the security question, and the requirement turned out to be
+attached to only **one of the two** entry points that emit the identical fragment.
+
+`api/execnotesreadonly/index.php` exposes `?action=fragment` as a first-class public route — it is
+documented in the file's own header and is the whole reason the shim exists. But the same-origin
+check lived only inside `lib/execute/getExecNotes.php`, so the same request against the BFF's own
+route answered **200 + the notes**:
+
+| Request (as `admin`) | `lib/execute/getExecNotes.php?readonly=1&exec_id=1` | `api/execnotesreadonly/index.php?action=fragment&exec_id=1` |
+|---|---|---|
+| `Origin: http://evil.example` | `403 cross_origin` | **200 + the note** |
+| no `Origin` at all | `403 cross_origin` | **200 + the note** |
+
+**Root cause.** `bffSameOriginGuard()` (`api/_guard.php:102-106`) starts with
+
+```php
+if ($method === 'GET' || $method === 'HEAD' || $method === 'OPTIONS') { return; }
+```
+
+It is a **write-verb CSRF guard**, keyed on the verb rather than on the response shape. On this
+endpoint `enro_require_safe_verb()` has already narrowed the verb set to `GET|HEAD`, so the call at
+`api/execnotesreadonly/index.php:52` always returned on its first statement — it was structurally
+unreachable. The protection therefore depended on which URL a caller happened to use, one rename
+away from being gone.
+
+**Fix.** `enro_require_same_origin_fragment()` in the BFF, scoped to `action=fragment` only, with
+the same semantics the shim already used — a present `Origin`/`Referer` is authoritative
+(unparseable → `403 unparseable_origin`, foreign → `403 cross_origin`, and the
+`X-Requested-With` hint never overrides it, issue #1679); neither header → the XRW fallback that a
+same-origin `$.ajax` sends; otherwise `403`. It runs **before** the user row is resolved and before
+`bffEnforceSession()`, so a foreign caller learns nothing and cannot keep a stale session alive.
+
+`action=view` is deliberately **not** gated: it is JSON, its only caller is the same-origin
+`$.getJSON` at `execNotesReadonly.html:169`, and the endpoint sends no
+`Access-Control-Allow-Origin`, so it is already unreadable cross-origin. Gating it would have meant
+editing a guard shared by 100+ BFF endpoints.
+
+**Scope, stated honestly.** The fragment body is `htmlspecialchars`-escaped and no CORS header is
+sent, so the pre-fix 200 was **not** a readable cross-origin disclosure and nothing executed with it
+— the invariant was broken, not the confidentiality of that one route. What changed is that the
+`innerHTML`-sink requirement now holds regardless of which of the two URLs a caller uses.
+
+**Verified** — the 8-case origin matrix passes 8/8, and all 15 status codes of the pre-existing
+rights / id-validation / no-session / POST / 302 probes are unchanged (captured before and after the
+change and diffed programmatically). In headless Chrome the stored
+`<img src=x onerror=alert(1)>` + `<script>` payload arrives as **one text node with 0 injected
+elements** and no console errors. The `events` table gained no Error/Warning row — a refused read is
+logged `AUDIT` on purpose, so ordinary denials never pollute the Event Viewer. Suite
+`Issue #1808` in `tmp/TLU_Test_Cases.md`.
+
+
 The shim `require`s the BFF **in-process** rather than proxying it over HTTP: the
 fragment must keep the same session cookie, status codes and body, and a nested
 self-request is not available (the dev server is single-threaded, so it deadlocks
