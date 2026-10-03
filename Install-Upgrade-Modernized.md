@@ -175,14 +175,19 @@ buttons and the migration notice said nothing about the forum.
 * `api/install/index.php` serves `'forum' => 'http://forum.testlink.org'` in the `links`
   payload — the URL lives server-side, the front-end never hardcodes it.
 * `renderActions()` appends a 5th action button **Forum** (`fa-comments`,
-  `.action-btn blue`) after CHANGELOG, mirroring legacy `:49-50`. Guarded by
-  `if (r.links && r.links.forum)`, so a payload from an older BFF degrades to the previous
-  four buttons instead of a dead link.
+  `.action-btn blue`) after CHANGELOG, mirroring legacy `:49-50`. Rendered only when
+  `links.forum` is a well-formed `http(s)` URL (regex allow-list, same defensive pattern as
+  `renderVideos()`), so an older BFF payload or a malformed value degrades to the previous four
+  buttons instead of a dead or `javascript:` link.
 * `renderForumNotice()` writes the forum sentence into `#upgradeForum` **inside the upgrade
   panel** — shown exactly when a schema migration is pending, the modern equivalent of the
   legacy `:45` notice sentence, and hidden again when the schema is up to date.
-* Both anchors are built with jQuery `.attr()` (no concatenated HTML), carry
-  `target="_blank" rel="noopener noreferrer"` and expose the URL as `title`.
+* Both anchors are built with jQuery `.attr()` (no concatenated HTML), restricted to `http(s)`
+  by that allow-list, carry `target="_blank" rel="noopener noreferrer"` and expose the URL as
+  `title`. The notice is cleared again when the schema returns to OK (no stale markup).
+* The rendered notice reads `Forum (TestLink 1.9.4 and greater - news, changes, etc.)` — the
+  hint deliberately does not repeat the label, matching legacy `:45` where the anchor and the
+  parenthetical were two different things.
 * i18n: `install.forum` and `install.forumHint` in all 10 bundles (`+2` lines each).
 
 ### 8.3 Files
@@ -195,7 +200,9 @@ buttons and the migration notice said nothing about the forum.
 
 ### 8.4 Regression suite
 
-See `tmp/TLU_Test_Cases.md` — **Task — Issue #1285** (9 cases, all PASS): button rendered,
-href/target/rel, `links.forum` in the BFF payload, forum sentence inside the upgrade panel
-(hidden again when the schema is OK), localisation in ro/ja/en, 10-bundle key completeness,
+See `tmp/TLU_Test_Cases.md` — **Task — Issue #1285** (9 cases + a 7-case post-review
+hardening addendum, all PASS): button rendered, href/target/rel, `links.forum` in the BFF
+payload, forum sentence inside the upgrade panel (hidden again when the schema is OK),
+localisation in ro/ja/en, 10-bundle key completeness, attribute-injection and
+`javascript:`-URL probes rejected by the allow-list, stale-notice cleanup,
 `node --check` / `php -l` / console / Event Viewer clean.
