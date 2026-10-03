@@ -2,6 +2,8 @@
 
 > TestLink 2.0.1 modernization — issue [1551](https://github.com/sebiboga/testlink-upgraded/issues/1551).
 
+> **Update ([#1807](https://github.com/sebiboga/testlink-upgraded/issues/1807), bug [#1808](https://github.com/sebiboga/testlink-upgraded/issues/1808))** — the read-only half of this pair was NOT covered by #1551 and has since been modernized separately: `lib/execute/getExecNotes.php` authorized nothing but a session (no right, no ownership), so any authenticated user — role 3 `<no rights>` included — could read the notes of any execution on any test project by enumerating `?exec_id=`, and it rendered the stored RichEdit blob through the web editor. It is now [the read-only viewer `execNotesReadonly`](./Execution-Notes-readonly-execNotesReadonly-Modernized.md), backed by `api/execnotesreadonly/index.php`, and this editable screen is the "Open editable notes" target it links to.
+
 The legacy two-screen Execution Notes flow — `lib/execute/execNotes.php` (edit) and `lib/execute/getExecNotes.php` (readonly view) — is modernized as a single standalone Dashio screen backed by a REST BFF (`gui/templates/execute/execNotes.html` + `api/execnotes/index.php`).
 
 ## Background
