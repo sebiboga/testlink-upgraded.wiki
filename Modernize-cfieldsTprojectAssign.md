@@ -94,3 +94,75 @@ every case measures the resulting state: `checked`, `indeterminate`, the `(n)` s
 ![cfieldsTprojectAssign - initial render](1816_cfieldstprojectassign.png)
 
 ![cfieldsTprojectAssign - after assigning two custom fields](1816_cfieldstprojectassign_after_assign.png)
+
+---
+
+## #1821 — addendum: "Check / uncheck all" · why the call was *removed*, not relocated
+
+The bug row above and commits `0df8f57f7` → `d9969d57a` were left without a regression suite, a
+`docs/` page or a verification trail, and the issue stayed open. This addendum closes that gap.
+
+### Correction to the earlier diagnosis
+
+An intermediate comment claimed `invalidateSearch()` exists on the **Row API instance** in 1.13.7
+and that only the receiver had been wrong. **Measured live, that is not the case** — it is
+`undefined` there too, so all three obvious wrappers throw:
+
+```
+jQuery.fn.dataTable.version                       = "1.13.7"
+typeof dtLinked.row(0).invalidateSearch           = "undefined"   <- Row API
+typeof dtLinked.rows().invalidateSearch           = "undefined"   <- rows() collection
+dtLinked.rows().every(r => r.invalidateSearch())  -> TypeError: r.invalidateSearch is not a function
+dtLinked.rows().toArray()[0].invalidateSearch()  -> TypeError: ...toArray(...)[0].invalidateSearch is not a function
+```
+
+`invalidateSearch()` was removed in **DataTables 1.11**, superseded by the generic
+`row.invalidate('search')`. The screen bundles 1.13.7, so the method is gone from the whole API.
+That is why the fix **deletes** the statement instead of relocating it — a third relocation
+attempt would have failed the same way.
+
+### Why deletion is also the *correct* fix, not just the working one
+
+`invalidateSearch()` invalidates DataTables' cached search index for a row whose **data**
+changed. Ticking a checkbox changes no column data, so the call was cargo-culted: even on a
+DataTables version that still had it, it would have been a no-op. Deleting it therefore costs
+nothing — verified by forcing a redraw after a check-all:
+
+| Step | linked | available | `btnUnassign` | `btnAssign` |
+|---|---|---|---|---|
+| initial | 2 rows, 0 checked | 2 rows, 0 checked | disabled | disabled |
+| **Check all** | **2 checked** | **2 checked** | **enabled** — `Unassign (2)` | **enabled** — `Assign (2)` |
+| **Uncheck all** | 0 checked | 0 checked | disabled | disabled |
+| after sort redraw (`dtLinked.order([[1,'asc']]).draw(false)`) | 2 checked | — | enabled | — |
+
+Selection survives the redraw, so nothing is lost. Console after the fix: **no errors, no
+warnings**. End-to-end, check-all on Available → `Assign (2)` → click moves the fields to the
+linked table (badges `2`→`4` and `2`→`0`, empty state *"Every custom field is already assigned
+to this test project."*) with the toast `3 custom field(s) assigned.`
+
+`gui/templates/cfields/cfieldsTprojectAssign.html:358-366` now carries a comment recording the
+DataTables-version finding so the call is not re-introduced. Blast radius: `grep -rn
+"invalidateSearch" gui/templates/` → **no matches**; the call existed only here, affecting
+exactly the two master checkboxes (lines 249 and 298). No PHP change was needed.
+
+### Regression suite
+
+`tmp/TLU_Test_Cases.md` → `## Regression — Issue #1821`, TC-1821-01 … TC-1821-12, **12/12 PASS**.
+`TLU_REQUIRE_SUITE="Issue #1821" bash ai/verify_test_suites.sh` → 7 PASS / 0 FAIL, 74 → 75 suites,
+none lost.
+
+Fixture `tmp/fixtures_1821.php` — tproject `CFA 1821` with 2 linked + 2 available custom fields
+(the freshly imported DB has **no** test projects at all, so a fixture is mandatory before the
+master checkbox has any row to act on).
+
+> **Fixture gotcha:** `cfield_mgr::link_to_testproject($tproject_id, $cfield_ids)`
+> (`lib/functions/cfield_mgr.class.php:1064`) takes the **project id first**. Passing the field id
+> first silently links the wrong field and raises
+> `E_WARNING Trying to access array offset on null - … cfield_mgr.class.php - Line 1085`
+> (line 1085 does `$cf[$field_id]['name']` on a missing key). That warning is a badly-called-fixture
+> artefact, **not** a product defect: the screen's own Assign button performs the same assignment
+> through the BFF and logs level-16 INFO only.
+
+Docs mirror: `docs/Bugfix-Issue-1821-cfieldsTprojectAssign-CheckUncheckAll.md`.
+
+![cfieldsTprojectAssign - Check/uncheck all ticks every row, counter and buttons follow](issue-1821-checkuncheckall.png)
