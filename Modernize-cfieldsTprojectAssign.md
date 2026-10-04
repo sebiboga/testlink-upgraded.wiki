@@ -135,7 +135,10 @@ dtLinked.rows().toArray()[0].invalidateSearch()  -> TypeError: ...toArray(...)[0
 ```
 
 `invalidateSearch()` was removed in **DataTables 1.11**, superseded by the generic
-`row.invalidate('search')`. The screen bundles 1.13.7, so the method is gone from the whole API.
+`row.invalidate('search')`. This screen loads **1.13.7 from the CDN**
+(`cfieldsTprojectAssign.html:106` → `cdn.datatables.net/1.13.7/…`) — *not* the 1.9.4 file vendored
+in `gui/templates/dashio/lib/advanced-datatable/`, which it does not use; the live page confirms it
+with `jQuery.fn.dataTable.version === "1.13.7"`. So the method is gone from the whole API.
 That is why the fix **deletes** the statement instead of relocating it — a third relocation
 attempt would have failed the same way.
 
@@ -159,9 +162,10 @@ linked table (badges `2`→`4` and `2`→`0`, empty state *"Every custom field i
 to this test project."*) with the toast `3 custom field(s) assigned.`
 
 `gui/templates/cfields/cfieldsTprojectAssign.html:358-366` now carries a comment recording the
-DataTables-version finding so the call is not re-introduced. Blast radius: `grep -rn
-"invalidateSearch" gui/templates/` → **no matches**; the call existed only here, affecting
-exactly the two master checkboxes (lines 249 and 298). No PHP change was needed.
+DataTables-version finding so the call is not re-introduced. Blast radius: the only remaining hit of
+`invalidateSearch` under `gui/templates/` is the explanatory comment quoted in the source — **no
+executable call is left anywhere in the tree**. It existed only here, affecting exactly the two
+master checkboxes (lines 249 and 298). No PHP change was needed.
 
 ### Regression suite
 
