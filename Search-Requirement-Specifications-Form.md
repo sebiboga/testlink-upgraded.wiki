@@ -113,7 +113,7 @@ Neither shim holds state or runs a legacy code path.
 
 ## i18n
 
-51 new keys (`rssf.*` + `footers.reqSpecSearchForm`), translated in **all 10**
+50 new keys (49 `rssf.*` + `footers.reqSpecSearchForm`), translated in **all 10**
 bundles (en, ro, de, es, fr, it, ja, pt, ru, zh). The prefix is `rssf.*` and **not**
 `rsf.*` — Reorder Requirements already owns the latter.
 
