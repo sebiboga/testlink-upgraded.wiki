@@ -9,6 +9,12 @@ as legacy menu visibility); the entry is hidden otherwise and both routes
 return HTTP 403.
 **Replaces:** legacy form `lib/requirements/reqSpecSearchForm.php` +
 results grid from `lib/requirements/reqSpecSearch.php` (ExtJS table).
+**Update (#1825):** both legacy controllers are now **retired session-guarded
+shims** (302 to the modern screen, 405 for a write verb, 405 JSON for an XHR) and the
+criteria page itself is modern too — see
+[Search Requirement Specifications — Criteria Form](Search-Requirement-Specifications-Form.md).
+This screen honours `?auto_search=1` (run the search on arrival) and offers a
+**Criteria form** button that hands the criteria on screen back to that page.
 
 ![Search form](search-reqspec-form.png)
 
