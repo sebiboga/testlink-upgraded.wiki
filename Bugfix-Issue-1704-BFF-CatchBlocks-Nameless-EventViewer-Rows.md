@@ -92,15 +92,16 @@ api/*/index.php)`) shows **2** file-scope sites and 7 more inside functions:
 
 | site | actual scope | what the old row contained |
 |---|---|---|
+<!-- pre-fix rows are listed WITHOUT the trailing message; `__METHOD__` in a *global* function is just the function name (no `::`), because there is no enclosing class -->
 | `api/codetracker/index.php:472` | **file top level** (`POST /test_github`) | `""` — nameless |
 | `api/codetracker/index.php:552` | **file top level** (`POST /{id}/test_connection`) | `""` — nameless |
-| `api/codetracker/index.php:428` | `githubInterfaceFor()` | `::githubInterfaceFor` |
-| `api/scriptedit/index.php:123` | `linkedTracker()` | `::linkedTracker` |
-| `api/tcscripts/index.php:119` | `linkedTracker()` | `::linkedTracker` |
-| `api/testcases/index.php:114` | `tcViewCodeTracker()` | `::tcViewCodeTracker` |
-| `api/testcases/index.php:142` | `tcViewScripts()` | `::tcViewScripts` |
-| `api/testcases/index.php:298` | `tcVersionRelations()` | `::tcVersionRelations` |
-| `api/testcases/index.php:417` | `tcViewCtsUrl()` | `::tcViewCtsUrl` |
+| `api/codetracker/index.php:428` | `githubInterfaceFor()` | `githubInterfaceFor` |
+| `api/scriptedit/index.php:123` | `linkedTracker()` | `linkedTracker` |
+| `api/tcscripts/index.php:119` | `linkedTracker()` | `linkedTracker` |
+| `api/testcases/index.php:114` | `tcViewCodeTracker()` | `tcViewCodeTracker` |
+| `api/testcases/index.php:142` | `tcViewScripts()` | `tcViewScripts` |
+| `api/testcases/index.php:298` | `tcVersionRelations()` | `tcVersionRelations` |
+| `api/testcases/index.php:417` | `tcViewCtsUrl()` | `tcViewCtsUrl` |
 
 The 4 `api/testcases/index.php` sites were **not** in the issue body (same defect, same
 missing file attribution). The 58 `tLog(__METHOD__ …)` hits under `lib/**` are inside
@@ -131,7 +132,8 @@ Rejected alternatives:
   restructuring of a 600-line router for a log string (same argument rejected in #1701).
 
 The pre-existing `tcversion <id>` context on the `tcVersionRelations` site is preserved
-after the new prefix, so no information was lost.
+after the new prefix (`…::tcVersionRelations :: tcversion 5: <msg>`), so no information was
+lost and the documented `… :: <message>` contract holds for all 9 sites.
 
 ## Verification (measured 2026-10-05)
 
