@@ -144,6 +144,20 @@ fails `php -l`.
 
 ## Related, not fixed here
 
+[> **Correction (2026-10-05, during the #1840 fix).** The paragraph below
+> attributes the English `Test Strategy` / `Documentation` ASIDE entries to the 26
+> missing `gui/templates/i18n/fr.json` keys. That attribution is **wrong** and was
+> disproved by measurement: the ASIDE is rendered by `lang_get()` from
+> `locale/fr_FR/strings.txt`, which lacks **89** `$TLS_*` keys (including
+> `title_test_strategy` and the whole `href_test_strategy_*` family), whereas the
+> `fr.json` gap only ever leaked the **raw dotted key** (`role.noRights`) on the
+> Roles / Req. Monitor Overview screens. The screenshot's English ASIDE entries come
+> from the *server-side* `strings.txt` gap — tracked as
+> [#1843](https://github.com/sebiboga/testlink-upgraded/issues/1843), and unrelated
+> to this page's server-side parse error. The original text is kept below unedited
+> for the audit trail; see
+> [Bugfix-Issue-1840-fr-json-Missing-26-en-Keys](Bugfix-Issue-1840-fr-json-Missing-26-en-Keys.md).
+
 [#1840](https://github.com/sebiboga/testlink-upgraded/issues/1840) —
 `gui/templates/i18n/fr.json` is missing 26 of the 6716 `en.json` keys, so a few
 menu entries (`Test Strategy`, `Documentation`, visible in the screenshot above)
