@@ -244,3 +244,22 @@ with `git diff --numstat HEAD~1 HEAD`.
 No application code, API endpoint, template, locale bundle or DB schema was
 touched, so no Event Viewer / `events` entry can be produced by this change
 (verified: `SELECT COUNT(*) FROM events;` → `0`).
+---
+
+## Update — the blind spot was still open, and cost 87 suites ([#1849](https://github.com/sebiboga/testlink-upgraded/issues/1849))
+
+The merge-base gate described above proves *"nothing was lost **since the merge-base**"*.
+It says nothing about a loss an **ancestor commit** already made: once
+`136fc4426` ("testcases: append suite for #1089") landed as a `+12 / -6332`
+**replacement** of `tmp/TLU_Test_Cases.md`, the merge-base carried the damage and
+the gate reported `6 PASS / 0 FAIL / EXIT=0` on a file that had lost **87 of its
+88 suites**.
+
+`ai/verify_test_suites.sh` therefore gained a **check 3** — *"no suite lost vs the
+pre-image of the newest destructive commit in history"* — which anchors the
+baseline to a commit that **replaced** the file instead of to a baseline that
+moves with the default branch. The same input that used to pass now fails with the
+87 lost headings named and the `git show <sha>^:tmp/TLU_Test_Cases.md >> …`
+recovery command. The 87 suites were also restored.
+
+Full write-up: [Bugfix-Issue-1849-Test-Suite-Clobber-87-Suites](Bugfix-Issue-1849-Test-Suite-Clobber-87-Suites).
