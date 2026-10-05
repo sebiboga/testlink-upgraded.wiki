@@ -93,8 +93,13 @@ gap through — worth remembering when reading i18n commit titles.
     and siblings
 * **Same 26 keys, same origin: `de.json`, `es.json`, `it.json`.**
   `set(missing(de)) == set(missing(fr)) == set(missing(es)) == set(missing(it))`
-  measured `True`. Not fixed here — tracked with #1844.
-* **Different gaps elsewhere**: `ja`/`pt`/`ru` 20 each, `ro` 6, `zh` 40.
+  measured `True`.
+  **RESOLVED — #1844** (branch `task/issue-1844`, commit `c0f874cad`): all 10 bundles
+  backfilled to 6781 keys and the new blocking gate `ai/verify_i18n_coverage.sh` now
+  makes this class impossible to merge silently. See
+  [Bugfix — Issue #1844](Bugfix-Issue-1844-i18n-Coverage-Gate-and-Backfill.md).
+* **Different gaps elsewhere**: `ja`/`pt`/`ru` 20 each, `ro` 6, `zh` 40 — also
+  **RESOLVED in #1844**.
 
 ## The fix
 
