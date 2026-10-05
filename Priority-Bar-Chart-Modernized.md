@@ -2,9 +2,11 @@
 
 Modernization of the **Priority Bar Chart** report
 (`lib/results/priorityBarChart.php`) — GitHub issue
-[#1845](https://github.com/sebiboga/testlink-upgraded/issues/1845); the fatal
-found in the first BFF commit is
-[#1846](https://github.com/sebiboga/testlink-upgraded/issues/1846).
+[#1845](https://github.com/sebiboga/testlink-upgraded/issues/1845); the three
+defects found while building and reviewing it are
+[#1846](https://github.com/sebiboga/testlink-upgraded/issues/1846),
+[#1847](https://github.com/sebiboga/testlink-upgraded/issues/1847) and
+[#1848](https://github.com/sebiboga/testlink-upgraded/issues/1848).
 
 With every ASIDE entry already pointing at a modern screen, this report was
 picked by the sweep as the smallest coherent legacy slice that still had **no
@@ -135,9 +137,24 @@ mentions left in the repo are explanatory comments.
 subtitle, legend, the progress text, all eight table headers and the footer
 translate and no raw dotted key ever reaches the DOM.
 
-## 8. Tests
+## 8. Bugs found while building and reviewing it
 
-Suite **1845** in `tmp/TLU_Test_Cases.md` — **68/68 PASS**
+| # | Defect | Symptom | Fix |
+| --- | --- | --- | --- |
+| **#1846** | `fetchFirstRowSingleColumn()` called with 1 argument instead of 2 in the first BFF commit | **every** request answered HTTP 500 with an empty body | `get_recordset()` + `(int) $rs[0]['n']` |
+| **#1847** | `bar()` composed its label key from the CSS class → `pbc.seriesNot_run`, a key that exists in no bundle | the grey segment's tooltip showed the **raw dotted key** (`TLi18n.t()` has no fallback — the #1840 class); invisible in the a11y snapshot | the four series are declared in one `SERIES` map |
+| **#1848** | the unknown-failure branch fed the **server message** to `TLi18n.t()`, leaving `pbc.serverErrorBody` dead | a 500 printed an English server string inside a localized card | localized sentence + escaped raw detail + `http_<status>` fallback, `{status}` interpolated |
+
+The **mandatory code review** added 6 findings on top: the
+order-of-operations comment contradicted the code *and* the `tproject_id`
+assertion ran before the rights check (an IDOR probe — now the `api/tcsummary`
+order), `platform_id = 0` counted as a real platform, a redundant
+`GROUP BY`/`COUNT(*)` in the latest-result query, a duplicated version map, and
+unquoted CSV cells. All fixed.
+
+## 9. Tests
+
+Suite **1845** in `tmp/TLU_Test_Cases.md` — **71/71 PASS**
 (`python3 tmp/suite_1845.py`, exit 0) plus 9 browser cases:
 
 * auth: admin 200, anonymous 401, a **real role-3 login** 403 (also with a
