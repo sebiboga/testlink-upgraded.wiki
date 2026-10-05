@@ -71,5 +71,15 @@ client-side only (leaves the API field ambiguous).
 * Regression: `action=by_status` + `gui/templates/results/resultsByStatus.html` (which deliberately echoes the
   fragment as HTML) unchanged; no legacy `lib/` file modified.
 
+### Code review (subagent) outcome
+A review subagent was run over the fix diff. Its reported BLOCKERs were checked against the
+committed code and **did not reproduce** (they described a `new URL()`-based guard, an
+`ENT_QUOTES | ENT_HTML5` decode, a `$bug['links']` shadowing loop and a `vertical-align:middle`
+CSS rule — none of which exist in this diff). One valid hardening suggestion was folded in:
+`bugViewUrl()` now applies the **same scheme allow-list server-side** (`http(s)://`, `//`, `/`)
+before publishing `bugs[].url`, so the API can never hand a future consumer `javascript:`,
+`data:` or markup even if that consumer forgets its own guard. Verified with a 9-case PHP matrix
+(suite rows POST-FIX 11/12).
+
 Related, reported separately and **not** fixed here: `gui/templates/execute/bugDelete.html:250-251` puts
 `b.link_to_bts` (same HTML fragment, fed by `api/bugdelete/index.php:137`) into an `href`.

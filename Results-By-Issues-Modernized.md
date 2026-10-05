@@ -248,4 +248,10 @@ Suite `## Regression — Issue #1837` in `tmp/TLU_Test_Cases.md`; fixture `php t
 resolved/open styling kept, `bugs[].link` unchanged, 11 client + 7 PHP guard cases, console and Event
 Viewer clean, sibling `resultsByStatus` (which deliberately echoes the fragment as HTML) unaffected.
 
+A code review subagent's BLOCKER findings were checked against the committed code and did not
+reproduce (they described an `ENT_HTML5` decode, a `new URL()` guard and a `$bug['links']`
+shadowing loop, none of which are in this diff). Its one valid suggestion was folded in:
+`bugViewUrl()` applies the same scheme allow-list server-side before publishing `bugs[].url`, so
+the API can never ship `javascript:`/`data:`/markup to a future consumer.
+
 Detail page: [`Bugfix-Issue-1837-resultsBugs-BugLink-Href.md`](Bugfix-Issue-1837-resultsBugs-BugLink-Href.md).
