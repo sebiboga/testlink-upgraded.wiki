@@ -152,6 +152,24 @@ Three decisions worth recording:
      data. That is the "architectural" branch of the rulebook; the data is the
      defect.
 
+### One string that only *looks* truncated
+
+`role.warningUsersWillBeReset` = `"Affected users will get role"` in `en.json`
+— no article, no role name. A code review flagged it as a truncated English
+sentence. It is **not**: it is a deliberate prefix, completed with the role name
+at `gui/templates/usermanagement/rolesView.html:593`
+
+```js
+$('#deleteResetNote').html(TLi18n.t('role.warningUsersWillBeReset')
+                          + ' <b>' + esc(r.replacementRole.name) + '</b>').show();
+```
+
+rendering *"Affected users will get role **Administrator**"*. The French mirrors
+that shape exactly — *"Les utilisateurs concernés recevront le rôle
+**Administrateur**"* — which is why the missing article is carried over rather
+than silently "corrected": adding a noun in the translation would put the role
+name on screen twice.
+
 ## Verification
 
 | # | Case | Measured |
