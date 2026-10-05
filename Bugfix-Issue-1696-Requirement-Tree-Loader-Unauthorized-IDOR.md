@@ -58,20 +58,21 @@ curl -s -c c1696.txt -X POST http://localhost:8082/api/auth/login \
 
 | hop | location (pre-fix) | what happens |
 |---|---|---|
-| 1 | `lib/ajax/getrequirementnodes.php:19-21` | `testlinkInitPage($db)` — the **one-argument** form: boots the page, checks the SESSION only. `grep -c "hasRight\|checkRights"` on the file → **0**. |
-| 2 | `:23-28` | `root_node` / `node` / `filter_node` are read straight out of the request. Nothing proves `$node` is a requirement node, and nothing ties `$node` back to `$root_node`. |
-| 3 | `:30` | `display_children()` runs **before** any decision about the caller's rights. |
-| 4 | `:32` | `echo json_encode($nodes)` — the payload leaves the process. |
+| 1 | `lib/ajax/getrequirementnodes.php:20-22` | `testlinkInitPage($db)` — the **one-argument** form: boots the page, checks the SESSION only. `grep -c "hasRight\|checkRights"` on the file → **0**. |
+| 2 | `:25-27` | `root_node` / `node` / `filter_node` are read straight out of the request. Nothing proves `$node` is a requirement node, and nothing ties `$node` back to `$root_node`. |
+| 3 | `:33` | `display_children()` runs **before** any decision about the caller's rights. |
+| 4 | `:34` | `echo json_encode($nodes)` — the payload leaves the process. |
 | 5 | `display_children()` SQL | `… WHERE NHA.parent_id = intval($parent)` **only**. Any `nodes_hierarchy.id` is a valid parent — no project scope, no node-type gate on the requested node. |
 | 6 | `case 'requirement_spec'` / `case 'requirement'` | the label is built as `"{$doc_id}:{$name}"` from `req_specs.doc_id` / `requirements.req_doc_id` and the whole row is handed to ExtJS — **the doc_id, the identifier that keys the requirement tracker, is disclosed before the name.** |
 
 ### Why it became reachable
 
 1.9.20 only ever reached the file through the `reqSpecListTree` frame, and that frame had already
-done its role check — the loader's own missing check was masked by the frame.
-`lib/requirements/reqSpecListTree.php` became a **302 shim to the modern screen in Refs #1695**,
-so the mask was removed while the loader was left in place. The endpoint became directly
-reachable. The defect itself is legacy 1.9.20 code, not a regression of this cycle.
+done its role check — so the loader's own missing check was masked *in normal use*. The endpoint
+was nevertheless directly reachable all along and has authorized nothing since 1.9.20: this is
+legacy code, not a regression of this cycle. **Refs #1695** removed even the indirect mask by
+turning `lib/requirements/reqSpecListTree.php` itself into a 302 shim to the modern screen, which
+is what made the hole obvious enough to report.
 
 ## Measured reproduction (pre-fix)
 
@@ -112,11 +113,28 @@ Layer by layer:
 ## Blast radius
 
 ```
-$ grep -rn "getrequirementnodes" --include='*.php' --include='*.tpl' --include='*.html' \
+$ grep -rn getrequirementnodes --include='*.php' --include='*.tpl' --include='*.html' \
       --include='*.js' --include='*.md' . | grep -v '^./tmp/' | wc -l
-25      # 1 live reference (tlRequirementFilterControl.class.php:272) + 24 comment/doc mentions
-$ grep -rn "new tlRequirementFilterControl" . | wc -l
-0       # the one live reference is UNREACHABLE dead code
+47      # 18 of those are in code (below), the rest are comments / docs / CHANGELOG history
+
+$ grep -rn getrequirementnodes --include='*.php' --include='*.tpl' --include='*.html' \
+      --include='*.js' . | grep -v '^./tmp/' | grep -v '^./lib/ajax/getrequirementnodes.php' \
+      | cut -d: -f1 | sort | uniq -c | sort -rn
+      4 ./api/reqspectreelist/index.php               (comments)
+      2 ./gui/templates/requirements/reqSpecMgmt.html (comments)
+      2 ./api/reqspec/index.php                      (comments)
+      1 ./lib/functions/tlRequirementFilterControl.class.php  <-- the ONLY URL constructor
+      1 ./lib/requirements/reqSpecListTree.php        (comment)
+      1 ./lib/functions/common.php                   (comment)
+      1 ./lib/ajax/requirements/getreqmonitors.php   (comment)
+      1 ./lib/ajax/gettprojectnodes.php              (comment)
+      1 ./lib/ajax/gettestcasesummary.php            (comment)
+      1 ./lib/ajax/getreqcoveragenodes.php           (comment)
+      1 ./api/tcprojecttree/index.php                (comment)
+      1 ./api/requirements/index.php                 (comment)
+
+$ grep -rn 'new tlRequirementFilterControl' --include='*.php' . | wc -l
+0       # the class is never instantiated -> tlRequirementFilterControl.class.php:272 is DEAD code
 ```
 
 * **Reachable by:** every authenticated user, any role, any project.
@@ -133,7 +151,7 @@ $ grep -rn "new tlRequirementFilterControl" . | wc -l
 ## The fix
 
 `lib/ajax/getrequirementnodes.php` is **retired in place as a non-mutating 302 shim** — the exact
-shape its two already-fixed siblings use (`gettprojectnodes.php:57-121`):
+shape its two already-fixed siblings use (`gettprojectnodes.php:57-118`):
 
 1. **Preserve** the legacy `testlinkInitPage()` session contract via `doDBConnect()` +
    `checkSessionValid($db)` — an anonymous visitor is still bounced to
@@ -147,9 +165,14 @@ shape its two already-fixed siblings use (`gettprojectnodes.php:57-121`):
 4. `302` a legacy `GET` to `gui/templates/requirements/reqSpecListTree.html`, carrying
    `tproject_id` from **`tproject_id` or the legacy `root_node`** (first one > 0 wins) plus
    `filter_node` when present, so an old bookmark — or the dead
-   `tlRequirementFilterControl.class.php:272` URL — still lands on a working screen. The
-   `$_SESSION['basehref']` base is honoured, as on every sibling shim, so a sub-directory
-   installation is not redirected off the document root.
+   `tlRequirementFilterControl.class.php:272` URL — still lands on a working screen. `filter_node`
+   is forwarded purely so such a bookmark survives intact: the modern requirement tree does **not**
+   read it (`grep -ri filter_node` over `gui/templates/requirements/reqSpecListTree.html` and
+   `api/reqspectreelist/` → 0 hits), unlike its test-case sibling
+   `gui/templates/testcases/tcProjectTree.html:119`. The `$_SESSION['basehref']` base is honoured
+   (as the *frame* shim `lib/requirements/reqSpecListTree.php:36-38` does), so a sub-directory
+   installation is not redirected off the document root; the two loader siblings hardcode `/gui/…`
+   instead.
 5. The read is deliberately **NOT replayed**. The modern screen and its BFF decide what to
    reveal, per request, with a real rights check.
 
@@ -169,7 +192,7 @@ shape its two already-fixed siblings use (`gettprojectnodes.php:57-121`):
 | R2 | `<no rights>` `GET ?mode=reqspec&root_node=1` | HTTP 302 → `…/reqSpecListTree.html?tproject_id=1`; `grep -c 'SPEC-B-001\|REQ-B-001\|Secret'` → **0** |
 | R3 | `<no rights>` `GET ?node=2` | HTTP 302 → `…/reqSpecListTree.html`, no project param; leak check → **0** |
 | R4 | `POST` / `PUT` / `DELETE` | HTTP 405 + `method_not_allowed` for all three, no data |
-| R5 | `admin` `GET ?mode=reqspec&root_node=1&filter_node=2` | HTTP 302 → `…?tproject_id=1&filter_node=2` — `filter_node` preserved |
+| R5 | `admin` `GET ?mode=reqspec&root_node=1&filter_node=2` | HTTP 302 → `…?tproject_id=1&filter_node=2` — `filter_node` survives the redirect (the modern screen ignores it, see §6.4) |
 | R6 | `admin` `GET /api/reqspectreelist/index.php?action=init&tproject_id=1` | HTTP 200 `{"status":"ok",…,"grant":{"view":true,"modify":true}}` — modern tree unaffected |
 | R7 | `<no rights>` same endpoint | HTTP 403 `no_right` — **unchanged** |
 | R8 | `GET /lib/requirements/reqSpecListTree.php?tproject_id=1` | HTTP 302 → `…/reqSpecListTree.html?tproject_id=1` — **unchanged** |
@@ -187,6 +210,36 @@ Regression suite: `tmp/TLU_Test_Cases.md`, heading
 `## Regression — Issue #1696: legacy requirement tree loader lib/ajax/getrequirementnodes.php retired (IDOR)`
 — 10 cases, appended with `>>`, gate
 `TLU_REQUIRE_SUITE="Issue #1696" bash ai/verify_test_suites.sh` → `7 PASS / 0 FAIL / 0 SKIP`.
+
+## Code review (mandatory, subagent)
+
+**No BLOCKER.** The fix itself was judged correct and live-verified: anon GET → `200` +
+`top.location.href='../../login.php?note=expired&…'`, auth GET → `302`, `?node=2` → `302` with
+no payload, `POST/PUT/DELETE/PATCH/OPTIONS` → `405`, `HEAD` → `302`, no CRLF injection, no PHP
+notices, `php -l` clean on 8.3, `events` gained only the intended WARNING rows.
+
+All 5 SHOULD-FIX and the factual NITs were fixed in commit `40008af91`:
+
+| finding | fix |
+|---|---|
+| the `filter_node` comment claimed it was "a real gesture on the modern screen too" — **false**, the requirement tree never reads it | comment corrected: forwarded for bookmark fidelity only, with the `tcProjectTree.html:119` contrast |
+| the pre-fix `file:line` citations were off by 1–3 lines | corrected to `:20-22`, `:25-27`, `:33`, `:34` against `git show origin/sebiboga:lib/ajax/getrequirementnodes.php` |
+| the blast-radius greps were not reproducible (47, not 25; `new tlRequirementFilterControl` → 0 only with `--include='*.php'`, since the bare grep self-matches this doc) | both quoted in their reproducible form |
+| "the last mask was removed" overstated when the exposure began — the endpoint was always directly reachable | reworded here, in the CHANGELOG and in the `docs/` mirror |
+| "as on every sibling shim" for `basehref` — the two loader siblings hardcode `/gui/…`; it matches the *frame* shim | corrected |
+| the docblock documented only `mode=reqspec` / `operation=manage` | now documents the full legacy surface: `mode=addtc`, `operation=print`, and the href the `$fn[operation][mode]` table chose per combination |
+| `docs/Requirement-Specification-Tree-Modernized.md` still said "still unprotected" / "stays open", diverging from this wiki page | mirrored (rule 6) |
+| `docs/MODERNIZATION-STATUS.md` and the `$actions->reqSpecListTree` comment in `lib/functions/common.php` did not record the retirement | both updated |
+
+NITs consciously **not** actioned, with reasons: the open-redirect surface via
+`$_SESSION['basehref']` (derived from `HTTP_HOST` at login, `configCheck.php:71-82`) is
+**pre-existing and identical to the frame shim's**, not introduced here — the two loader siblings
+are immune only because they hardcode the path; `?root_node[]=7` coerces to `tproject_id=1` with
+no PHP warning and no data impact (the frame shim is stricter with `is_scalar()`, the two loader
+siblings are not); the `405` omits an `Allow: GET, HEAD` header, as do both siblings; the 405 JSON
+message is untranslated, as on every legacy ajax endpoint (#1770/#1765 likewise — no legacy ajax
+file has ever used `lang_get()`), and **no i18n bundle was touched**, so no JSON validation was
+needed.
 
 ## Screenshot
 
@@ -225,3 +278,5 @@ grep -rn "display_children" lib/ajax/getrequirementnodes.php   # expect: no outp
   — the BFF that replaces the loader, and the "Known limitations" bullet this fix closes.
 - [Requirement Specification Management (#1026)](Requirement-Specification-Tree-reqSpecMgmt.md) —
   the legacy `req_specs.doc_id` / `child_requirements_mgmt` semantics preserved by the shim.
+- The two sibling loaders of this same bug class, retired before this one:
+  `lib/ajax/gettprojectnodes.php` (Refs #1770) and `lib/ajax/getreqcoveragenodes.php` (Refs #1765).
