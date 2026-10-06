@@ -62,3 +62,12 @@ the 4 screens would repeat the fix instead of closing it once.
 | `events` / server-log fatals | 3 / 1 (pre-fix repro) | 3 / 1 — no new Error/Warning |
 
 Commits: `875b44976` (fix), `cacde11b5` (regression suite) on `fix/issue-1708`.
+
+## Screenshot (after the fix)
+
+Test case `TC-NOVER` with its only version deactivated, selected on the modern
+**Assign Requirements** screen — the panel loads (HTTP 200 from
+`GET /api/requirements/assign-reqs`), Free = (2), Assigned = (0), no error
+toast, console clean:
+
+![Assign Requirements after the fix — no active version, empty assigned grid](issue-1708-reqassign-no-active-version-after.png)
