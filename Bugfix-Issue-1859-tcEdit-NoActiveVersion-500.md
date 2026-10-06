@@ -25,7 +25,7 @@ After the fix, the first two rows answer **200** and the `edit` link renders the
 
 ## Why this fix
 
-Minimal guard at `lib/testcases/tcEdit.php:325-331`, the same `(array)`/`is_array()` family already applied for this exact defect elsewhere: `requirement_spec_mgr.class.php:2639` / `:2763` (#1705, #1708), `specview.php:868`, `xmlrpc.class.php:6459`.
+Minimal guard at `lib/testcases/tcEdit.php:325-331`, the same null-guard family already applied for this exact defect elsewhere: `(array)` casts at `requirement_spec_mgr.class.php:2639` / `:2763` (#1705, #1708), `is_null()` guards at `specview.php:871` and `xmlrpc.class.php:6461`; `is_array()` matches the precedent at `api/reqtcassign/index.php:438`. (Related open issue: #1858.)
 
 ```php
 if( $args->tcversion_id == 0 && $args->tcase_id > 0 ) {
@@ -59,6 +59,8 @@ Test-suite gate: `TLU_REQUIRE_SUITE="Issue #1859" bash ai/verify_test_suites.sh`
 - **#1862** — `testcase.class.php:5105` `count()` fatal when the **edit action** is used for an absent `tcase_id`.
 - **#1863** — 4 `E_WARNING "Undefined array key 0..3"` per absent-id load, from the `buildDirectWebLink()` `list()` destructure (`testcase.class.php:5700`).
 
+- **#1864** — `testcase::addRelation()` (`testcase.class.php:8199-8200`, found in post-fix review): when the source test case has no active version, `get_last_active_version()` returns null, `intval(null)=0` is written into `testcase_relations.source_id` — verified: returns `status_ok=true` + bad row `(source_id=0, destination_id=53)` + 2 `E_WARNING` rows in `events`.
+
 ## Files changed
 
 - `lib/testcases/tcEdit.php` — the guard
@@ -67,4 +69,4 @@ Test-suite gate: `TLU_REQUIRE_SUITE="Issue #1859" bash ai/verify_test_suites.sh`
 - `tmp/TLU_Test_Cases.md` — suite "Regression — Issue #1859" (7/7 PASS)
 - `tmp/fixtures_1859.php`, `tmp/verify_1859.sh`, `tmp/repro_1859_req.php` — repro + regression harness
 
-Commits on `fix/issue-1859`: `d1dfc415b` (fix), `de9876bf1` (regression suite), and the docs/CHANGELOG commit.
+Commits on `fix/issue-1859`: `d1dfc415b` (fix), `de9876bf1` (regression suite), `6eec9f814` (docs & CHANGELOG), and the code-review-findings commit.
