@@ -61,7 +61,7 @@ harness, one pristine origin per row:
 |---|---|
 | `-X theirs` (the workflow) | **0 — destroyed** |
 | *(default / `ort`)* | 46 — safe |
-| `-X ours` (the fix) | 46 — safe |
+| `-X ours` (the proposed class fix, NOT landed — see below) | 46 — safe |
 | `-X merge` | 46 — safe |
 
 ## Fix — what actually landed (`15ae8c1bc`)
@@ -108,9 +108,14 @@ text). It was prepared, grepped clean (0 `theirs`, 8 `ours`) and YAML-validated 
 Exact patch (needs a credential with the `workflows` scope):
 
 ```bash
-sed -i 's|git rebase -X theirs "origin/\$BRANCH"|git rebase -X ours "origin/$BRANCH"|" \
+sed -i 's|git rebase -X theirs "origin/\$BRANCH"|git rebase -X ours "origin/$BRANCH"|' \
   .github/workflows/{fix-bug,fix-bug-oldest,implement-task-newest,implement-task-oldest,investigate-fix,compare-screens,modernize}.yml
+sed -i 's|git rebase -X theirs origin/<branch>|git rebase -X ours origin/<branch>|' \
+  .github/workflows/modernize.yml     # the agent PROMPT text (~line 238)
 ```
+
+Verified on a copy of all 11 workflows: `grep -rn "rebase -X theirs"` → 0 hits,
+`grep -rn "rebase -X ours"` → 8 hits, `yaml.safe_load` → 11/11 OK.
 
 `-X ours` (in a rebase: `ours` = upstream = the newer default branch) was chosen over
 dropping the flag because plain `ort` leaves conflict markers inside a 26k-line append-only
@@ -141,7 +146,7 @@ The full suite is in `tmp/TLU_Test_Cases.md` ("Regression — Issue #1694").
 ## Residual risk
 
 * The **7 `rebase -X theirs` workflow sites remain live** for every *other* shared file —
-  the class fix is blocked on a `workflows`-scoped credential (tracked as a follow-up issue).
+  the class fix is blocked on a `workflows`-scoped credential (tracked as issue **#1868**).
 * Union's dedup collapses lines of the replayed side that are *identical* to existing content
   (blank lines, repeated boilerplate) into their existing occurrence — unique content always
   survives, but two suites appended in the same instant share one copy of their boilerplate.
