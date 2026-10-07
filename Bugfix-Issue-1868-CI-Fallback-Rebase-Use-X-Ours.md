@@ -73,6 +73,11 @@ hits every automated path. The two API escape routes were also probed and both f
 Fix is ready to land the moment a human pushes branch `fix/issue-1868` (or applies the two sed lines)
 with `repo`+`workflow` credentials (`gh auth login` with the workflow scope, or a PAT).
 
+Same destructive flag lives in two AGENT RULEBOOK lines — `ai/FIX-ISSUE.md:134` and
+`ai/IMPLEMENT-TASK.md:139` both say `git rebase -X theirs origin/<your-branch>` on push rejection.
+Those files are NOT `.github/workflows/*`, so they are landable by the CI token; tracked separately
+as issue **#1870**.
+
 ## Verification
 
 * grep gate: 0 `theirs` / 8 `ours` in `.github/workflows/`.
