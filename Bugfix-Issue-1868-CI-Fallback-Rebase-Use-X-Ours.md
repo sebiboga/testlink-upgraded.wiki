@@ -74,9 +74,18 @@ Fix is ready to land the moment a human pushes branch `fix/issue-1868` (or appli
 with `repo`+`workflow` credentials (`gh auth login` with the workflow scope, or a PAT).
 
 Same destructive flag lives in two AGENT RULEBOOK lines — `ai/FIX-ISSUE.md:134` and
-`ai/IMPLEMENT-TASK.md:139` both say `git rebase -X theirs origin/<your-branch>` on push rejection.
+`ai/IMPLEMENT-TASK.md:139` both said `git rebase -X theirs origin/<your-branch>` on push rejection.
 Those files are NOT `.github/workflows/*`, so they are landable by the CI token; tracked separately
-as issue **#1870**.
+as issue **#1870** — **FIXED there** (commit `a4baa939d` on `fix/issue-1870`: both lines now advise
+`git rebase -X ours`, with the why-ours rationale appended; see
+`Bugfix-Issue-1870-Rulebook-Rebase-X-Ours.md`).
+
+**Landing status correction (measured 2026-10-07, during #1870):** this issue was auto-closed with
+"fix commits landed on the default branch", but the workflow fix did **not** land —
+`grep -rn "rebase -X theirs" .github/workflows/` → still 8 hits, `-X ours` → 0, and `7032a542e` /
+`219c9be63` / `65b0257cb` exist in no ref and no remote branch. The landable (non-workflow) commits
+appear to have triggered the auto-close while the workflow-file commit stayed rejected on the
+missing `workflows` scope. Tracked as **#1872** (`bug`).
 
 ## Verification
 
