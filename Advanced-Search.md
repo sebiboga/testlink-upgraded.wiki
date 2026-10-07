@@ -241,3 +241,52 @@ Notes:
   sibling `searchMgmt.html` navBar hand-off still auto-runs, console has zero
   errors (the `ReferenceError` is gone), i18n coverage gate passes (no new
   keys), Event Viewer gained no Error/Warning rows.
+
+## Grouped results + grid toolbar (issue #1098)
+
+In 1.9.20 the results were ExtGrid tables built by `lib/search/search.php`:
+Test Cases grouped under **collapsible group headers per test-suite path**
+(`buildTCExtTable()`, `setGroupByColumnName('test_suite')`, `:225`) and
+Requirements grouped per **requirement-spec path** (`buildRQExtTable()`,
+`setGroupByColumnName('req_spec')`, `:402`). The Ext GroupingView prefixed the
+group value with the column header (`showGroupName` default) and counted the
+rows (`lib/functions/exttable.class.php:589-591` `groupTextTpl`):
+
+```
+Test Suite: Suite Alpha (2 Items)
+Requirement Specification: Spec A (Smoke) (1 Item)
+```
+
+plus an `Ext.ux.TableToolbar` (`gui/javascript/ext_extensions.js:184-240`) with
+*Expand/collapse groups*, *default state* and *Reset filters*.
+
+The modern screen dropped all of that — the results were a flat list where the
+suite/spec path was just a repeated cell. It is now restored:
+
+* `renderTC()`/`renderRQ()` route through `renderGrouped()`
+  (`searchAdvancedView.html:507`, `:627`, `:544`) which groups the BFF rows on
+  `row.path` (already in the `fulltext` payload — **no BFF change**), preserving
+  server order, and emits one collapsible group-header row per group with the
+  item count (`searchAdv.groupHeader` templated `{label}: {value} ({count})`,
+  singular/plural `groupItem`/`groupItems`);
+* clicking a group header collapses/expands **only that group** (`.collapsed`
+  class + caret rotation);
+* a per-section grid toolbar restores the legacy
+  `Ext.ux.TableToolbar`: **Expand/collapse groups** toggles every group at
+  once, **Reset filters** restores the default view (all groups expanded);
+* TS / Req.Spec sections stay flat — legacy did not group them either.
+
+New i18n keys in all 10 bundles: `searchAdv.expandCollapseGroups`,
+`searchAdv.resetFilters`, `searchAdv.groupHeader`, `searchAdv.groupItem`,
+`searchAdv.groupItems`, `searchAdv.ungrouped`. i18n coverage gate PASS 9/9.
+
+![Test Cases grouped per test suite, one group collapsed + toolbar (issue #1098)](issue-1098-searchadv-grouped.png)
+
+![Requirements grouped per requirement specification (issue #1098)](issue-1098-searchadv-grouped-rq.png)
+
+Verified in browser on fixture `tmp/fixtures_1098.php` (project **SA1098**,
+suites Alpha/Beta × 2 Smoke cases + req specs RQ1098-A/B × 1 Smoke req):
+TC grid → 2 groups `(2 Items)` each, RQ grid → 1 group each; single-group
+toggle / expand-collapse-all / reset all behave; flat TS/RS fallback intact;
+`node --check` clean; console 0 errors; Event Viewer no Error/Warning; suite
+`Task — Issue #1098` PASS.
