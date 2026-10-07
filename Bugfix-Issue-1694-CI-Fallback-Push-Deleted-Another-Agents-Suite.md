@@ -146,7 +146,9 @@ The full suite is in `tmp/TLU_Test_Cases.md` ("Regression — Issue #1694").
 ## Residual risk
 
 * The **7 `rebase -X theirs` workflow sites remain live** for every *other* shared file —
-  the class fix is blocked on a `workflows`-scoped credential (tracked as issue **#1868**).
+  the class fix is blocked on a `workflows`-scoped credential (tracked as issue **#1868**,
+  fully prepared + verified as commit `7032a542e` on branch `fix/issue-1868`, still unlandable
+  by any token in this repo — see `Bugfix-Issue-1868-CI-Fallback-Rebase-Use-X-Ours.md`).
 * Union's dedup collapses lines of the replayed side that are *identical* to existing content
   (blank lines, repeated boilerplate) into their existing occurrence — unique content always
   survives, but two suites appended in the same instant share one copy of their boilerplate.
