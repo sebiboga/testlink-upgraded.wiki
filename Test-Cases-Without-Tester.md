@@ -68,6 +68,7 @@ All user-facing strings use the `TLi18n` client-side module with keys in the
 | `cwt.allHaveTester` | All test cases have a tester assigned. |
 | `cwt.matchCount` | Match count |
 | `cwt.testCases` | test cases |
+| `cwt.priority` | Priority |
 
 Keys are present in ALL locale bundles (en.json, ro.json, de.json, fr.json, es.json,
 pt.json, it.json, ja.json, zh.json, ru.json).
@@ -136,3 +137,62 @@ Empty result (all TCs have testers):
 | `gui/templates/i18n/*.json` | i18n keys (`cwt.*` namespace) in all locale bundles |
 | `lib/results/testCasesWithoutTester.php` | Legacy controller (kept for reference) |
 | `lib/functions/tlTestPlanMetrics.class.php` | `getNotRunWOTesterAssigned()` — core query |
+
+---
+
+## Priority badge + column header localization — Issue #1877
+
+The Priority column (shown when the project has *Testing Priority* enabled) rendered the
+**raw canonical value** `high` / `low` / `medium` as the visible badge text in **every**
+locale, and the column **header** itself fell back to the English literal `Priority` in
+every locale — while the rest of the screen was fully translated. Same defect class as
+#1874 (Free Test Cases Importance badge), which fixed only its own screen.
+
+**Root cause (two independent gaps, same column):**
+
+1. *Badge cells* — the BFF (`api/reports/index.php:2912-2915`) intentionally ships the
+   canonical tokens `high|medium|low` in `priority_level` (presentation-layer
+   localization is the client's job, same contract as `free_testcases`), but
+   `priorityBadge()` (`gui/templates/results/casesWithoutTester.html:100-106`) used the
+   token as the *visible text* too (`esc(level)`), never mapping it through `t()`.
+2. *Column header* — `casesWithoutTester.html:150` looked up the key `priority`, which
+   existed in **none** of the 10 locale bundles (verified: `json.load` → MISS in
+   en/ro/de/es/fr/it/ja/pt/ru/zh), so `t()` always fell back to the English literal.
+
+**Fix (client-side + i18n keys, minimal — mirrors the accepted #1874 approach):**
+
+1. `priorityBadge()` now maps the token through the **existing** keys
+   `search.highImportance` / `search.mediumImportance` / `search.lowImportance`
+   (already translated in all bundles; the CSS class logic `priority-high/medium/low`
+   is untouched):
+
+```js
+if (level === 'high')         { cls = 'priority-high';  label = t('search.highImportance',   'High'); }
+else if (level === 'medium')  { cls = 'priority-medium'; label = t('search.mediumImportance', 'Medium'); }
+else if (level === 'low')     { label = t('search.lowImportance', 'Low'); }
+```
+
+2. Header key fixed to the screen-scoped `t('cwt.priority', 'Priority')`, with one new
+   key `cwt.priority` added to all 10 locale bundles (values mirror the already
+   translated `tnrap.priority`: Priority / Prioritate / Priorität / Prioridad / Priorité /
+   Priorità / 優先度 / Prioridade / Приоритет / 优先级). Rejected: reusing another screen's
+   namespace (`tnrap.priority`) — every report screen keeps its own `<screen>.` prefix;
+   localizing server-side — would break the shared token contract used for the
+   header-free `free_testcases` payload and put labels into data instead of the view.
+
+**Verification (fixture `FTC1262` id=1 + plan `CWT1874 Plan` id=12, 4 linked TCs, 0
+executions/assignments):** RO cells `Ridicată / Scăzută / Ridicată / Medie` + header
+`Prioritate`; EN cells `High / Low / High / Medium` + header `Priority`; DE cells
+`Hoch / Niedrig / Hoch / Mittel` + header `Priorität`; badge classes/colors unchanged
+(`rgb(245,198,203)` / `rgb(255,236,181)` / `rgb(212,237,218)`); `priority_enabled=0`
+project → column hidden, table clean, no JS error; `python3 -m json.tool` ×10 +
+`ai/verify_i18n_coverage.sh` PASS (7031 keys × 9 bundles, 0 missing); console clean
+(pre-existing a11y hint only); Event Viewer: no new Error/Warning rows. Regression suite
+`Regression — Issue #1877` (10 cases) PASS, suite gate 7/7.
+
+![Priority badges localized — Romanian](issue-1877-caseswithouttester-priority-fixed-ro.png)
+![Priority badges localized — English](issue-1877-caseswithouttester-priority-fixed-en.png)
+
+Pre-fix raw state: `issue-1877-caseswithouttester-priority-raw-ro-pre.png`.
+
+Refs: #1877 (Fixes #1877)
