@@ -40,10 +40,49 @@ options reuse `search.lowImportance`/`search.mediumImportance`/`search.highImpor
 
 Verification: 16/16 scripted browser checks (fixture `FTC1262`, 2 suites x 2 free cases, mixed
 importance), Romanian locale pass with zero raw keys on screen, Event Viewer clean,
-`ai/verify_i18n_coverage.sh` 9/9 bundles 0 missing. Out-of-scope gap found while testing and filed
-separately: importance badge cells show the raw value instead of the localized label (#1874).
+`ai/verify_i18n_coverage.sh` 9/9 bundles 0 missing.
 
 ![freeTestCases with grouping, toolbar, column filters and DESC sort (after)](issue-1262-freetestcases-after.png)
 ![Group collapsed + Importance=high filter active + MultiSort bar open](issue-1262-freetestcases-interaction.png)
 
 Refs: #1262
+
+## Importance badge localization — Issue #1874
+
+The Importance badge now renders the **localized** label instead of the raw canonical value.
+Discovered while verifying #1262 (the badge cells showed `high`/`low`/`medium` in every locale,
+even though the column header `Importanță` and the footer filter `Scăzută/Medie/Ridicată` were
+translated — a legacy-parity gap versus `lib/results/freeTestCases.php:53-62`, which rendered via
+`lang_get()`).
+
+**Root cause:** the BFF (`api/reports/index.php`) intentionally ships the canonical tokens
+`high|medium|low` — the client ranks them for sorting and the footer LIST filter regex-matches
+`^high$` against the orthogonal filter datum — but `priorityBadge()` used the token as the *visible
+text* too. The localized labels already existed (`search.lowImportance|mediumImportance|highImportance`,
+same keys the footer filter uses) and were simply never wired into the badge.
+
+**Fix (client-side only, no BFF/i18n change):** in `gui/templates/results/freeTestCases.html`
+`priorityBadge()` the token now only selects the CSS class; the text maps through the existing keys:
+
+```js
+if (level === 'high')         { cls = 'priority-high';  label = t('search.highImportance',   'High'); }
+else if (level === 'medium')  { cls = 'priority-medium'; label = t('search.mediumImportance', 'Medium'); }
+else if (level === 'low')     { label = t('search.lowImportance', 'Low'); }
+```
+
+Sorting (`impRank` rank branch) and the `^low|medium|high$` footer filter were deliberately left
+reading the raw token.
+
+**Verification (fixture `FTC1262`):** EN cells `High`/`Low`/`High`/`Medium` with unchanged badge
+colors (red/green/red/amber); RO (`&locale=ro`) cells `Ridicată`/`Scăzută`/`Ridicată`/`Medie`;
+LIST filter `low` still selects only the low row; Expand/Collapse + Refresh re-render localized;
+default sort (suite ASC, importance DESC) unchanged; console clean; Event Viewer unchanged.
+
+Out-of-scope sibling with the identical raw pattern: `casesWithoutTester.html` (filed separately).
+
+![Importance badges localized — English](issue-1874-freetestcases-importance-fixed-en.png)
+![Importance badges localized — Romanian](issue-1874-freetestcases-importance-fixed-ro.png)
+
+Pre-fix raw state: `issue-1874-freetestcases-importance-raw-en.png` / `-raw-ro.png`.
+
+Refs: #1874
