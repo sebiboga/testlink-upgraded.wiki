@@ -103,3 +103,16 @@ Suite 58 in the repository test-case document — 12/12 PASS including
 permission paths (401/403), deep-link recovery, locale switch, DB-level
 verification of both write paths and an Event Viewer check (zero new
 Error/Warning entries). Tracking issue: #605.
+
+## 8. Bug Fixes
+
+### Issue #1884 (2026-10-09)
+- **Symptom:** Accessing `lib/plan/planUrgency.php` with missing/zero/invalid `tplan_id` answered HTTP 200 but wrote 5-7 E_WARNING rows to events (undefined keys, null array access in `init_args`, `initializeGui`/foreach path, and missing `pageTitle` in template context).
+- **Root cause:** Unchecked array/session accesses (`$_SESSION['testplanName'/'testprojectID'/'testplanID']`), unchecked results from `get_node_hierarchy_info()` and `getSuiteUrgency()`, unsafe access to `$session_data` keys, and `pageTitle` not set on `$gui`.
+- **Fix:** Added defensive guards in `lib/plan/planUrgency.php`:
+  - `init_args()`: guard session fallback values with `isset()`; guard `$session_data` access for `testcases_to_show`, `setting_build`, `setting_platform`.
+  - `initializeGui()`: guard `$ni = $treeMgr->get_node_hierarchy_info(...)` result; set `$guiObj->pageTitle = lang_get('plan_urgency')` with optional plan name suffix.
+  - Main flow: treat falsy `getSuiteUrgency()` result as empty array before `foreach`.
+- **Verification:** `curl -s -b <cookies> -L "http://localhost:8082/lib/plan/planUrgency.php?tplan_id=0"` produces 0 new E_WARNING events (confirmed by DB query of `events` table). Same for missing/empty/non-numeric params.
+- **Regression test:** Added "Regression — Issue #1884" suite to `tmp/TLU_Test_Cases.md`; `TLU_REQUIRE_SUITE="Issue #1884" bash ai/verify_test_suites.sh` → PASS.
+- **Files changed:** `lib/plan/planUrgency.php` (+14/-7)
