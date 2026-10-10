@@ -16,6 +16,12 @@ criteria page itself is modern too — see
 This screen honours `?auto_search=1` (run the search on arrival) and offers a
 **Criteria form** button that hands the criteria on screen back to that page.
 
+> **Bug fix (#1735):** the retired legacy controller used to answer **HTTP 500 / 0 bytes**
+> (`count($itemSet)` on an uninitialised variable). The retirement removed the defect; the
+> modern BFF serves the search and its `no_records_found` state without any PHP-8
+> `TypeError`. See
+> [Bugfix Issue #1735](Bugfix-Issue-1735-reqSpecSearch-count-null-500.md).
+
 ![Search form](search-reqspec-form.png)
 
 ---
