@@ -48,10 +48,10 @@ Environment: `http://localhost:8082`, PHP 8.3.35, fresh `testlink` DB, `admin`/`
 | `events` after 5 more requests | 7 (+1 per request) |
 | anonymous `GET ?target[]=x` | login page, no row (session guard runs first) |
 
-## The fix (minimal, 1 file, +16/-1)
+## The fix (minimal, 1 file, +19/-1)
 
 Read `target` through the same `is_scalar()`-guarded `shimReqScalar()` idiom already established in
-the repo (`listTestCases.php:57-63` #1732, `reqMgrSystemEdit.php:80-88` #1731):
+the repo (`listTestCases.php:57-63` #1732, `reqMgrSystemEdit.php:80-86` #1731):
 
 ```php
 function shimReqScalar($name)   // null when absent OR array-shaped, else the trimmed string
