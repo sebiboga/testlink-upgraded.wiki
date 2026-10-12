@@ -125,14 +125,37 @@ AUDIT rows) and as a `leader` user without `mgt_view_events`
 all 10 bundles (`verify_i18n_coverage.sh` exit 0). No new Event Viewer
 Error/Warning entries.
 
-### Gaps (open issues)
+### Gaps (all closed)
 
 | Issue | Type | Gap |
 |---|---|---|
-| #1124 | task | **closed_on_date** value never displayed — legacy `buildEdit.tpl:96` shows the stored closure date; BFF returns it, modern modal only shows the generic `bv.closureHint` |
+| #1122 | task | build design-time custom fields — **closed** |
+| #1123 | task | edit-screen event-history icon — **closed** |
+| #1124 | task | **closed_on_date** value never displayed — **closed** |
 
-Cleanup: #1125 delete legacy `lib/plan/buildView.php` + `buildEdit.php` +
-dashio tpls (Refs #1123 #1124).
+### Cleanup #1125 — legacy cluster deleted
+
+All three gating gaps above are closed, so the retired legacy Builds & Releases
+cluster is gone. Removed (4 files / 480 lines):
+
+| File | Was |
+|---|---|
+| `lib/plan/buildView.php` (81) | redirect-only shim (#1791) |
+| `lib/plan/buildEdit.php` (66) | redirect-only shim (#1787) |
+| `gui/templates/dashio/plan/buildView.tpl` (158) | dead Smarty template |
+| `gui/templates/dashio/plan/buildEdit.tpl` (175) | dead Smarty template |
+
+The #1787/#1791 shims existed only because the old renderers fataled on the
+removed `build::getCustomFieldsValues()`; with the modern
+`gui/templates/plans/buildsView.html` + `buildEdit.html` + `api/builds/index.php`
+at parity they are dead weight. `lib/general/frmWorkArea.php` had no remaining
+reference; `testplan::getViewActions()` names only `lib/plan/planView.php`
+(separate task #1120). Removed URLs `lib/plan/buildView.php` /
+`lib/plan/buildEdit.php` now answer **404**. `gui/templates/tl-classic/plan/*`
+are dead code (`TLSmarty` pins `gui/templates/dashio/`) and were left in place;
+provenance comments + `builds` schema untouched.
+
+![Builds &amp; Releases after the #1125 cleanup — list + inline create modal](images/1125-buildsview-after-cleanup.png)
 
 ### NOT gaps (deliberate parity)
 
