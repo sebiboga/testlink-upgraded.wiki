@@ -44,7 +44,7 @@ The test-case-id control call worked: `relation_added`, 0 warnings, 1 row.
 
 ## Root cause
 
-`addRelation()` (`lib/functions/testcase.class.php:8172`) accepts test-case or
+`addRelation()` (`lib/functions/testcase.class.php:8189`) accepts test-case or
 tcversion ids but, at the time of the report, resolved only **test-case** ids:
 
 ```php
@@ -60,14 +60,14 @@ only source") so the ids stay as versions, which the INSERT then stores
 correctly. The failure is the **open-guard**:
 
 ```php
-$dummy = $this->get_by_id($destination_id, self::LATEST_VERSION);   // :8229 (old)
+$dummy = $this->get_by_id($destination_id, self::LATEST_VERSION);   // :8234 (old)
 if(($dummy[0]['is_open']) == 1) { ... }
 ```
 
 `get_by_id()` treats its first argument as a **test-case id** (`WHERE
 NHTCV.parent_id = {$id}`), so a version id matches no test case and no row is
 returned. Under `self::LATEST_VERSION` with a scalar id the failure becomes
-`array(false)` (`get_by_id` wraps `fetchFirstRow()`'s `false` at `:2939-2940`),
+`array(false)` (`get_by_id` wraps `fetchFirstRow()`'s `false` at `:2918-2919`),
 so the render loops inside `get_by_id` produce the `:2977`/`:2992` diagnostics
 and the guard produces the `:8235` one.
 
@@ -92,7 +92,7 @@ The same `get_by_id($id, LATEST_VERSION)` shape appears in `getRelations()`
 ## The fix
 
 Branch the open-guard on the **destination node type** (`lib/functions/
-testcase.class.php:8202` ff.):
+testcase.class.php:8207` ff.):
 
 - **test-case id** → the legacy `get_by_id($destination_id, LATEST_VERSION)`
   check, unchanged (now null-safe with `is_array()` guards so an absent test
@@ -140,7 +140,7 @@ the BFF screen and legacy `locale/*/strings.txt`.
 | 8 | `bash ai/verify_test_suites.sh` (TLU_REQUIRE_SUITE="Issue #1904") | **PASS** — 7 PASS / 0 FAIL |
 
 Regression suite: `## Regression — Issue #1904` in `tmp/TLU_Test_Cases.md`
-(9/9 for this fix).
+(10/10 rows for this fix).
 
 ## Files changed
 
