@@ -143,3 +143,56 @@ Test suite #37 in `tmp/TLU_Test_Cases.md` — 15 test cases covering:
 - API 401 without session
 - Event Viewer cleanliness
 - View-only user permissions
+
+## 7. Feature-parity update (Refs #1207, #1208, #1209)
+
+A parity pass against the legacy controller closed the last two behavioural gaps of
+this report and retired the legacy renderer.
+
+### #1207 — Execute action forwards the row's build/platform context
+
+Legacy `openExecutionWindow(tcase_id, tcversion_id, builds_id, tplan_id, platform_id)`
+always appended `setting_build` and `setting_platform`. The modern Execute icon now does
+the same (`gui/templates/results/tcasesWithCF.html`), so the Set Results popup opens on the
+build/platform the report row was recorded on instead of falling back to the plan default:
+
+```
+/gui/templates/execute/execSetResults.html?tcase_id=4&tcversion_id=5&tproject_id=1&tplan_id=2&setting_build=1&setting_platform=0
+```
+
+### #1208 — report footer restored
+
+The italic legacy note ("This Report shows all test cases with any custom field set on test
+execution. In addition the execution notes are shown for applicable test cases.") and the
+` Generated on <timestamp> — Elapsed: Ns` line are back at the bottom of the report. The BFF
+`api/reports/index.php?action=tcases_with_cf` now returns a `generated_on` field on both
+success payloads (the linked-TC list and the no-linked-TC early return).
+
+New i18n keys: `tcwcf.infoText`, `tcwcf.generatedOn` (all 10 bundles).
+
+### #1209 — legacy renderer retired
+
+- `lib/results/testCasesWithCF.php` is now a session-guarded, non-mutating launcher
+  (same pattern as `lib/results/keywordBarChart.php`):
+  - authenticated browser `GET`/`HEAD` → `302` to `gui/templates/results/tcasesWithCF.html`,
+    with `tproject_id` / `tplan_id` preserved (and the legacy session fallback);
+  - write verbs and XHR / non-document callers → `405` JSON `modern_endpoint_only`;
+  - anonymous callers → `login.php?note=expired` (the legacy `testlinkInitPage()` contract).
+- `gui/templates/dashio/results/testCasesWithCF.tpl` removed.
+- `cfg/reports.cfg.php` `tcases_with_cf` url repointed to the modern HTML (the ASIDE menu
+  already overrode the link).
+
+> **Correction to §5:** this BFF enforces the `testplan_metrics` right (on the owning test
+> project and plan), the same right the legacy controller used — not `report_view`.
+
+### Screenshots
+
+![Test Cases with Custom Fields report — rows, footer note and Generated-on line](1207_tcwcf_report.png)
+
+![Set Results popup opened from the Execute icon, with build/platform context](1207_tcwcf_execute.png)
+
+### Verification
+
+Fixture `tmp/fixtures_tcwcf.php`; suite `Issue #1207/#1208/#1209` in `tmp/TLU_Test_Cases.md`
+— **24/24 PASS** (BFF payload, Execute URL, footer, all four shim branches, array-param safety,
+`events` clean).
