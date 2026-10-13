@@ -51,7 +51,8 @@ proved the plan the numbers belonged to; `tproject_id` came raw from
 `$_REQUEST`. The new BFF:
 1. resolves the plan and derives the **owning** project server-side;
 2. checks `testplan_metrics` on that owning project **and** plan with
-   `getAccess = true` (an unentitled caller gets `403`, never a `404` oracle);
+   `getAccess = true` (a right held only globally no longer reaches a private
+   project; an unknown plan is a plain `404`, as in the sibling BFFs);
 3. treats `tproject_id` as a client-side **assertion** (`project_mismatch` → 404);
 4. answers the full JSON contract: `400 invalid_request`, `401 not_authenticated
    / session_expired`, `403 no_right`, `404 tplan_not_found / project_mismatch`,
