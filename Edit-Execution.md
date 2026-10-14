@@ -45,3 +45,30 @@ Suite **825** (12/12 PASS) in `tmp/TLU_Test_Cases.md`. One bug found & fixed dur
 the popup loaded jQuery from a non-existent local path (`/gui/javascript/jquery-1.8.3.js`, 404 →
 `$ is not defined` killed the page); fixed to the CDN `https://code.jquery.com/jquery-3.6.0.min.js`
 (same as `execSetResults.html` / `execTest.html`).
+
+## Legacy controller retired to a redirect shim (Refs #1911)
+
+The modern screen + BFF built for [#825](https://github.com/sebiboga/testlink-upgraded/issues/825)
+were already live, but `lib/execute/editExecution.php` was still a full Smarty renderer: a
+hand-typed deep link (or the legacy `openExecEditWindow()` helper) opened the old 1.9.20 popup.
+[#1911](https://github.com/sebiboga/testlink-upgraded/issues/1911) closes that gap.
+
+`lib/execute/editExecution.php` is now a session-guarded, non-mutating launcher:
+
+- **Anonymous** → `checkSessionValid()` bounces to the login screen preserving the destination.
+- **Authenticated browser navigation** (`GET`/`HEAD`, `Sec-Fetch-Dest: document` or
+  `Accept: text/html`) → **302** to `gui/templates/execute/editExecution.html` preserving
+  `exec_id`, `tcversion_id`, `tplan_id`, `tproject_id`.
+- **Any write verb** (`POST doAction=doUpdate`) or non-document/XHR caller → **405
+  `modern_endpoint_only`** (writes only via `/api/executionedit/index.php?action=update`).
+- Scalars are `is_scalar`-guarded against `?exec_id[]=…` `E_WARNING`.
+
+`openExecEditWindow()` in `gui/javascript/testlink_library.js` now targets the modern screen.
+
+### Screenshots
+
+![Main editor](issue-1911-editexec-popup.png)
+
+![Closed build](issue-1911-editexec-closed-build.png)
+
+**Tests:** Suite `Issue #1911` (26/26 PASS) appended to `tmp/TLU_Test_Cases.md`.
