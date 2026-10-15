@@ -38,10 +38,10 @@ post-action renders (activate / deactivate / create-new-version / do_copy) — w
 
 ### RC1 — `$args_can_do->delete_frozen_tcversion` was never populated
 
-`testcase::initShowGui()` (`lib/functions/testcase.class.php:7498-7507`) builds
+`testcase::initShowGui()` (`lib/functions/testcase.class.php:7511-7520`) builds
 `$goo->can_do = getShowViewerActions(...)` and then copies `delete_frozen_tcversion` onto it
 **only** `if (property_exists($grantsObj, 'delete_frozen_tcversion'))`. `getShowViewerActions()`
-(`testcase.class.php:4944-4975`) does **not** define that member in its default map.
+(`testcase.class.php:4957-4989`) does **not** define that member in its default map.
 
 The two grant builders used by the tcEdit post-action path therefore left it undefined:
 - `testcaseCommands::__construct()` `$g2c` list — `lib/testcases/testcaseCommands.class.php:43-46`
@@ -57,7 +57,7 @@ own incomplete grants object, so the `property_exists` branch never fired and
 listed both options. Populating restores the *reference* (tcView) behaviour rather than hiding
 the bug for the next caller. It is **behaviour-neutral**: admin (users.role_id=8) holds
 `rights.id=47 testcase_freeze` but **not** `rights.id=56 delete_frozen_tcversion` (measured via
-`role_rights`), so the member resolves to `false`, and `false == "yes"` is `false` — identical to
+`role_rights`), so the member resolves to `null`, and `null == "yes"` is `false` — identical to
 the previous unset-`null` in every `== "yes"` comparison. Same truth value ⇒ no button
 appears/disappears; only the warning disappears. Guarding was rejected because it leaves the
 grants gap latent.
