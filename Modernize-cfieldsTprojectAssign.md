@@ -188,3 +188,94 @@ master checkbox has any row to act on).
 Docs mirror: `docs/Bugfix-Issue-1821-cfieldsTprojectAssign-CheckUncheckAll.md`.
 
 ![cfieldsTprojectAssign - Check/uncheck all ticks every row, counter and buttons follow](issue-1821-checkuncheckall.png)
+
+---
+
+## #1817 — addendum: `?action=projects` HTTP 500 · verification trail
+
+The bug row above and commit `9a743b67f` were left without a regression suite, a `docs/` page or
+a verification trail, and the issue stayed open. This addendum closes that gap. **No source change
+was made in this run** — the fix was already on the default branch; what was missing was proof.
+
+### Correction to the earlier report
+
+The report claimed the 500 "only reproduced with a session that carries a test project". That nuance
+does not apply to this route. In the pre-fix file (`96596c8a9`) the handler is:
+
+```php
+if ($action === 'projects') {
+    if ($method !== 'GET') { cfpaFail(405, …); }
+    $tproject_mgr = new testproject($db);
+    foreach ((array) $tproject_mgr->get_list() as $p) { … }   // <- unconditional, right after auth
+}
+```
+
+`$action === 'projects'` reaches `get_list()` for **any** authenticated caller — there is no
+test-project branch before it. The method simply does not exist on `testproject`:
+
+```
+bool(false)   <- method_exists(new testproject($db), 'get_list')
+bool(true)    <- method_exists(new testproject($db), 'get_accessible_for_user')
+Error: Call to undefined method testproject::get_list()
+```
+
+With `display_errors` off, that fatal is an **HTTP 500 with a 0-byte body** (the JSON content-type
+and `nosniff` headers are set at `index.php:84-85`, before the crash, which is why the screen's state
+card read *http_500* rather than a parse error). The session observation most likely describes *when
+the screen renders the switcher*, not a server-side branch.
+
+### The fix, and why it is also the right one
+
+```php
+foreach ((array) $tproject_mgr->get_accessible_for_user(
+             intval($userId), array('output' => 'map', 'order_by' => ' ORDER BY name ')
+         ) as $pid => $p) {
+    $pid = intval($pid);
+    if ($pid <= 0) { continue; }
+    if (!cfpaRequireManage($db, $user, $pid)) { continue; }   // per-project cfield_management
+    $rows[] = array('id' => $pid, 'name' => …, 'prefix' => …);
+}
+```
+
+`get_accessible_for_user(..., ['output'=>'map'])` returns `$pid => $row` and drops private projects
+the user holds no role on (the "Private test project feature" `WHERE` clause at
+`testproject.class.php:574-585`), so the switcher never advertises a project
+the caller cannot reach. The per-project `cfield_management` filter is unchanged. This is the
+semantically correct source, not just an existing method — a plain `get_all()` would have leaked
+projects on which the caller has no right.
+
+### Regression matrix (curl, live at :8082)
+
+| Actor / call | HTTP | Body |
+|---|---|---|
+| `admin` `?action=projects` | **200** | both projects (`count:2`) — was **500 / 0 bytes** |
+| `cfp1816mgr` (rights on project 1 only) `?action=projects` | **200** | project 1 only (`count:1`) |
+| `cfp1816none` (no rights) `?action=projects` | **200** | `[]` (`count:0`) |
+| unauthenticated `?action=projects` | **401** | `not_authenticated` |
+| `admin` `?action=init&tproject_id=1` | **200** | context + linked(2) + available |
+| `cfp1816mgr` `?action=init&tproject_id=2` | **403** | `no_right` |
+
+**Blast radius** — `grep -rn "\->get_list(" api/ lib/ gui/ --include=*.php` finds **no** other
+call site (only the real `get_list_reports()` in `api/resultsnav/index.php`), so the report's "other
+BFFs may share this shape" note is resolved clean. Event Viewer: only level-16 audit rows, **zero
+Error/Warning**.
+
+### Browser verification
+
+Open `gui/templates/cfields/cfieldsTprojectAssign.html?tproject_id=1` as admin: the switcher lists
+**CFP Main (CFPM)** and **CFP Other (CFPO)** — the `?action=projects` payload rendered — with no
+*Could not load the data* state card. Changing the switcher to *CFP Other* navigates to
+`?tproject_id=2` and loads that project's context (1 linked, 4 available), proving the payload is
+consumed, not merely parsed. Console: no errors.
+
+### Regression suite
+
+`tmp/TLU_Test_Cases.md` → `## Regression — Issue #1817`, TC-1817-01 … TC-1817-12, **12/12 PASS**.
+`TLU_REQUIRE_SUITE="Issue #1817" bash ai/verify_test_suites.sh` → 7 PASS / 0 FAIL, 180 → 181 suites,
+none lost. Fixture `tmp/fixtures_1816.php` (the DB has no test projects at all).
+
+Docs mirror: `docs/Bugfix-Issue-1817-cfieldsTprojectAssign-Projects-500.md`.
+
+![cfieldsTprojectAssign - the project switcher is populated (CFP Main + CFP Other), no http_500 state card](1817_cfieldstprojectassign_projects_switcher.png)
+
+![cfieldsTprojectAssign - switching to CFP Other loads that project's context](1817_cfieldstprojectassign_projects_switcher_other.png)
