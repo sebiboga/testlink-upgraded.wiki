@@ -279,3 +279,62 @@ Docs mirror: `docs/Bugfix-Issue-1817-cfieldsTprojectAssign-Projects-500.md`.
 ![cfieldsTprojectAssign - the project switcher is populated (CFP Main + CFP Other), no http_500 state card](1817_cfieldstprojectassign_projects_switcher.png)
 
 ![cfieldsTprojectAssign - switching to CFP Other loads that project's context](1817_cfieldstprojectassign_projects_switcher_other.png)
+
+---
+
+## #1818 — addendum: `busy=true` latch after a successful Assign/Unassign · verification trail
+
+The bug row above and commit `3128139a4` were left without a regression suite, a `docs/` page or
+a verification trail, and the issue stayed open. This addendum closes that gap. **No source change
+was made in this run** — the fix was already on the default branch (commit `3128139a4`, **20 seconds**
+after the issue was filed — issue 06:20:46Z, commit 06:21:06Z); what was missing was proof.
+
+### The defect, re-measured
+
+Reproduced with the **pre-fix** file served unchanged from the docroot
+(`git show 3128139a4^:gui/templates/cfields/cfieldsTprojectAssign.html > tmp/issue1818_prefix.html`,
+opened as `/tmp/issue1818_prefix.html?tproject_id=1` — it uses only absolute `/api/...` and
+`/gui/...` URLs, so it behaves exactly as the screen did), fixture `tmp/fixtures_1816.php`:
+
+- After one **Assign**: `window.busy === true`, Refresh/Back `disabled`, the field itself *was*
+  linked (`linked=[3,1,2]`) — only the mutex bookkeeping broke.
+- After editing **Display order** (`1` → `7`) and clicking **Save display attributes**:
+  `saveRequests 0 → 0`, nothing in the resource timeline for `action=save`, the input still shows
+  `7`, DB `display_order=1`.
+
+`render()` re-enables `#btnSave` and `syncSelState()` re-enables Assign/Unassign on every repaint,
+so the dead controls *look* alive — the click is dropped at `guard()`'s `if (busy) return;`. That is
+the worst failure mode for this screen: a discarded Save is indistinguishable from a saved one.
+
+### Why the landed fix is the right one
+
+`release()` is now called in the `.done()` of `doAssign` (`:435`) and of the confirm-dialog Unassign
+(`:464`), **before** `load()`. Every write path settles through either `release()` (`.done()`) or
+`writeError()` → `release()` (`.fail()`). Auto-releasing `guard()` via a promise `.always()` was
+rejected as a larger change to the guard contract for no behavioural gain; dropping the `busy` mutex
+would let interleaved writes clobber each other. No PHP change was needed.
+
+### Regression matrix (live at :8082)
+
+| Action | `busy` after | Toolbar after | Request | DB / state |
+|---|---|---|---|---|
+| Assign id 3 | `false` | all enabled | `action=assign` | `linked=[3,1,2]`, toast `1 custom field(s) assigned.` |
+| Save display attributes (order 1→7) | `false` | all enabled | `action=save` ×1 (was ×0) | `display_order=7` |
+| Refresh (idle) | `false` | — | `action=init` ×1 | repainted |
+| Save, no changes | `false` | all enabled | `action=save` | toast `No changes to save.` |
+| Unassign id 3 via confirm modal | `false` | all enabled | `action=unassign` | `linked=[1,2]`, `available=[5,4,3]`, DB row gone |
+
+Event Viewer / `events`: **0** Error/Warning rows before and after.
+
+### Regression suite
+
+`tmp/TLU_Test_Cases.md` → `## Regression — Issue #1818`, TC-1818-01 … TC-1818-09, **9/9 PASS**
+(TC-1818-01/02 are the pre-fix repro, TC-1818-03..07 the post-fix write matrix, TC-1818-08 the
+Event Viewer, TC-1818-09 the merge-base gate). `TLU_REQUIRE_SUITE="Issue #1818" bash ai/verify_test_suites.sh`
+→ 7 PASS / 0 FAIL, none lost. Fixture `tmp/fixtures_1816.php`.
+
+Docs mirror: `docs/Bugfix-Issue-1818-cfieldsTprojectAssign-Stuck-Busy.md`.
+
+![cfieldsTprojectAssign - pre-fix: after Assign the toolbar Refresh/Back are greyed out; the Save that "looks saved" never leaves the page](issue-1818-prefix-save-discarded.png)
+
+![cfieldsTprojectAssign - post-fix: the Save display attributes POST lands and the toolbar stays live](issue-1818-postfix-save-sent.png)
