@@ -115,4 +115,9 @@ URL in `{literal}{/literal}` (large, easy to break quoting) and switching to `on
 - Diff scope: only the 2 dashio templates changed.
 - Regression suite `## Regression — Issue #1860: …` in `tmp/TLU_Test_Cases.md`; gate
   `TLU_REQUIRE_SUITE="Issue #1860" bash ai/verify_test_suites.sh` → **7 PASS / 0 FAIL**, exit 0.
-- No new Event Viewer Error/Warning rows (removes a fatal, touches no PHP).
+- The fix touches no PHP and removes a fatal, but it **unmasks** a *pre-existing* defect: with
+  the render no longer compile-failing, the tcEdit post-action render emits 18 `E_WARNING` rows
+  per request from **other, untouched** partials (`tcViewViewer.inc.tpl`, `tcbody.inc.tpl`:
+  `Undefined property stdClass::$delete_frozen_tcversion`, `Undefined array key
+  "ghost_preconditions"`, `Trying to access array offset on null`). Not caused by this fix — the
+  warnings were never reached because the page 500'd first — filed separately as **#1916**.
