@@ -446,5 +446,8 @@ Fixture `tmp/opencode/fixtures1132.sql` (tproject 1, plan 50; suites 10/11; TCs
 * UI: Apply importance=High → hint *Filters active*, tree `Login suite 1/1`,
   row `Login test`; reload keeps it; Reset restores `Login suite 1/2`,
   `Payments suite 0/1`; title=Logout + click Login suite → right pane `Logout test`.
+* First-load plan domains: `boot()` re-inits for the resolved default plan, so
+  the **Platforms** filter is populated (verified with a `Linux` plan platform)
+  without the user changing the plan.
 * Console clean; Event Viewer only audit rows. Test suite **Task — Issue #1132**
   appended to `tmp/TLU_Test_Cases.md` (19/19 PASS).
