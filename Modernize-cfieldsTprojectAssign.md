@@ -338,3 +338,76 @@ Docs mirror: `docs/Bugfix-Issue-1818-cfieldsTprojectAssign-Stuck-Busy.md`.
 ![cfieldsTprojectAssign - pre-fix: after Assign the toolbar Refresh/Back are greyed out; the Save that "looks saved" never leaves the page](issue-1818-prefix-save-discarded.png)
 
 ![cfieldsTprojectAssign - post-fix: the Save display attributes POST lands and the toolbar stays live](issue-1818-postfix-save-sent.png)
+
+---
+
+## #1819 — addendum: raw `{count}` in the Assign/Unassign toast · verification trail
+
+The bug row above and commit `3128139a4` were left without a regression suite, a `docs/` page or
+a verification trail, and the issue stayed open. This addendum closes that gap. **No source change
+was made in this run** — the fix was already on the default branch (commit `3128139a4`, the same
+commit that fixed the sibling **#1818**); what was missing was proof.
+
+### The defect, re-measured
+
+Reproduced with the **pre-fix** file served unchanged from the docroot
+(`git show 3128139a4^:gui/templates/cfields/cfieldsTprojectAssign.html > tmp/issue1819_prefix.html`,
+opened as `/tmp/issue1819_prefix.html?tproject_id=<CFP Main>`), fixture `tmp/fixtures_1816.php`,
+logged in `admin/admin`:
+
+- Tick one row under *Available custom fields* → **Assign** → the toast reads, literally,
+  `{count} custom field(s) assigned.`
+- The BFF answered the very same call with the count, so the data was there to use:
+  `{"status":"ok","count":1,"tproject_id":5}`.
+
+### Why the landed fix is the right one
+
+`TLi18n.t(key, params)` substitutes `{name}` placeholders **only when a params object is passed** —
+`gui/templates/i18n/i18n.js:174-188`, the guard at `:180`:
+
+```js
+function t(key, params) {
+  var str = _strings[key] || key;
+  if (params && typeof params === 'object') {  // pre-fix both handlers passed nothing
+    $.each(params, function(k, v) {
+      str = str.replace(new RegExp('\\{' + k + '\\}','g'), function(){ return v; });
+    });
+  }
+  return str;
+}
+```
+
+The bundle string is correct (`gui/templates/i18n/en.json:713`),
+`"cfpa.msg.assigned": "{count} custom field(s) assigned."`, so a missing-params call returns the
+literal. The fix passes the BFF count straight through —
+`toast(t('cfpa.msg.assigned', { count: intOf(r.count) }), true)` on `:434` and the unassign twin on
+`:463`. `saveAll()` already interpolated (`t('cfpa.msg.saved', {count:n})`), which is exactly what
+made the bug easy to miss on a code read. Interpolating server-side was rejected: these are
+client-side bundle strings shared with the locale switcher. Stripping unknown `{...}` inside
+`TLi18n.t` was rejected too — it would hide the failing call site.
+
+### Regression matrix (live at :8082)
+
+| Action | Toast / modal | Result |
+|---|---|---|
+| Assign (post-fix) | `1 custom field(s) assigned.` | interpolated |
+| Unassign → confirm modal | `Unassign 1 selected custom field(s) from this test project?` | interpolated |
+| Unassign (confirmed) | `1 custom field(s) unassigned.` | interpolated |
+| Save display attributes | `N change(s) saved.` / `No changes to save.` | unchanged, still correct |
+| Re-assign an already-linked field | BFF `409 already_assigned` → `Those custom fields are already assigned to this test project.` | no raw placeholder |
+
+Event Viewer / `events`: **34** rows, **all `log_level=16` (INFO/audit)**, **0** Error/Warning before and after.
+
+### Regression suite
+
+`tmp/TLU_Test_Cases.md` → `## Regression — Issue #1819`, TC-1819-01 … TC-1819-09, **9/9 PASS**
+(TC-1819-01/02 are the pre-fix repro + BFF payload, TC-1819-03..07 the post-fix interpolation matrix,
+TC-1819-08 the Event Viewer, TC-1819-09 the merge-base gate).
+`TLU_REQUIRE_SUITE="Issue #1819" bash ai/verify_test_suites.sh` → 7 PASS / 0 FAIL, none lost.
+Fixture `tmp/fixtures_1816.php`.
+
+Docs mirror: `docs/Bugfix-Issue-1819-cfieldsTprojectAssign-Raw-Count-Placeholder.md`.
+
+![cfieldsTprojectAssign - pre-fix: the Assign toast prints the raw {count} placeholder](issue-1819-prefix-raw-count.png)
+
+![cfieldsTprojectAssign - post-fix: the Assign toast prints the interpolated count "1 custom field(s) assigned."](issue-1819-postfix-count-interpolated.png)
