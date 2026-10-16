@@ -97,6 +97,18 @@ custom field**
 
 ![Execution History no-rights user](exechist-nouser.png)
 
-**Cleanup:** legacy `lib/execute/execHistory.php`,
-`gui/templates/dashio/execute/execHistory.tpl`, `lib/execute/getExecNotes.php`
-retire with issue #1139.
+**Cleanup DONE (Refs #1139):** the legacy `lib/execute/execHistory.php`
+(302 redirect shim), `gui/templates/dashio/execute/execHistory.tpl` (dead
+Smarty popup) and `lib/execute/getExecNotes.php` (notes fragment shim) are
+**deleted** — every byte the notes shim returned came from
+`api/execnotesreadonly`, and no in-repo opener pointed at the legacy
+controller. The removed URLs now answer 404; the modern screen and its child
+popups are unaffected.
+
+**After the cleanup (Executions(3) + filters):**
+
+![Execution History after cleanup](1139-exechist-after-cleanup.png)
+
+**Details panel — execution notes served by the modern BFF:**
+
+![Execution History details after cleanup](1139-exechist-details-after-cleanup.png)
