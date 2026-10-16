@@ -189,3 +189,32 @@ Error/Warning entries). Tracking issue: #605.
 - **Verification:** `curl -s -b <cookies> -L "http://localhost:8082/lib/plan/planUrgency.php?tplan_id=0"` produces 0 new E_WARNING events (confirmed by DB query of `events` table). Same for missing/empty/non-numeric params.
 - **Regression test:** Added "Regression — Issue #1884" suite to `tmp/TLU_Test_Cases.md`; `TLU_REQUIRE_SUITE="Issue #1884" bash ai/verify_test_suites.sh` → PASS.
 - **Files changed:** `lib/plan/planUrgency.php` (+14/-7)
+
+### Issue #1926 (2026-10-16) — Bare project deep-link left the test-case table empty
+- **Symptom:** opening the screen with only `tproject_id` in the URL
+  (`?tproject_id=N`, no `tplan_id`) selected the default plan and populated the suite
+  list, but the test-case table stayed empty and the console logged one `400 (Bad
+  Request)`. Measured: `window.tplanId === 0` while `#tplanSel.value === "<plan>"`, and
+  `GET /urgency/suite?tplan_id=0…` → `{"error_code":"NO_TPLAN"}`.
+- **Root cause:** the BFF correctly normalizes a bare project link to the project's first
+  accessible plan (`api/plans/index.php` `GET /urgency`, `$tplan_id = $tplans[0]['id']`)
+  and returns it as `r.tplan`, but `render()` (`gui/templates/plans/testUrgency.html:251`)
+  only mirrored that id into the `<select>` and never assigned the module-level
+  `tplanId` — so the auto-selected suite was fetched with `tplan_id=0`.
+- **Fix:** one line in the branch that already trusts the server's choice —
+  `tplanId = parseInt(r.tplan.id, 10);` before `$sel.val(String(r.tplan.id))`. No
+  user-facing string changed; the no-plan `else` fallback is untouched.
+- **Blast radius:** this screen only. `planUpdateTC.html` / `platformsAssign.html` share
+  the code shape but their servers return `tplan: null` for a bare link, so they are not
+  affected (checked, no sibling issue filed).
+- **Testing:** fixture `tmp/fixtures_1926.sql` (project `URG Project`, plans
+  `URG Plan A` default / `URG Plan B`, suite A with 2 linked TCs, suite B with 1, build).
+  Verified in-browser: bare link now renders `URG Plan A` / `URG Suite A` with 2 rows;
+  suite click, plan switch, build selector, invalid `tplan_id` fallback and the radio
+  save (`urgency` 1 → 3 in `testplan_tcversions`) all pass; console clean, Event Viewer
+  clean. Regression suite `Regression — Issue #1926` (10 cases) PASS; CHANGELOG gate
+  13 PASS / 0 FAIL.
+
+| Before — empty table, `400 NO_TPLAN` | After — default plan's suite rendered |
+|---|---|
+| ![before](images/1926-testurgency-before.png) | ![after](images/1926-testurgency-after.png) |
