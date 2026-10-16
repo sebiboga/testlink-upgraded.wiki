@@ -65,7 +65,7 @@ were typed in**: they are user data, not UI strings.
 | Issue | What |
 |---|---|
 | #1853 (filed) | `cfield_mgr::_build_cfield()` classifies a hash key as a DATE part by its `_input` **suffix** instead of the type, so a non-date field keeps an ARRAY `cf_value` and `design_values_to_db()` fatals (`tlStringLen(): Argument #1 must be of type string, array given`). Affects every CF write path, not only this screen. |
-| #1854 (filed) | `check_string()` answers "forbidden characters" for a string whose `preg_match` returned 0 — with it, **no suite name was saveable at all**. |
+| #1854 (**fixed**) | The BFF called `check_string()` with the wrong polarity (`if (check_string(...)) -> bad_chars`): the helper returns `1 = check ok`, so **no suite name was saveable at all** while a name with a `|` passed. `check_string()` itself is correct; all callers now use `!check_string(...)`. |
 
 The CF silent-drop and the ungated delete in `api/suiteview` are deliberately
 **not** separate issues: they are exactly what `Refs #1852` fixes.
