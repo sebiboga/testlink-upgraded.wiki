@@ -13,6 +13,30 @@
   lost their only regression record, and the check every agent run executes to
   protect that record reported `6 PASS / 0 FAIL / EXIT=0` on the damaged file
 
+## UPDATE 2026-10-16 — the fix landed; a THIRD clobber found and repaired
+
+The commits above lived only on `origin/fix/issue-1849` and **never reached `sebiboga`**
+(`git merge-base --is-ancestor origin/fix/issue-1849 origin/sebiboga` → false, no PR was
+ever opened). The issue was reopened. This run re-landed the remedy directly on the default
+branch:
+
+* **Restored 50 suites still missing on `sebiboga`** — 15 from the `136fc4426` pre-image
+  (88 headings) and **35 from a third, previously untracked clobber**.
+* **Third clobber discovered by the new check on its first run:**
+  `a2f83249f` (2026-10-08, `+27/-2524`, 49 → 1 heading, subject
+  `test(#1878): suite 1878 for Admin usersView top-menu wiring+shim`). Same failure mode as
+  `136fc4426`. It is an ancestor of `sebiboga`, so it was invisible to the old merge-base gate.
+* **Check 3 ported** onto the current `ai/verify_test_suites.sh` (which had since gained the
+  #1876 EOF-normalisation) with header/CONTRACT/ENVIRONMENT docs and a corrected `--help`
+  range (`2,41p` → `2,66p`).
+
+Final gate: `TLU_REQUIRE_SUITE="Issue #1849" bash ai/verify_test_suites.sh` →
+**`8 PASS / 0 FAIL / 0 SKIP`, EXIT=0** on 263 suites; the same gate now **FAILS**
+(`1 FAIL (35 lost)`) on the file `sebiboga` carried before this fix. Restores are pure
+append (`git show --numstat` = `865 0` and `1974 0`). Docs mirror:
+`docs/Bugfix-Issue-1849-Test-Suite-Clobber-Check3-Restore.md`. Follow-up #1851 still covers the
+earliest `30aeecd0d` (595 → 1) retired-era clobber.
+
 ## Symptom
 
 Commit `136fc4426` — titled `testcases: append suite for #1089
