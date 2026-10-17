@@ -205,6 +205,14 @@ EXIT=1
    Tracked in [#1851](https://github.com/sebiboga/testlink-upgraded/issues/1851) with
    the product decision it needs.
 
+**UPDATE 2026-10-16 — the merge blind spot is closed.** The check-3 extractor used
+`git log --format='C %H' --numstat`, and `git log` prints **no stat block for a merge
+commit** by default, so a whole-file overwrite performed in a merge commit's own diff was
+invisible (fail-open `PASS`). Fixed in [#1923](https://github.com/sebiboga/testlink-upgraded/issues/1923)
+by adding `-m` so each merge is diffed per parent; the existing first-parent heading
+confirmation keeps normal merges from producing a false anchor. See
+[Bugfix-Issue-1923-Merge-Clobber-Check3-Blind-Spot](Bugfix-Issue-1923-Merge-Clobber-Check3-Blind-Spot).
+
 ## Verification
 
 Regression suite `Regression — Issue #1849` (26 cases) in `tmp/TLU_Test_Cases.md`.
