@@ -58,7 +58,8 @@ imported database works unchanged; the DDL is also mirrored in
 - `tc_risks` — one row per risk. `testproject_id` scopes the row to a test
   project; `name`, `impact`, `likelihood`, `severity`, `priority`, `status`,
   `owner`, `mitigation`, `notes` are the definition; `requirement_id` and
-  `tcase_id` are optional links (validated to belong to the same project);
+  `tcase_id` are optional links (validated to belong to the same project **and to
+  be of the expected node type** — 7/8 requirement vs 3 test case);
   `created_by`, `creation_ts` and `update_ts` provide a light audit trail.
   Indexes: `idx_risks_project (testproject_id)` and
   `idx_risks_status (testproject_id, status)`.
@@ -84,7 +85,8 @@ Machine codes: `not_authenticated` (401), `no_right` (403), `no_testproject`
 (400), `wrong_method` (405), `unknown_action` (400), `name_required` (400),
 `bad_status` (400), `invalid_requirement` (400), `invalid_tcase` (400),
 `duplicate_name` (409), `risk_not_found` (404), `bad_id` (400),
-`insert_failed` (500), `tproject_not_found` (404). A `tproject_id` of 0 falls
+`insert_failed` (500), `save_failed` (500), `delete_failed` (500),
+`tproject_not_found` (404). A `tproject_id` of 0 falls
 back to the session project (intended).
 
 The `refs` block of `init` lists the project's requirements and test cases
@@ -119,8 +121,35 @@ exercised over curl (401/403/404/400/405/409). The console is clean and the Even
 Viewer shows only the intended AUDIT rows (no new Error/Warning). A DataTable
 re-init bug (stacked header `aria-label`) was found while testing and fixed.
 
+## Post-review fixes (Refs #1930)
+
+A mandatory code review found no security holes but six should-fix items; all
+were applied before the screen closed:
+
+1. **BFF duplicate race** — `lib/functions/database.class.php` throws from
+   `exec_query()` on any XHR failure, so the post-`insert_id()` duplicate guard
+   was **dead code**. Writes are now wrapped in `try/catch`; SQLSTATE `1062`
+   answers `409 duplicate_name`, anything else `500`. (The same latent flaw in
+   `api/environments/index.php` was filed as bug **#1932**.)
+2. **Linked-node type proof** — the membership walk accepted any node in the
+   project (suite, plan, even the project root); it now returns the node's own
+   `node_type_id` and requires 7/8 for a requirement and 3 for a test case.
+3. Client `maxlength` lowered to 20000 to match the server cap (was silently
+   truncating at 20000 despite allowing 60000).
+4. Save/delete now bounce to the login page on `401` instead of showing a toast.
+5. The **Level** column sorts **numerically** by `risk_score` (previously
+   alphabetical: critical → high → low → medium); default order is
+   highest-risk first.
+6. A linked id missing from `refs` shows a `#id missing` placeholder instead of
+   silently clearing the link on the next save.
+
+Also: icon-only row buttons carry `aria-label`, and the **New** button stays
+hidden until `can_modify` is known. The DataTable header `aria-label` stacking
+affects other destroy+re-init screens and is filed as bug **#1931**.
+
 ## Screenshots
 
-![Risk Register — registry with metric tiles, level/status filters and the project chip](1930-risk-list.png)
+![Risk Register — registry with metric tiles, level/status filters and the project chip, sorted highest-risk first](1930-risk-list.png)
 ![Risk Register — create modal with the live derived risk level and the linked requirement/test-case pickers](1930-risk-create.png)
 ![Risk Register — read-only details modal showing the level product and the linked refs](1930-risk-details.png)
+![Risk Register — registry after the post-review fixes (numeric Level sort, highest risk first)](1930-risk-list-postreview.png)
