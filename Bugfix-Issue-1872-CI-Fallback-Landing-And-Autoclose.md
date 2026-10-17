@@ -265,3 +265,23 @@ git-credentials / `secrets.*`. **#1872 stays OPEN**; the workflow fix lives on l
 `fix/issue-1872-workflow-patch` → `56e9520a0` and is fully reproducible from §Fix above, while the
 `.gitattributes` mitigation + docs + suite land on the default branch through the normal artifact
 route (no workflow paths touched by those commits).
+
+---
+
+## Re-verification — fix-bug run 8 (2026-10-17, base `b30bc309f`)
+
+Eighth consecutive fix-bug run for #1872. Bug re-confirmed live on `origin/sebiboga @ b30bc309f`
+(8 `-X theirs` / 0 `-X ours`; 5 local-only auto-close REFS / 0 origin guards — identical topology
+to runs 3–7). The byte-identical 2-step patch from §Fix was re-applied on local branch
+`fix/issue-1872-workflow-patch` (`0cf8e0eea`, 7 files, 18+/13−): grep gates 0 theirs / 8 ours,
+0 local / 5 origin REFS + 5 fetch guards, `yaml.safe_load` 11/11, live rebase harness
+theirs → 0/45 / ours → 45/45 (re-measured this run), no-false-self-close token count 0.
+
+**Push wall re-measured:** `git push origin HEAD:fix/issue-1872-run8` →
+`! [remote rejected] … (refusing to allow a GitHub App to create or update workflow
+.github/workflows/compare-screens.yml without workflows permission)` — 8th consecutive run
+blocked by the same App-installation-level permission; no SSH key / alternate credential exists
+on the runner. Landable (non-workflow) artifacts of this run — the suite append
+`Regression — Issue #1872 (re-run … run 8, base b30bc309f)` and this docs section — were pushed
+to `origin/fix/issue-1872` (tip `8c40e1503`; gate re-run after rebase: 34 PASS / 0 FAIL).
+**Issue stays OPEN** (rulebook §7: no fake-close for an unpushed fix).
