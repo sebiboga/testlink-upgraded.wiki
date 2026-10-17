@@ -27,9 +27,19 @@ The "latest result" is the MAX(executions.id) per (tcversion_id, platform_id) on
 - Security: session auth + `bffSameOriginGuard` + `bffEnforceSession`; requires `testplan_metrics` on the owning project; all IDs are positive integers.
 
 ## Screenshots
-![Release Quality Gates - NO-GO](uploads/qg_no_go.png)
-![Release Quality Gates - CONDITIONAL](uploads/qg_conditional.png)
-![Release Quality Gates - GO (relaxed thresholds)](uploads/qg_go_relaxed.png)
+![Release Quality Gates - NO-GO (default thresholds)](1067-quality-gate-nogo.png)
+![Release Quality Gates - GO (relaxed thresholds)](1067-quality-gate-go.png)
+![Release Quality Gates - Romanian locale](1067-quality-gate-ro.png)
+
+## Verification
+Verified on `tmp/fixtures_1067.php` (project `QG1067` / plan `QG Release`; platforms Android/iOS; 1 open build; 7 assignments = 3 pass / 2 fail, one addressed through `BUG-1067`, 1 blocked, 1 not run; 3 requirements, 1 covered):
+- Default thresholds → **NO-GO**, score 29 (progress 85.7%, pass rate 50%, 1 unaddressed failure, coverage 33.3%).
+- Platform = iOS → **CONDITIONAL GO**, score 83 (1 assigned / 1 executed / 1 passed).
+- Relaxed thresholds → **GO**, score 100.
+- Empty plan → **NO-GO**, score 50 (total 0).
+- Guard matrix: 400 `invalid_request`, 404 `tplan_not_found`, 404 `project_mismatch`, 401 `not_authenticated`, 403 `no_right`, 405 `method_not_allowed`.
+- Export CSV: UTF-8 BOM, `;`-separated, localized headers, 6 gate rows + verdict/score line.
+- Event Viewer clean (no Error/Warning attributed to this screen/BFF).
 
 ## Refs
 - Issue #1067
