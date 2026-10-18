@@ -325,3 +325,32 @@ tip was a strict content subset — 0 lines destroyed).
 one-shot reproducible from §Fix above; it lands the moment a human or `workflows`-scoped
 credential applies the two steps (or cherry-picks `9abaa8060`), after which the gates in the
 table are re-run and the issue closed with evidence.
+
+## Re-verification — fix-bug run 10 (2026-10-18, base `f71ee56d8`)
+
+Tenth consecutive fix-bug run. Bug re-confirmed live on `origin/sebiboga @ f71ee56d8`
+(8 `-X theirs` / 0 `-X ours`; 5 local-only `"$BEFORE"..HEAD` auto-close REFS / 0 origin guards —
+identical topology to runs 1–9). The published 2-step patch was re-applied byte-identically on
+local branch `fix/issue-1872-workflow-patch` → `18eb7695f` (7 files, 18 insertions / 13 deletions):
+grep gates 0 theirs / 8 ours, 0 local / 5 origin REFS + 5 fetch guards, `yaml.safe_load` 11/11,
+live rebase harness theirs → 0/45 vs ours → 45/45 (re-measured with the overlapping #1694
+scenario: stale side rewrites the file, live side appends 45 lines), no-false-self-close token
+count (`#1872` literal) 0.
+
+**Landing routes re-measured (both blocked):**
+- `git push origin HEAD:fix/issue-1872` → `! [remote rejected] … without workflows permission`
+  (token minted this run, `iat` 2026-10-18T02:58Z — 10th consecutive blocked run).
+- Contents API (re-measured after run 1): non-workflow probe branch push ACCEPTED, then
+  `PUT …/contents/.github/workflows/fix-bug.yml` on it → **HTTP 403 `Resource not accessible by
+  integration`** — same App permission blocks the API route.
+
+**Correction to run 9's "zero bot-authored workflow commits ever":** wrong —
+`git log --author=github-actions -- .github/workflows/` shows the bot DID create/update workflow
+files in **August 2026** (`82c76c099` add of `merge-stale-branches.yml` + 8 update commits). The
+App installation **once held the `Workflows` permission** and lost it between Aug 2026 and the
+first blocked run (2026-10-07). A maintainer re-granting the permission restores the landing
+route with no code change, after which this branch lands as-is.
+
+**Issue stays OPEN** (rulebook §7: no fake-close for an unpushed fix). The fix remains one-shot
+reproducible from §Fix above (or cherry-pick `18eb7695f`); gates are re-run after landing, then
+the issue closes with evidence.
