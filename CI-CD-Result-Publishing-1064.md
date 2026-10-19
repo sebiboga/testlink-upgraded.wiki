@@ -52,5 +52,8 @@ Access denied state card for a user without the test execution right (role 3):
 
 ![CI/CD Result Publishing — no_right state card](cicd_publish_1064_norights.png)
 
+## Related
+- **Documentation half:** the [CI/CD Integration Hub](CI-CD-Integration-Hub-1940) (issue #1940) is the in-app integrator reference for this screen — workflow, formats, auth, error contract and copy-ready pipeline snippets.
+
 ## Refs
 - Issue #1064 (parent feature), tracking issue #1940
