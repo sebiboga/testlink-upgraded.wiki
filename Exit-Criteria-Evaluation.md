@@ -96,7 +96,8 @@ switcher got an accessible name through the new `common.language` key.
 ## Verification
 
 Suite `Suite — Issue #1953` in `tmp/TLU_Test_Cases.md` (15/15 PASS) plus
-`Suite — Issue #1953 (review fixes)` (12/12 PASS). Verified in the
+`Suite — Issue #1953 (review fixes)` (12/12 PASS) plus
+`Suite — Issue #1953 (correction)` (7/7 PASS). Verified in the
 browser as admin: render, verdict, build and platform filters, the criteria search,
 the details modal, the empty-project state, the 403 (right-less user) and 404
 (unknown project / cross-project plan) states; console clean; Event Viewer shows
@@ -105,6 +106,29 @@ only AUDIT rows, **0 new Error/Warning**. BFF error paths exercised over curl
 `ecv.*` key on the page. `php -l` clean on the BFF. Lighthouse: Accessibility 96,
 Best Practices 100 (the remaining colour-contrast findings are the shared Dashio
 house palette, identical to the sibling screens).
+
+## Suite correction
+
+Two measurements recorded in the earlier suites of this screen did not survive a
+re-run of the fixture and were corrected in the appended suite
+`Issue #1953 (correction)` (7/7 PASS). **The screen itself was not changed.**
+
+| Wrong record | Correct value |
+|---|---|
+| `Issue #1953 (review fixes)` case 1953-R.11: selecting `EV Build 2` gives **3 Met / 1 Not met / 75% Met %** | `EV Build 1` (id 5) gives **3 Met / 1 Not met / 75% Met %**; `EV Build 2` (id 6) gives **2 Met / 2 Not met / 50% Met %** — the case had the two build ids swapped |
+| `Issue #1953 (review fixes)` case 1953-R.2: the NA-only plan reads **0 Met / 0 Not met / 2 Manual** | the two criteria are **Not evaluated** (`na`), so the tiles read **0 Met / 0 Not met / 0 Manual / 0% Met %** and the counts strip "Met 0 · Not met 0 · Manual 0 · N/A 2" — the verdict is still `manual` (`evaluated = 0`) |
+
+The authoritative numbers of the fixture (`ECV1953` = 55, `EV Plan` = 58,
+`EV Build 1` = 5, `EV Build 2` = 6, `EV Platform 1` = 3, `ECV1953 NA ONLY` = 57,
+`EN Plan` = 60) are:
+
+| Scope | Tiles | Verdict |
+|---|---|---|
+| all builds | 7 Criteria / 6 Measurable / 1 Met / 3 Not met / 1 Manual / 25% Met % | `not_ready` |
+| `EV Build 1` | 3 Met / 1 Not met / 1 Manual / 75% Met % | `not_ready` |
+| `EV Build 2` | 2 Met / 2 Not met / 1 Manual / 50% Met % | `not_ready` |
+| `EV Platform 1` | 4 Met / 0 Not met / 1 Manual / 100% Met % | `ready` |
+| `ECV1953 NA ONLY` | 2 Criteria / 2 Measurable / 0 Met / 0 Not met / 0 Manual / 0% Met % | `manual` |
 
 ## Bugs found while testing this screen
 
