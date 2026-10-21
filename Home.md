@@ -54,6 +54,7 @@
 24b. **[Risk-Based Testing](Risk-Based-Testing)** - Dashboard read-only de risc (#1277)
 24c. **[Risk Register](Risk-Register)** - Registrul de riscuri al proiectului (#1930)
 24d. **[Risk Coverage Matrix](Risk-Coverage-Matrix)** - Acoperirea riscurilor, riscul rezidual și verdictul de release (#1951)
+24e. **[Exit Criteria Evaluation](Exit-Criteria-Evaluation)** - Evaluarea criteriilor de ieșire pe planul de test: verdict, KPI-uri, niveluri de test și verdict per criteriu (#1953) — perechea de evaluare a ecranului [Exit Criteria Definitions](Exit-Criteria-Definitions) (#1936)
 
 ### 🌍 i18n & Modernization:
 25. **[i18n — Localizare](i18n-Localizare)** - 10 limbi, switcher automat, arhitectura tehnica, cum adaugi o limba noua
