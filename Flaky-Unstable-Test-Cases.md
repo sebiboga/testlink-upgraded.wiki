@@ -99,6 +99,17 @@ behind it.
 7. **Contrast** — the teal header, the buttons and the verdict badges failed WCAG AA;
    Lighthouse now reports Accessibility 100 / 0 failed audits.
 
+## The Reports launcher (fixed in #1955)
+
+The launcher rewrote the `href` of a report **only** for the keys listed in
+`$legacy2modern`; a modernized report missing from that map kept the **relative** cfg
+url, the browser resolved it against the launcher page and answered **404**. The fix
+roots every modern `gui/templates/...` url and attaches the shared
+`tplan_id`/`tproject_id` context — 8 already-modernized reports (Release Quality
+Gates, Performance Test Reports, Automation Test Reports, CI/CD Result Publishing,
+Defect Intelligence, Test Strategy Report, Test Cases not run on any Platform,
+Metrics & Trends) are reachable again.
+
 ## Screenshots
 
 ![Flaky / Unstable Test Cases — verdict banner, KPI cards and the versions grid (English)](flaky_en.png)
