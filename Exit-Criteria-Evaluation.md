@@ -23,11 +23,12 @@ exactly that question, read-only.
 - **Six KPI tiles**: Criteria, Measurable, Met, Not met, Manual, Met %.
 - **Plan-results strip**: Assigned, Executed, Not run, Passed, Failed, Blocked,
   Progress %, Pass rate %.
-- **By test level** table: the six canonical levels (unit, integration, system,
-  acceptance, regression, release) with their criteria / met / not met / manual /
-  N/A counts.
-- **Criteria DataTable**: Name (clickable → details modal), Level, Metric, Actual,
-  Target, Status, Actions. Sortable and searchable; explicit *no match* state.
+- **By test level** table: one row per test level that actually carries criteria (the
+  canonical levels — unit, integration, system, acceptance, release — plus any other
+  level found in the data, which gets its own row instead of being dropped) with
+  their criteria / met / not met / manual / N/A counts.
+- **Criteria DataTable**: Name (clickable → details modal), Level, Metric, Target,
+  Actual, Status, Actions. Sortable and searchable.
 - **Details modal**: test level, metric, the comparison line
   (`85.7% ≥ 80% (minimum)`), the status, the entry criteria and the exit criteria.
 - **Three convention hints** that state the judging rules in words.
@@ -46,10 +47,15 @@ exactly that question, read-only.
 - **Count metrics** (`failed`, `blocked`) are **maximums** — met when
   `actual ≤ target`.
 - `metric = none` is never judged automatically → **Manual review**.
-- A criterion without a target value is **Not evaluated**.
+- A criterion without a target value is **Not evaluated** — and it carries **no
+  actual value** either (an unjudged criterion must never look like a measured one).
 - **Verdict** — `no_data` when the plan has no assigned test case; `manual` when
-  no criterion is measurable; `not_ready` when at least one measurable criterion
-  is not met; `ready` otherwise.
+  **nothing could be judged** (no criterion is measurable, or every measurable
+  criterion ended up "Not evaluated") — a human has to decide, so the verdict is
+  never "ready"; `not_ready` when at least one judged criterion is not met;
+  `ready` otherwise.
+- **Met %** is computed over the criteria that could really be judged
+  (`met + not_met`), so a criterion that needs a human decision cannot dilute it.
 - **Scope** — the whole plan, optionally restricted to one build and/or one platform.
 
 ## BFF API — `api/exitcriteriaevaluation/index.php`
@@ -72,21 +78,33 @@ Machine codes: `not_authenticated` (401), `no_right` (403), `unknown_action` (40
 (404), `tproject_not_found` (404), `project_mismatch` (404 — the plan belongs to
 another project), `method_not_allowed` (405, `Allow: GET, HEAD`).
 
+**No plan-existence oracle.** When the request does not assert a project, the plan is
+looked up first and a plan the caller may not see answers with the same opaque
+`404 tplan_not_found` as a plan that does not exist. Only an *asserted* project the
+caller may not see answers `403 no_right` — the answer therefore never reveals whether
+a plan id exists.
+
 ## i18n
 
-92 `ecv.*` keys plus `footers.exitCriteriaEvaluation` in **all 10** client bundles
+91 `ecv.*` keys plus `footers.exitCriteriaEvaluation` in **all 10** client bundles
 (`gui/templates/i18n/*.json`), plus `$TLS_href_test_strategy_exit_evaluation` in
 all 19 server locales. `ai/verify_i18n_coverage.sh` passes (9324 keys, 9/9 bundles).
+The DataTables pagination, the "entries per page" menu and the search inputs are
+localized too (`dtLanguage()` / `patchSearch()` on the client), and the shared locale
+switcher got an accessible name through the new `common.language` key.
 
 ## Verification
 
-Suite `Suite — Issue #1953` in `tmp/TLU_Test_Cases.md` (15/15 PASS). Verified in the
+Suite `Suite — Issue #1953` in `tmp/TLU_Test_Cases.md` (15/15 PASS) plus
+`Suite — Issue #1953 (review fixes)` (12/12 PASS). Verified in the
 browser as admin: render, verdict, build and platform filters, the criteria search,
 the details modal, the empty-project state, the 403 (right-less user) and 404
 (unknown project / cross-project plan) states; console clean; Event Viewer shows
 only AUDIT rows, **0 new Error/Warning**. BFF error paths exercised over curl
 (400/401/403/404/405). English and Romanian render fully translated, with no raw
-`ecv.*` key on the page. `php -l` clean on the BFF.
+`ecv.*` key on the page. `php -l` clean on the BFF. Lighthouse: Accessibility 96,
+Best Practices 100 (the remaining colour-contrast findings are the shared Dashio
+house palette, identical to the sibling screens).
 
 ## Bugs found while testing this screen
 
@@ -101,8 +119,36 @@ only AUDIT rows, **0 new Error/Warning**. BFF error paths exercised over curl
    `?tproject_id=99999` (or a `?tplan_id=` of another project) now shows the
    **Not found** state card instead of quietly displaying a different project.
 
+## Code review round 1 — corrections
+
+3. **A criterion without a target value was judged as met.** The evaluation loop read
+   the computed actual value before checking that the criterion has a target, so a
+   `progress` criterion with `target_value = NULL` ended up with the status "Met" and
+   a number in the *Actual* column. It is now **Not evaluated** with an empty actual
+   value.
+4. **The verdict said "ready" when nothing could be judged.** The BFF now also reports
+   `evaluated = met + not_met` and answers **`manual`** when `evaluated = 0` or when
+   no criterion is measurable — a human has to decide, so the verdict is never "ready".
+5. **The "Met %" tile was diluted** by criteria that were never judged — the
+   denominator is now `evaluated`.
+6. **An unknown metric id** crashed the evaluation with an `Undefined array key`
+   warning (Event Viewer) and was silently judged as met — the metric is now
+   sanitized to `none` (Manual review).
+7. **A plan the caller may not see leaked its existence** — see "No plan-existence
+   oracle" above.
+8. **A criterion on an unknown test level was dropped** from the "By test level" table,
+   so the level totals did not add up — it now gets its own row.
+9. **Accessibility**: the four toolbar selects, the six modal fields, the per-row action
+   button, the two DataTables search inputs, the `main` landmark and the shared locale
+   switcher were missing their accessible wiring — all fixed (Lighthouse Accessibility
+   90 → 96, Agentic Browsing 13 → 63).
+10. **Dead code**: the client-side criteria filter (and its "no match" row) was
+    removed — the tiles are now rendered from the summary computed by the BFF, which is
+    the single source of truth.
+
 ## Screenshots
 
 ![Exit Criteria Evaluation — verdict banner, KPI tiles, plan-results strip, per-level breakdown and the criteria grid (English)](ecv_en.png)
 ![Exit Criteria Evaluation — the criterion details modal](ecv_details.png)
 ![Exit Criteria Evaluation — the same dashboard in Romanian](ecv_ro.png)
+![Exit Criteria Evaluation — "Manual review": nothing could be judged automatically, a human has to decide](ecv_manual_review.png)
