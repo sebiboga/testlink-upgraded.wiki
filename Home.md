@@ -51,6 +51,9 @@
 22. **[Cerințe și Trasabilitate](Cerințe-și-Trasabilitate)** - Requirements coverage tracking, traceability matrix
 23. **[Rapoarte](Rapoarte)** - 7 tipuri rapoarte (execution, metrics, coverage, platform, tester, trending)
 24. **[Căutare și Filtrare Avansată](Cautare-si-Filtrare-Avansata)** - Advanced search, saved searches, bulk operations
+24b. **[Risk-Based Testing](Risk-Based-Testing)** - Dashboard read-only de risc (#1277)
+24c. **[Risk Register](Risk-Register)** - Registrul de riscuri al proiectului (#1930)
+24d. **[Risk Coverage Matrix](Risk-Coverage-Matrix)** - Acoperirea riscurilor, riscul rezidual și verdictul de release (#1951)
 
 ### 🌍 i18n & Modernization:
 25. **[i18n — Localizare](i18n-Localizare)** - 10 limbi, switcher automat, arhitectura tehnica, cum adaugi o limba noua
