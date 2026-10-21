@@ -55,6 +55,7 @@
 24c. **[Risk Register](Risk-Register)** - Registrul de riscuri al proiectului (#1930)
 24d. **[Risk Coverage Matrix](Risk-Coverage-Matrix)** - Acoperirea riscurilor, riscul rezidual și verdictul de release (#1951)
 24e. **[Exit Criteria Evaluation](Exit-Criteria-Evaluation)** - Evaluarea criteriilor de ieșire pe planul de test: verdict, KPI-uri, niveluri de test și verdict per criteriu (#1953) — perechea de evaluare a ecranului [Exit Criteria Definitions](Exit-Criteria-Definitions) (#1936)
+24f. **[Flaky / Unstable Test Cases](Flaky-Unstable-Test-Cases)** - Raport nou: verdictul de flaky pe versiunea de test case (flaky / stable / unproven / not run), KPI-uri, istoricul de execuții per versiune și export CSV (#1954)
 
 ### 🌍 i18n & Modernization:
 25. **[i18n — Localizare](i18n-Localizare)** - 10 limbi, switcher automat, arhitectura tehnica, cum adaugi o limba noua

@@ -329,6 +329,23 @@ Time to Fix:
 ├─ Slowest: 5 days (Low priority)
 ```
 
+## Flaky / Unstable Test Cases (raport nou, #1954)
+
+Raport nou in 2.0.1, fara pereche in 1.9.20: clasifica **fiecare versiune de test
+case** legata de plan dupa istoricul ei complet de executii, nu doar dupa ultimul
+rezultat.
+
+- **Verdict**: `flaky` (cel putin o trecere si o picatura, peste pragul de executii),
+  `stable`, `unproven` (prea putine executii ca sa fie evaluat) si `not run`.
+- **Filtre**: build, platforma (platforma restrange si universul versiunilor legate) si
+  numarul minim de executii.
+- **KPI-uri**: versiuni legate, executate, flaky, stable, unproven, not run, rata de
+  flaky, executii medii.
+- **Modal cu istoricul de executii** per versiune (data, status, build, platforma,
+  tester, durata, note) si **export CSV**.
+
+Detalii: [Flaky / Unstable Test Cases](Flaky-Unstable-Test-Cases).
+
 ## Executive Summary Report
 
 Pentru management/stakeholder-i.
