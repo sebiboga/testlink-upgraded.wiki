@@ -39,9 +39,10 @@ read only — it never writes an execution.
 - `pass_rate` = passed / executed, `coverage` = executed / assigned,
   `not_run` = assigned - executed (never negative).
 - `defects` = **distinct** `execution_bugs.bug_id` references (a varchar id — never
-  summed numerically).
+  summed numerically), restricted to the versions still linked to the plan.
 - The per-build table takes the latest execution per (version, build); the
-  per-platform table per (version, platform).
+  per-platform table per (version, platform) and walks the **union** of both
+  plans' platforms (a platform linked only to plan B still appears, zeros on A).
 - Both plans must belong to the **same** test project; plans of two projects are
   refused (`400 plans_not_comparable`).
 
@@ -54,9 +55,11 @@ read only — it never writes an execution.
 
 ## Rights and errors
 
-- `testplan_metrics` on the **owning** project of both plans. The client
-  `tproject_id` is only an assertion and never widens the query
-  (`404 project_mismatch`).
+- `testplan_metrics` on the **owning** project of both plans (the project picker
+  accepts `mgt_view_tc` / `mgt_modify_tc` / `testplan_metrics`, so a metrics-only
+  user can use the report). The client `tproject_id` is only an assertion and
+  never widens the query (`404 project_mismatch`). Comparing a plan with itself
+  is refused by the BFF (`400 invalid_request`), not only by the UI.
 - `400 invalid_request` / `plans_not_comparable` / `unknown_action`,
   `401 not_authenticated|session_expired`, `403 no_right`,
   `404 tplan_not_found|tproject_not_found|project_mismatch`,
@@ -95,5 +98,13 @@ Romanian locale:
   - Plan B defaulted to the same plan as Plan A and the `tplan_id` deep link was
     ignored → A = requested/current plan, B = the first different plan.
   - The delta green failed WCAG AA on striped rows (3.07) → darkened to 4.83.
+  - Project switch asserted the URL project instead of the selected one
+    (`404 project_mismatch`) → asserts the selection, waits for the in-flight
+    `init` and ignores a late answer for a project already left.
+  - Platform breakdown now walks the union of both plans (a B-only platform was
+    dropped); defects only count versions still linked to the plan; a plan with no
+    execution shows a warning banner instead of a false tie; CSV keeps negative
+    numbers numeric and localizes the "better" column; same-plan refused by the
+    BFF.
 - Fixture: `tmp/fixtures_1957.php`. Suite: `Issue #1957` in
   `tmp/TLU_Test_Cases.md`. Event Viewer: no new Error/Warning row.
