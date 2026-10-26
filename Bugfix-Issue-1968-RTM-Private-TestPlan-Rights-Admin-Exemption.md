@@ -63,7 +63,7 @@ shared primitive, not in the RTM endpoint.
 api/rtm/index.php:112-124              hasRight(..., $tplan_id, true) before the tproject assertion   (correct)
 lib/functions/tlUser.class.php:892-897 $getAccess => $accessPublic['tplan'] = testplan::getPublicAttr()
 lib/functions/testplan.class.php:7377  private plan => 0
-lib/functions/tlUser.class.php:966-987 no user_testplan_roles row =>
+lib/functions/tlUser.class.php:966-996 no user_testplan_roles row =>
                                        if (isset($accessPublic['tplan']) && $accessPublic['tplan'] == 0)
                                          return false;          <-- NO admin exemption
 lib/functions/tlUser.class.php:938-945 sibling TEST PROJECT branch: ... && globalRoleID != TL_ROLES_ADMIN
@@ -88,9 +88,9 @@ if(isset($accessPublic['tplan']) && $accessPublic['tplan'] == 0
 
 * Keeps the #1968 leak closed: a non-admin project-level role is still refused on a private plan.
 * Restores legacy admin parity and the already-shipped project-branch behaviour.
-* Fixes all **18** `api/*` metrics call sites that pass `$getAccess === true` in one place.
+* Fixes every 5-argument caller in one place: 18 `api/*` metrics call sites, of which 17 pass a plan id (strategyreport passes `null`), plus the plan-scoped callers such as `pageAccessCheck()` and `exec_delete`.
 
-Alternatives rejected: patching only `api/rtm` (leaves 17 other metrics BFFs broken for admin);
+Alternatives rejected: patching only `api/rtm` (leaves the other metrics BFFs broken for admin);
 duplicating the rule per endpoint (unverifiable, more surface).
 
 ## 5. Verification (measured)
