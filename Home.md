@@ -61,6 +61,7 @@
 24i. **[Baseline Snapshot Creation](Baseline-Snapshot-Creation)** - Creare explicită a unui instantaneu de referință per platformă, cu previzualizare, instantanee existente și refuz la plan fără execuții (#1964)
 24j. **[Requirements Based Report](Requirements-Based-Report)** - Raportul de acoperire a cerințelor pe plan: filtre platformă/build, verdict pe cerință, TCs legate expandabile, i18n EN/RO; controllerul legacy retras în shim (#1966)
 24k. **[Work Areas Hub](Modernize-Work-Areas-Hub)** - Pagina modernă de pornire a zonelor de lucru: patru carduri gated pe drepturi, păstrarea contextului proiect/plan și redirectarea linkurilor legacy `frmWorkArea.php?feature=` (#1971)
+24l. **[Test Plan Execution Burn-down](Execution-Burn-Down-Report-Modernized)** - Raport nou: seria planului în timp (executat cumulat vs rămas de executat), fereastră 7–365 zile, filtru build, KPI-uri, tabel zilnic cu totaluri, export CSV și repararea totalurilor pe fereastră (#1973/#1974)
 
 ### 🌍 i18n & Modernization:
 25. **[i18n — Localizare](i18n-Localizare)** - 10 limbi, switcher automat, arhitectura tehnica, cum adaugi o limba noua
