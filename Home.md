@@ -63,6 +63,8 @@
 24k. **[Work Areas Hub](Modernize-Work-Areas-Hub)** - Pagina modernă de pornire a zonelor de lucru: patru carduri gated pe drepturi, păstrarea contextului proiect/plan și redirectarea linkurilor legacy `frmWorkArea.php?feature=` (#1971)
 24l. **[Test Plan Execution Burn-down](Execution-Burn-Down-Report-Modernized)** - Raport nou: seria planului în timp (executat cumulat vs rămas de executat), fereastră 7–365 zile, filtru build, KPI-uri, tabel zilnic cu totaluri, export CSV și repararea totalurilor pe fereastră (#1973/#1974)
 
+24m. **[Test Plan Results by Build](Test-Plan-Results-by-Build-Modernized)** - Raport nou: starea fiecărui build al planului (executat/pass/fail/blocked/not run, coverage, pass rate, evenimente, ultima execuție), instantaneu plan-wide cu „latest wins”, filtru platformă, KPI-uri, verdict și export CSV (#1980)
+
 ### 🌍 i18n & Modernization:
 25. **[i18n — Localizare](i18n-Localizare)** - 10 limbi, switcher automat, arhitectura tehnica, cum adaugi o limba noua
 
