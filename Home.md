@@ -67,6 +67,8 @@
 
 24n. **[Test Plan Blocked Tests Ageing](Test-Plan-Blocked-Tests-Ageing-Modernized)** - Raport nou: îmbătrânirea backlog-ului blocat — fiecare versiune de test a cărei ultimă execuție este blocată, cu vechimea în zile, build/platformă, tester, defecte asociate și nota de blocare; verdict at_risk > 30 zile / watch > 7 zile, 9 KPI-uri, refiltrare build/platformă (un test recuperat pe un build nou nu mai este blocat), tabel oldest-first și export CSV (#1981)
 
+24o. **[Test Plan Completion Forecast](Test-Plan-Completion-Forecast-Modernized)** - Raport nou: prognoza finalizării planului — viteza de execuție (primele execuții/zi) pe o fereastră glisantă de 1–90 zile, data estimată de finalizare a lucrului rămas, verdict per milestone (on_track / at_risk ≤ +7 zile / late / past_due / stalled / no_milestone), 9 KPI-uri, tabel de proiecție pe milestone-uri, activitate zilnică și export CSV (#1983)
+
 ### 🌍 i18n & Modernization:
 25. **[i18n — Localizare](i18n-Localizare)** - 10 limbi, switcher automat, arhitectura tehnica, cum adaugi o limba noua
 
