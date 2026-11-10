@@ -65,6 +65,8 @@
 
 24m. **[Test Plan Results by Build](Test-Plan-Results-by-Build-Modernized)** - Raport nou: starea fiecărui build al planului (executat/pass/fail/blocked/not run, coverage, pass rate, evenimente, ultima execuție), instantaneu plan-wide cu „latest wins”, filtru platformă, KPI-uri, verdict și export CSV (#1980)
 
+24n. **[Test Plan Blocked Tests Ageing](Test-Plan-Blocked-Tests-Ageing-Modernized)** - Raport nou: îmbătrânirea backlog-ului blocat — fiecare versiune de test a cărei ultimă execuție este blocată, cu vechimea în zile, build/platformă, tester, defecte asociate și nota de blocare; verdict at_risk > 30 zile / watch > 7 zile, 9 KPI-uri, refiltrare build/platformă (un test recuperat pe un build nou nu mai este blocat), tabel oldest-first și export CSV (#1981)
+
 ### 🌍 i18n & Modernization:
 25. **[i18n — Localizare](i18n-Localizare)** - 10 limbi, switcher automat, arhitectura tehnica, cum adaugi o limba noua
 
