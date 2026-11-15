@@ -71,6 +71,7 @@
 24o. **[Test Plan Completion Forecast](Test-Plan-Completion-Forecast-Modernized)** - Raport nou: prognoza finalizării planului — viteza de execuție (primele execuții/zi) pe o fereastră glisantă de 1–90 zile, data estimată de finalizare a lucrului rămas, verdict per milestone (on_track / at_risk ≤ +7 zile / late / past_due / stalled / no_milestone), 9 KPI-uri, tabel de proiecție pe milestone-uri, activitate zilnică și export CSV (#1983)
 
 24p. **[Test Plan Execution Effort](Test-Plan-Execution-Effort-Modernized)** - Raportul 1.9.20 estamat vs real adus în 2.0.1: pentru fiecare versiune de test asignată, estimarea, durata reală înregistrată, variația (min/%) și verdictul over/within/not_run/untimed/no_estimate față de o toleranță configurabilă 0–100%, tabel ordonat după depășire + defalcare pe suită, 9 KPI-uri, refiltrare build/platformă, verdict de plan over/within/no_data, export CSV (#1984)
+24q. **[Test Plan Custom Fields Coverage](Test-Plan-Custom-Fields-Coverage-Modernized)** - Raport nou: acoperirea câmpurilor personalizate de proiectare a planului pe tot proiectul — un rând per plan cu atribuiri, cazuri cu valori, procent de acoperire și status empty/not_filled/partial/complete, 6 KPI-uri, filtru de status, legătură către raportul per plan și export CSV (#1994)
 
 ### 🌍 i18n & Modernization:
 25. **[i18n — Localizare](i18n-Localizare)** - 10 limbi, switcher automat, arhitectura tehnica, cum adaugi o limba noua
