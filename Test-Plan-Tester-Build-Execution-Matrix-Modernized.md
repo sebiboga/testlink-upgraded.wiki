@@ -82,7 +82,7 @@ to the `AUDIT` log.
 - `api/aside/index.php`: `link_report_tester_build_matrix` branch builds the
   contexted href for the Reports menu.
 - `lib/functions/common.php`: `$actions->testerBuildMatrix`.
-- i18n: `tbm.*` (92 keys) + `footers.testerBuildMatrix` in all 10 client
+- i18n: `tbm.*` (91 keys) + `footers.testerBuildMatrix` in all 10 client
   bundles; `$TLS_link_report_tester_build_matrix` in all 19 server locales.
   Gate `bash ai/verify_i18n_coverage.sh` = 9/9 PASS.
 
