@@ -10,7 +10,7 @@ Modernized net-new screen for issue **#1997** in TestLink 2.0.1.
   `GET|HEAD ?action=report&tplan_id=N[&tproject_id=P][&build_id=B][&platform_id=PL]`
 - Fixture: `tmp/fixtures_1997.php`
 - Test suite: `Issue #1997` in `tmp/TLU_Test_Cases.md`
-- Screenshots: TODO — capture `docs/screenshots/issue-1997-testerbuildmatrix-{en,build2,empty,ro,norights}.png`; the chrome-devtools screenshot call and its reset retry both timed out in this run.
+- Screenshots: default EN, build 2 + platform 1 filter, empty plan, RO locale, no-right user.
 
 ## Why a new report
 
@@ -102,5 +102,14 @@ to the `AUDIT` log.
   copied suite wording in the RO/JA/RU/ZH `tbm.*` bundles, missing `id`/`name`
   on the two DataTables search inputs, untranslated `__UNASSIGNED__` in CSV,
   and the per-build CSV header using the tester label.
-- TODO: recapture the five screenshots listed above and add them to this page
-  and the wiki mirror.
+## Screenshots
+
+![Default EN matrix](issue-1997-testerbuildmatrix-en.png)
+
+![Build 2 + platform 1 filter](issue-1997-testerbuildmatrix-build2.png)
+
+![Empty plan](issue-1997-testerbuildmatrix-empty.png)
+
+![Romanian locale](issue-1997-testerbuildmatrix-ro.png)
+
+![No-right user](issue-1997-testerbuildmatrix-norights.png)
