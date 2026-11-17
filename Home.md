@@ -73,6 +73,8 @@
 24p. **[Test Plan Execution Effort](Test-Plan-Execution-Effort-Modernized)** - Raportul 1.9.20 estamat vs real adus în 2.0.1: pentru fiecare versiune de test asignată, estimarea, durata reală înregistrată, variația (min/%) și verdictul over/within/not_run/untimed/no_estimate față de o toleranță configurabilă 0–100%, tabel ordonat după depășire + defalcare pe suită, 9 KPI-uri, refiltrare build/platformă, verdict de plan over/within/no_data, export CSV (#1984)
 24q. **[Test Plan Custom Fields Coverage](Test-Plan-Custom-Fields-Coverage-Modernized)** - Raport nou: acoperirea câmpurilor personalizate de proiectare a planului pe tot proiectul — un rând per plan cu atribuiri, cazuri cu valori, procent de acoperire și status empty/not_filled/partial/complete, 6 KPI-uri, filtru de status, legătură către raportul per plan și export CSV (#1994)
 
+24r. **[Test Plan Suite × Platform Coverage Matrix](Test-Plan-Suite-Platform-Coverage-Modernized)** - Raport nou: matrice suită × platformă — suitele planului pe rânduri, platformele pe coloane, fiecare celulă cu acoperirea și rata de trecere din ultima execuție per (platformă, versiune de test), aplicabilitate din `testplan_tcversions.platform_id`, filtrare pe celulă și pe platformă, CSV.
+
 ### 🌍 i18n & Modernization:
 25. **[i18n — Localizare](i18n-Localizare)** - 10 limbi, switcher automat, arhitectura tehnica, cum adaugi o limba noua
 
