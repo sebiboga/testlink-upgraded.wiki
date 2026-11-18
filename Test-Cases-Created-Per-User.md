@@ -1,16 +1,61 @@
-# Test Cases Created Per User (tcCreatedPerUserOnTestProject)
+# Test Cases Created Per User (tcCreatedPerUser)
 
-The "Test Cases Created Per User" report shows every test case version created by a selected user within a given time window.
+Refs #2000. This Dashio screen supersedes the earlier modern
+`results/tcCreatedPerUserOnTestProject.html` page. It shows every test-case
+version created by a selected user inside a date/time window, preserving the
+legacy 1.9.20 grouped-grid behavior.
 
-## Core elements
-- Filters: user, start date/hour, end date/hour; global search in the results grid.
-- Toolbar: Expand/Collapse Groups, Show all Columns (toggles the hidden User column), Reset Filters, MultiSort.
-- Results: DataTable grouped by User (legacy behavior: group by first column, hide grouped column), with per-column filters in the footer.
+## Filters
+- User: Any or a specific project user.
+- From / To: date plus hour selects (`00`–`23`). The hour applies to the window
+  boundaries, matching the legacy report.
+- Search, Reset and Export CSV actions; Export is disabled for empty/no-right states.
 
-### Per-column filters
-The modernized screen includes per-column footer filters (matching legacy ExtJS GridFilters):
-- **User**, **Test Suite**, **Test Case**, **Created**, **Last Modification**: text inputs (case-insensitive partial match).
-- **Importance**: select with values `All` / `Low` / `Medium` / `High` (exact match on the rendered importance label).
+## Results grid
+- Rows are grouped by User with collapsible group headers and per-group counts.
+- Expand/Collapse Groups toggles every group.
+- Show all Columns toggles the hidden User column.
+- Per-column footer filters: User, Test Suite, Test Case, Created and Modified
+  use case-insensitive text; Importance uses an exact All/Low/Medium/High select
+  on canonical values.
+- Reset Filters clears footer/global filters, restores User asc / Test Suite desc
+  and resets group collapse state.
+- MultiSort shows the Shift+click hint; clicking another header keeps the User
+  group column first.
 
-`Reset Filters` clears all column filters, resets search/order, and restores the legacy default sort (User asc, Test Suite desc).
+![Default grouped report](issue2000-tccreatedperuser-normal.png)
 
+![Collapsed groups and visible User column](issue2000-tccreatedperuser-grid-tools.png)
+
+![Date/hour filtered report](issue2000-tccreatedperuser-date-filter.png)
+
+## KPI strip and CSV
+- KPIs: versions created, distinct test cases, authors, first/last creation and
+  most active author.
+- CSV uses `;` separators, BOM, formula guard and localized headers, and keeps
+  the legacy Start time / End time columns in addition to the grid columns.
+
+## Implementation notes
+- HTML: `gui/templates/results/tcCreatedPerUser.html`
+- BFF: `api/tccreatedperuser/index.php`
+  (`GET|HEAD ?action=init`, `?action=report`; CSV is generated client-side
+  from the report payload)
+- i18n: `tcpcu.*` keys plus reused `tcPerUser.grid.*` / `tcPerUser.filter*` keys
+  in all 10 bundles; coverage gate passes 9/9 compared bundles.
+- Access: `testplan_metrics` on the addressed project; denials return a localized
+  no-right card and an AUDIT event, never a data leak.
+
+## Verification
+Suite `Issue #2000` (`tmp/TLU_Test_Cases.md`) records 2000.1–2000.22, all PASS:
+default/filtered/empty/no-right states, EN/RO, grouped-grid toolbar, footer
+filters, sort pinning, CSV parity, invalid input/HTTP method/anonymous access,
+ASIDE launcher, editor deep link, Close, console and Event Viewer checks. Bugs
+#2001–#2004 were found and fixed during testing.
+
+![Romanian locale](issue2000-tccreatedperuser-ro.png)
+
+![Empty project](issue2000-tccreatedperuser-empty.png)
+
+![No-right state](issue2000-tccreatedperuser-norights.png)
+
+![ASIDE launcher in the Dashio shell](issue2000-tccreatedperuser-aside.png)
