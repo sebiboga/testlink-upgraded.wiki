@@ -61,12 +61,14 @@ a daily table, KPI cards, scoped filters and CSV export.
 
 ## Verification
 
-Suite `Issue #2005` (`tmp/TLU_Test_Cases.md`) records 2005.1–2005.21, all PASS:
+Suite `Issue #2005` (`tmp/TLU_Test_Cases.md`) records 2005.1–2005.23, all PASS:
 default report, ASIDE/report launcher, each filter, Refresh/Apply/Close, CSV
 bytes, window bounds, empty plan, invalid request, unknown plan, project
 mismatch, invalid scoped filters, unsupported action/method, anonymous and
 no-right access, console checks and Event Viewer checks. Bug #2006 (singular
-banner for one execution) was found and fixed during testing.
+banner for one execution) and two aggregation defects (future-dated executions
+inflating coverage, mixed-status days undercounting distinct versions/testers)
+were found and fixed during testing.
 
 ![Empty plan](issue2005-executiontimeline-empty.png)
 
