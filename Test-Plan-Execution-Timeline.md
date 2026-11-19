@@ -12,7 +12,7 @@ a daily table, KPI cards, scoped filters and CSV export.
 - Build: active builds of the owning project only.
 - Platform: platforms linked to the report scope.
 - Tester: users with executions in the plan.
-- Result: passed, failed or blocked.
+- Result: any result status configured for the TestLink instance.
 - Apply re-runs the report; Refresh reloads the last valid request; Export CSV is
   disabled on empty/error states; Close returns to the home page.
 
@@ -22,12 +22,14 @@ a daily table, KPI cards, scoped filters and CSV export.
 
 ## Report content
 
-- KPIs: executions, assigned links, executed links, remaining links, coverage,
-  passed, failed, blocked and pass rate.
+- 13 KPIs: executions, assigned links, executed links, remaining links, coverage,
+  passed, failed, blocked, pass rate, active days, average per active day, first
+  execution and last execution.
 - Verdict banner handles single/multiple executions, no data, no assignments and
   unavailable/denied states.
-- Timeline DataTable: date, executions, passed, failed, blocked, distinct testers
-  and distinct builds.
+- Timeline DataTable: date, executions, passed, failed, blocked, other statuses,
+  distinct test-case versions, distinct testers, newly executed links and
+  cumulative coverage.
 - Context panel: plan, project, scope filter values, first/last activity and the
   report window.
 - CSV: UTF-8 BOM, semicolon separators, localized headers and a formula-injection
