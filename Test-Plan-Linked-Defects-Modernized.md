@@ -67,7 +67,7 @@ AUDIT-logged. Build/platform filter values must belong to that project/plan,
 
 Fixture `tmp/fixtures_2011.php` creates LDF2011 (plans LDF Plan/LDF Empty Plan,
 two builds, two platforms, four cases, six links across BUG-100/200/300 and a
-role-3 user). Suite `Issue #2011` records 22 executed cases plus 3 code-review
+role-3 user). Suite `Issue #2011` records 22 executed cases plus 4 code-review
 cases covering default
 aggregation, DataTable, detail modal, all filters, CSV, empty plan, the full
 BFF contract (init/report/detail/csv), 400/401/403/404/405 paths, locale switch,
