@@ -8,7 +8,8 @@ This read-only report groups the plan's `execution_bugs` links by defect.
 
 **Path:** ASIDE menu → Reports → *Test Plan Linked Defects*
 **URL:** `gui/templates/results/linkedDefects.html?tproject_id=<id>&tplan_id=<id>`
-**BFF API:** `api/linkeddefects/index.php?action=init|report|detail|csv&tplan_id=<id>[&tproject_id=<id>][&build_id=<id>][&platform_id=<id>][&status=all|p|f|b][&bug_id=<id>]`
+**BFF API:** `api/linkeddefects/index.php?action=init|report|csv&tplan_id=<id>[&tproject_id=<id>][&build_id=<id>][&platform_id=<id>][&status=all|p|f|b]`
+`api/linkeddefects/index.php?action=detail&tplan_id=<id>&bug_id=<id>[&tproject_id=<id>][&build_id=<id>][&platform_id=<id>][&status=all|p|f|b]`
 **Rights:** `testplan_metrics` on the project that owns the test plan.
 **Tracking issue:** [#2011](https://github.com/sebiboga/testlink-upgraded/issues/2011)
 
@@ -29,17 +30,18 @@ execution statuses and a verdict:
 
 * `failed` — at least one link on a failed execution;
 * `blocked` — no failed link, at least one blocked execution;
-* `passed` — only passed links;
+* `passed` — at least one passed link and no failed or blocked link (not-run links are allowed);
 * `unresolved` — links on not-run executions only.
 
 The plan verdict is `no_data` → `at_risk` (any failed defect) → `watch` (blocked
-links) → `clear`. Summary KPIs report total links, defects, executions, cases,
-builds, platforms, failed defects, blocked links and the pass rate of links.
+links) → `clear`. The eight KPIs report defects, links, executions, cases,
+builds, failed defects, blocked links and the pass rate of links.
 
 ## Screen features
 
 * Context strip with test plan and test project names.
-* Build, platform and result filters (All / Passed / Failed / Blocked).
+* Build, platform and result filters (All / Passed / Failed / Blocked); `bug_id`
+  is an API-only filter for the detail action.
 * Eight KPI tiles and a localized verdict banner.
 * Searchable, sortable 10-column DataTable of defects, ordered by link count.
 * Per-defect detail modal listing every linked execution (case, version, build,
@@ -65,13 +67,17 @@ AUDIT-logged. Build/platform filter values must belong to that project/plan,
 
 Fixture `tmp/fixtures_2011.php` creates LDF2011 (plans LDF Plan/LDF Empty Plan,
 two builds, two platforms, four cases, six links across BUG-100/200/300 and a
-role-3 user). Suite `Issue #2011` records 22 executed cases covering default
+role-3 user). Suite `Issue #2011` records 22 executed cases plus 3 code-review
+cases covering default
 aggregation, DataTable, detail modal, all filters, CSV, empty plan, the full
 BFF contract (init/report/detail/csv), 400/401/403/404/405 paths, locale switch,
 Reports menu entry, console and Event Viewer. The shared suite gate reports no
-lost suites; the i18n coverage gate passes 9/9; 76 `ldf.*` keys and the footer
-exist in all 10 client bundles and `$TLS_link_report_linked_defects` in all 19
-server locales. Event Viewer: 0 new Error/Warning rows.
+lost suites; the i18n coverage gate passes 9/9; 75 `ldf.*` keys plus
+`footers.linkedDefects` exist in all 10 client bundles and
+`$TLS_link_report_linked_defects` in all 19 server locales. Code review added
+explicit `session_expired` / `invalid_parameter` state cards that clear any
+stale report, and replaced the blank detail screenshot with a verified modal
+capture. Event Viewer: 0 new Error/Warning rows.
 
 Related files: `gui/templates/results/linkedDefects.html`,
 `api/linkeddefects/index.php`, `cfg/reports.cfg.php`, `api/aside/index.php`,
