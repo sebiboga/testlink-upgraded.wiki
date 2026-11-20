@@ -8,7 +8,7 @@ This read-only screen inventories every project keyword, its test-case/version
 footprint, execution result split and gap verdict.
 
 **Path:** Reports → *Project Keyword Usage Inventory*
-**URL:** `gui/templates/results/keywordUsage.html?tproject_id=<id>&tplan_id=<id>`
+**URL:** `gui/templates/results/keywordUsage.html?tproject_id=<id>`
 **BFF API:** `api/keywordusage/index.php?action=projects|init|report|detail&tproject_id=<id>[&keyword_id=<id>]`
 **Rights:** `mgt_view_tc` on the addressed test project.
 **Tracking issue:** [#2015](https://github.com/sebiboga/testlink-upgraded/issues/2015)
@@ -44,7 +44,7 @@ timestamps.
 * Refresh and Export CSV buttons; the CSV carries a UTF-8 BOM, a `;` delimiter
   and a spreadsheet-formula guard.
 * Localized 400/401/403/404/405 state cards, loading panel, empty-state card,
-  toast messages, generated-on footer and in-screen locale switcher.
+  toast messages, localized footer label and in-screen locale switcher.
 
 ## Security
 
@@ -61,7 +61,7 @@ spreadsheet formulas).
 Fixture `tmp/fixtures_2015.php` creates KUP2015 (6 cases, 2 suites, 5 keywords,
 6 links, 1 plan, 2 builds, 5 executions, an XSS-probe keyword), KUP2015 OTHER
 (foreign twin keyword), KUP2015 EMPTY (no keywords) and a role-3 user. Suite
-`Issue #2015` records 24 executed cases covering KPI math, all table columns,
+`Issue #2015` records 27 executed cases (2015.1–2015.24 + 2015r.1–2015r.3) covering KPI math, all table columns,
 detail modals (with and without linked cases), the usage filter, project
 switching and cross-project isolation, Refresh, CSV, stored-markup escaping,
 Romanian locale, no-right/anonymous states, invalid parameters, unknown
@@ -74,7 +74,9 @@ console is clean and Event Viewer has only AUDIT rows.
 Two bugs found during browser testing were fixed and closed:
 [#2016](https://github.com/sebiboga/testlink-upgraded/issues/2016) (distinct
 suite KPI) and [#2017](https://github.com/sebiboga/testlink-upgraded/issues/2017)
-(duplicate DataTables aria labels after Refresh).
+(duplicate DataTables aria labels after Refresh). The mandatory code review also
+fixed the Usage filter reset, numeric Coverage sorting and the plans KPI so a
+plan with tagged assigned cases but no executions is counted.
 
 Related files: `gui/templates/results/keywordUsage.html`,
 `api/keywordusage/index.php`, `cfg/reports.cfg.php`, `api/aside/index.php`,
