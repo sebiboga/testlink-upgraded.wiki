@@ -76,7 +76,8 @@ Two bugs found during browser testing were fixed and closed:
 suite KPI) and [#2017](https://github.com/sebiboga/testlink-upgraded/issues/2017)
 (duplicate DataTables aria labels after Refresh). The mandatory code review also
 fixed the Usage filter reset, numeric Coverage sorting and the plans KPI so a
-plan with tagged assigned cases but no executions is counted.
+plan with tagged assigned cases but no executions is counted while foreign-project
+plans are excluded.
 
 Related files: `gui/templates/results/keywordUsage.html`,
 `api/keywordusage/index.php`, `cfg/reports.cfg.php`, `api/aside/index.php`,
