@@ -19,7 +19,7 @@ TestLink 1.9.20 recorded bug links on individual executions, but only exposed th
 
 ## Screen
 
-- Toolbar: test plan / project context, Build, Platform, Verdict and Defect ID pickers, Refresh, Export CSV, Close.
+- Toolbar: test plan / project context, Build, Platform, Verdict and Defect ID pickers, Refresh (reloads the report with the current controls, not stale URL defaults), Export CSV, Close.
 - 10 KPI cards: linked defects, bug links, escaped, unverified, verified, verification rate, affected cases, builds in scope, platforms in scope and builds with links.
 - Plan verdict banner (`no_data` / `clear` / `watch` / `at_risk`) and localized empty/error state cards including the 403 `no_right` state.
 - Searchable/sortable DataTable with defect ID (opens the evidence modal), defect verdict, links, passed links, verified/unverified/escaped counts, verification rate, affected cases, builds, platforms and latest linked result.
@@ -33,7 +33,7 @@ TestLink 1.9.20 recorded bug links on individual executions, but only exposed th
 - Build and Platform filters re-scope both the links and the follow-up evidence. Defect ID is an exact case-sensitive filter. Verdict filters operate on the aggregated defect verdict.
 - Link statuses are normalized as `p` → passed, `f` → failed, `b` → blocked and anything else → not run. A link made on a passing execution is `escaped`. A link made on a non-passing execution is `verified` when a strictly later passing execution of the same `tcversion_id` and platform exists inside the scoped plan (ordered by `execution_ts`, then execution ID); otherwise it is `unverified`.
 - Defect verdict precedence is `escaped` > `unverified` > `verified`. Verification rate is `verified / (links - escaped) * 100`, rounded to one decimal; escaped links are excluded from the denominator.
-- KPIs describe the whole scoped plan; the DataTable, detail modal and CSV reflect the active filters. Affected cases are unique external case IDs that occur in the defect evidence. `builds with links` counts distinct link build names.
+- KPIs describe the current BFF scope, including Build, Platform and exact Defect ID re-scoping; the Verdict filter only narrows the DataTable, detail rows and CSV. Affected cases are unique external case IDs that occur in the defect evidence. `builds with links` counts distinct link build names.
 - Plan verdict is `no_data` without defects, `at_risk` when any escaped defect exists, `watch` when any unverified defect exists, otherwise `clear`.
 - `tproject_id` is asserted against the plan's owning project only after the plan is resolved and `testplan_metrics` is checked on that owner, so foreign-project probes cannot enumerate plans. Denials are written to AUDIT.
 
@@ -57,14 +57,14 @@ Security: `bffSameOriginGuard()` + `bffEnforceSession()`; responses carry `nosni
 - `api/aside/index.php` — Reports entry for `defectVerification.html`
 - `api/resultsnav/index.php` — `defect_verification` map row
 - `lib/functions/common.php` — `$actions->defectVerification`
-- `gui/templates/i18n/*.json` — 85 `dvg.*` + footer keys in all 10 bundles (`ai/verify_i18n_coverage.sh`: 9/9 PASS, 12922 keys)
+- `gui/templates/i18n/*.json` — 84 `dvg.*` + footer keys in all 10 bundles (`ai/verify_i18n_coverage.sh`: 9/9 PASS, 12922 keys)
 - `locale/*/strings.txt` — `$TLS_link_report_defect_verification` (19 locales)
 
 ## Verification
 
 Fixture `tmp/fixtures_2044.php` creates project DVG2044 (plan 2, empty plan 3, two builds, two platforms, four cases, six executions and five bug links) and a role-3 user `dvg2044norights`.
 
-Suite `Issue #2044` has 28 executed checks (2044.1–2044.28) covering the BFF contract, security, filters, deep links, modal, CSV, RO locale, empty plan, no-right state, Event Viewer and gate checks; the repository suite gate reports 34/34 with no suite lost. Bug #2045 (build/platform names rendered as booleans) and bug #2046 (deep-link filters ignored) were filed with the `bug` label and fixed in separate commits. Event Viewer after the browser pass contained only AUDIT rows (project creation, logins and the expected no-right denial), with no new Error or Warning entries.
+Suite `Issue #2044` has 32 executed checks (2044.1–2044.32) covering the BFF contract, security, filters, deep links, modal, CSV, RO locale, empty plan, no-right state, Event Viewer and gate checks; the repository suite gate reports 34/34 with no suite lost. Bug #2045 (build/platform names rendered as booleans) and bug #2046 (deep-link filters ignored) were filed with the `bug` label and fixed in separate commits. Event Viewer after the browser pass contained only AUDIT rows (project creation, logins and the expected no-right denial), with no new Error or Warning entries.
 
 ## Screenshots
 
