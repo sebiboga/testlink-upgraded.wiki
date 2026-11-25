@@ -33,6 +33,7 @@
 
 ### 📅 Planning & Coordination:
 13. **[Gestionarea Cerințelor](Gestionarea-Cerințelor)** - Requirements lifecycle (creare, tracking, prioritate)
+13b. **[Crearea cerințelor din export Mantis XML](Requirement-Mantis-Import-Modernized)** - Ecran Dashio + BFF, import cu un issue = o cerință, duplicate/FROZEN și i18n EN/RO (#1960)
 14. **[Planuri de Test](Planuri-de-Test)** - Creare planuri, atribuire teste, deadline management
 15. **[Adăugare/Înlăturare Test Cases în Planuri](Adaugare-Inlaturare-Test-Cases-in-Planuri)** - Selectare care teste intră în plan
 
