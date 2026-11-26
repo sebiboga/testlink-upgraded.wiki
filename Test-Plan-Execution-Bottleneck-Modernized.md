@@ -40,3 +40,5 @@ This net-new read-only Report answers a question 1.9.20 could not answer without
 - Suite `Issue #2070`: 12 cases covering the normal report, all filters and threshold, detail modal, CSV bytes and BOM, empty plan, authentication/rights/HTTP contract, state cards, menu wiring, RO/EN locales, gates and Event Viewer — all PASS.
 - PHP lint, extracted `node --check`, i18n coverage and suite gate all pass; Event Viewer has no new Error/Warning/L18N entries (AUDIT denials only).
 - Bugs #2071 (machine-code verdict labels) and #2072 (untranslated Romanian labels) were found during browser testing, filed with the `bug` label, fixed and closed.
+- Code review hardening: platform-aware execution grouping (no cross-platform double count), scope-aware KPIs/verdict/tester/build counters, tester filter narrows assignments, localized modal close `aria-label`, `session_expired` state card, `at_risk` CSS class and strict `>` slow threshold.
+- Bug #2073 filed (`bug`) for the remaining untranslated `ebn.*` values in de/es/fr/it/ja/pt/ru/zh; header, subtitle, verdict and toolbar are translated there and the Romanian bundle is complete.
