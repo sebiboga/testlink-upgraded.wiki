@@ -23,9 +23,9 @@ Legacy screens show build lists, execution results and defect links separately. 
 - The unit is one `testplan_tcversions` assignment of the selected plan; the report uses the plan's assigned test-case versions, not the suite tree.
 - The latest execution per `(build, tcversion)` is chosen by the highest execution `id`, matching the legacy "last recorded" behavior. An assignment with `platform_id = 0` matches any execution platform; a named platform assignment matches only that platform.
 - Without a platform filter, the latest global execution is used. With a platform filter, both the named platform and global (`platform_id = 0`) executions are eligible, but only the latest one in that scope supplies status and bug links.
-- Bug links are read only from the selected latest execution (`execution_bugs`), keyed by execution id; the same bug linked by two builds is still distinct evidence for each build, while the plan KPI counts it once across the filtered rows.
+- Bug links are read from the selected latest execution (`execution_bugs`) regardless of its status — a passing execution may carry a link — keyed by execution id; the same bug linked by two builds is still distinct evidence for each build, while the plan KPI counts it once across the filtered rows.
 - `coverage_pct = executed / assigned × 100`; `pass_rate = passed / executed × 100`; not-run assignments count as assigned but not executed.
-- Passed and not-run executions do not carry failure evidence; a failed or blocked execution carries its linked defects. Verdicts are `no_data` when nothing was executed, `not_ready` when a failure/block or linked defect exists, `at_risk` for reduced coverage/pass rate, and `ready` when coverage and pass rate meet 100%.
+- Verdicts: `no_data` when nothing was executed; `ready` when coverage >= 90%, pass rate >= 95% and there are no failed/blocked executions or linked defects; `at_risk` when coverage >= 70% and pass rate >= 80%; otherwise `not_ready`. The `at_risk` band can contain failures or defects, so it precedes the stricter `not_ready` fall-through.
 - Rights (`testplan_metrics`) are checked on the OWNING project before the client-supplied `tproject_id` assertion, so a rightful user cannot use a mismatched project to bypass the check. Denials are opaque 403 responses with an AUDIT event.
 
 ## API contract
@@ -47,7 +47,7 @@ Security: `bffSameOriginGuard()` + `bffEnforceSession()`, `nosniff` and `no-stor
 - `cfg/reports.cfg.php` — `build_release_readiness` entry in Reports for all roles.
 - `api/aside/index.php` — Reports entry with both project and plan IDs.
 - `lib/functions/common.php` — `$actions->buildReleaseReadiness`.
-- `gui/templates/i18n/*.json` — `brr.*` (88 keys) + `footers.buildReleaseReadiness` + `brr.banner.mixed` in all 10 bundles; `ai/verify_i18n_coverage.sh` passes 9/9 with 13790 keys.
+- `gui/templates/i18n/*.json` — `brr.*` (88 keys, including `brr.banner.mixed`) + `footers.buildReleaseReadiness` in all 10 bundles; `ai/verify_i18n_coverage.sh` passes 9/9 with 13790 keys.
 - `locale/*/strings.txt` — `$TLS_link_report_build_release_readiness` in all 19 server locales.
 
 ## Verification
