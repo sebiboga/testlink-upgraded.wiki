@@ -55,7 +55,7 @@ Security: `bffSameOriginGuard()` + `bffEnforceSession()`, `nosniff` and `no-stor
 - Fixture `tmp/fixtures_2087.php`: project `BRR2087`, one plan, four builds, two platforms, four assigned versions and dated executions; a role-3 `brr2087norights` user was added. The fixture was rerun after the bug-fix pass to produce clean final screenshots.
 - Suite `Issue #2087`: browser-verified normal/filtered/detail/CSV/RO/no-right states, all verdict banners, 400/401/403/404/405 error cards, i18n and syntax gates, Event Viewer and wiring. Suite gate reports 34 PASS / 0 FAIL / 0 SKIP.
 - Bugs found during testing/code review: #2088 (Detail modal cleared the loaded report), #2089 (platform filter mixed bug links across platforms), #2090 (no-data scope showed the Ready banner) and #2091 (Detail used an unapplied platform filter). All were filed with the `bug` label, fixed in `91c3ab06a`, browser-reverified and closed.
-- PHP lint, extracted `node --check`, JSON validation, i18n coverage and suite gates pass. Event Viewer has 6 AUDIT rows and 0 Error/Warning entries after all fixture, login, denial, filter, CSV, locale and fix paths.
+- PHP lint, extracted `node --check`, JSON validation, i18n coverage and suite gates pass. Event Viewer has 13 AUDIT rows and 0 Error/Warning entries after all fixture, login, denial, filter, CSV, locale and fix paths.
 
 ## Screenshots
 
