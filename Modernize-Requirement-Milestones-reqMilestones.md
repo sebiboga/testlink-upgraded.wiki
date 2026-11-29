@@ -16,7 +16,7 @@ Refs: **#2133**. Bug found and fixed while testing: **#2134** (invalid
 ## Architecture (2.0.1)
 - **Modern UI**: `gui/templates/requirements/reqMilestones.html` — standalone Dashio page (teal header, dark toolbar, context card, 9 KPI cards, verdict banner, 10-column DataTable, detail modal, footer locale switcher).
 - **BFF API**: `api/reqmilestones/index.php` — `GET|HEAD ?action=projects|plans|init|report`.
-- **Entry point**: ASIDE *Test Plan → Requirement Milestones*, gated by `testplan_metrics` and at least one accessible plan; also deep-linkable with `?tproject_id=P&tplan_id=T[&locale=ro]`.
+- **Entry point**: ASIDE *Test Case Execution → Requirement Milestones*, gated by `testplan_metrics` and at least one accessible plan; also deep-linkable with `?tproject_id=P&tplan_id=T[&locale=ro]`.
 - **No Smarty**: the 1.9.20 Smarty tree has no `reqMilestones` screen; this is additive.
 
 ## Behavior / Features
@@ -25,7 +25,7 @@ Refs: **#2133**. Bug found and fixed while testing: **#2134** (invalid
 - Table columns: milestone, target date, requirement (doc id + name), specification, linked cases, executed count, P/F/B split, days left, verdict, detail button. The DateTable sorts/searches locally and reflects the server-side filters.
 - Detail modal: milestone/requirement/verdict header plus one row per linked case with result, run date and build/platform.
 - Explicit localized state card for `400 invalid_request`, `401`, `403 no_right`, `404 tplan_not_found`, `404 project_mismatch`, `405 method_not_allowed`; a 401 bounces to `login.php?note=expired`.
-- i18n: `rmst.*` (78 keys) + `footers.reqMilestones` × **10** bundles; `$TLS_link_requirement_milestones` × **19** server locales (RO translated, others English fallback). Gate `ai/verify_i18n_coverage.sh`: 9 bundles compared, 14233 keys, 0 missing.
+- i18n: `rmst.*` (78 keys) + `footers.reqMilestones` × **10** bundles; `$TLS_link_requirement_milestones` × **19** server locales (RO translated, others English fallback). Gate `ai/verify_i18n_coverage.sh`: 9 bundles compared, 14234 keys, 0 missing.
 
 ## Authorization / ownership
 - The **owning** project is resolved from `testplan_id → testplans.testproject_id` before any report data is returned; a mismatched `tproject_id` is `404 project_mismatch`, not a wrong-project read.
@@ -48,6 +48,7 @@ Re-runnable fixture `tmp/fixtures_2133.php` creates project `RMST2133` (requirem
 - `php -l`, all 10 bundles `python3 -m json.tool`, i18n coverage gate and mandatory code review all PASS.
 
 ## Screenshots
+
 ![Requirement Milestones normal state](issue-2133-normal.png)
 ![Filtered passed row](issue-2133-filtered.png)
 ![Detail modal](issue-2133-detail-modal.png)
