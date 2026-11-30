@@ -37,4 +37,16 @@ four columns, the link and no delete control; `code_tracker_enabled=0` and a
 tracker with no linked row both yield an empty section; i18n gate 9/9; suite
 `Task — Issue #1154` PASS; 0 Error/Warning rows in `events`.
 
+## Review hardening
+
+The review-found ordering gap is closed: scripts are ordered by `code_path`
+like legacy (`zzz-repo/a.py` renders before `aaa-repo/b.py`). PHP 8 `Error` and
+`TypeError` paths are caught with `\Throwable`, the project gate is inside the
+guard, and a direct `testproject_codetracker` query avoids the unguarded type
+lookup in `getLinkedTo()`: a `type=999` tracker returns an empty section with
+no warnings. Only `http(s)` view URLs become links, rows are guarded against
+nulls, and anchors use `rel="noopener noreferrer"`. A read-only plan user sees
+the table with no controls, and a temporary v2 script link confirmed
+version-scoped results (`v801 → src/probe.py`, `v802 → only-v2.py`).
+
 Refs #1154, #1039.
