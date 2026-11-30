@@ -12,7 +12,7 @@ platform histories) and **#2141** (untranslated labels in the locale bundles).
 
 ## Architecture (2.0.1)
 - **Modern UI**: `gui/templates/results/resultStreak.html` — standalone Dashio page (teal header, dark toolbar, context card, KPI strip, verdict banner, searchable DataTable, build/platform/verdict filters, evidence modal, CSV export and footer locale switcher).
-- **BFF API**: `api/resultstreak/index.php` — `GET|HEAD ?action=projects|init|report|detail|csv`.
+- **BFF API**: `api/resultstreak/index.php` — `GET|HEAD ?action=init|report|detail|csv`; `detail` requires both `tcversion_id` and `streak_platform_id`.
 - **Entry point**: ASIDE *Test Plan → Execution Result Streak* and the Reports launcher, also reachable with `?tproject_id=P&tplan_id=T[&locale=ro]`.
 - **No Smarty**: the 1.9.20 tree has no equivalent screen; this is additive.
 
@@ -23,19 +23,19 @@ platform histories) and **#2141** (untranslated labels in the locale bundles).
 - Verdicts: `hot_streak`, `failure_streak`, `blocked_streak`, `mixed`, `never_run`; plan verdicts are `no_data`, `at_risk`, `watch`, `mixed` and `stable`.
 - The evidence modal is keyed by `(tcversion_id, streak_platform_id)` and shows every run in scope with build, platform, date and note.
 - Localized 400, 401, 403, 404 and 405 state cards; a 401 bounces to `login.php?note=expired`.
-- i18n: `rst.*` (100 keys) + `footers.resultStreak` × **10** bundles; `$TLS_link_report_result_streak` × **19** server locales. Gate `ai/verify_i18n_coverage.sh`: 9 bundles compared, 14453 keys, 0 missing.
+- i18n: `rst.*` (100 keys) + `footers.resultStreak` × **10** bundles; `$TLS_link_report_result_streak` × **19** server locales (16 translated). Gate `ai/verify_i18n_coverage.sh`: 9 bundles compared, 14453 keys, 0 missing.
 
 ## Authorization / ownership
 - The owning project is resolved from `tplan_id → testplans.testproject_id` before report data is returned; a mismatched `tproject_id` is `404 project_mismatch`, not a wrong-project read.
 - `testplan_metrics` is enforced on the owning project with `hasRight(..., true)`; denials are written to the Event Viewer as `AUDIT`.
-- `projects` and `init` require a read right on the addressed project; platform options come from `testplan_platforms`.
+- `init` requires `testplan_metrics` on the owning project; platform options come from `testplan_platforms`.
 - Session gate (`bffEnforceSession`), same-origin guard (`bffSameOriginGuard`), `nosniff` and `Cache-Control: no-store` on every answer; all interpolated values are integers or bounded enum strings.
 
 ## Bugs found and fixed
 | Issue | Symptom | Fix |
 |---|---|---|
 | **#2140** | A four-pass streak on platform A was collapsed with a later platform B failure into one mixed row. | Group assignments and executions by `(tcversion_id, platform_id)`, preserve platform-specific never-run rows, scope the detail modal by both ids, add a Platform column to the report and CSV, and relabel KPIs as assigned/executed version-platform rows. Verified the platform-A streak survives; issue closed. |
-| **#2141** | Many `rst.*` values stayed English, Portuguese Build labels were Russian and CSV headers were hardcoded English. | Reused existing translated strings where possible, translated the remaining keys in all nine non-English bundles, added 12 CSV header keys and localized headers from `?locale=...`. Verified Romanian UI and CSV; issue closed. |
+| **#2141** | Many `rst.*` values stayed English, Portuguese Build labels were Russian, CSV headers were hardcoded English and the server Reports label was English in 16 non-English locales. | Reused existing translated strings where possible, translated the remaining keys in all nine non-English bundles, added 12 CSV header keys, localized headers from `?locale=...` and translated `$TLS_link_report_result_streak` in all 16 non-English server locales. Verified Romanian UI and CSV; issue closed. |
 
 ## Regression
 Re-runnable fixture `tmp/fixtures_2139.php` creates project `RST2139`, one plan
