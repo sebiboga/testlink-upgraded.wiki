@@ -494,3 +494,15 @@ row. Code review APPROVE.
 ![Execute Tests import button before fix](issue-1156-exectest-before.png)
 
 ![Execute Tests import button after fix](issue-1156-exectest-after.png)
+
+## Remote/automation execution restored in Execute Tests (Gap #1157, Refs #1157)
+
+**Legacy behaviour:** `gui/templates/dashio/execute/execSetResults.tpl:275-278` rendered an `execute_cases` button when `$tlCfg->exec_cfg->enable_test_automation` was enabled and the selected version was automated; it called `api/execsetresults/index.php`'s `remote_exec` flow, which invoked `lib/functions/remote_exec.php` `executeTestCase()` over XML-RPC (endpoint from the design-time `RE-XMLRPC_url_*` custom fields) and persisted an AUTO execution before rendering the feedback block in `include/execSetResultsRemoteExec.inc.tpl`. The 2.0.1 Execute Tests screen dropped the button and the BFF action entirely.
+
+**Implementation:** `api/execute/index.php` `GET ?action=init` now exposes `test_automation_enabled`, and a new `POST ?action=remoteExec` mirrors the legacy action: `testplan_execute` right, automation-config gate, active/open build, plan platform and plan-link guards, `tcversions.execution_type=2` automated-only gate, endpoint via `cfield_mgr::getXMLRPCServerParams()`, legacy `executeTestCase()` call, AUTO `executions` INSERT with `tcversion_number`, code/domain result normalization and the legacy `configProblems` / `connectionFailure` / scheduled feedback map. `gui/templates/execute/execTest.html` renders the flag + write-access + automated-version gated **Execute and Save Results** button and refreshes the form/history/list with a localized toast. No new i18n keys needed — the existing `esr.remoteExec*` keys are reused in all 10 bundles.
+
+**Verification (suite `Task — Issue #1157`, PASS):** fixture project 1 / plan 2 / build 1 / platform 1 with automated versions 8 and 11 and manual version 14, `RE-XMLRPC_url_tcase` on version 8 and a mock XML-RPC server on 127.0.0.1:9999. With automation enabled the button appeared only on the automated case and a click wrote an AUTO execution (`status=p`, `execution_type=2`, `tcversion_number=1`) and refreshed history/list; a `passed` domain answer normalized to `p`; the manual case had no button and a direct POST returned 400; automation disabled hid the button and made the POST 403; missing server custom fields produced `configProblems`; an unlinked platform produced 400. `php -l`, extracted inline JS `node --check`, `bash ai/verify_i18n_coverage.sh` (9/9 PASS) and `TLU_REQUIRE_SUITE="Issue #1157" bash ai/verify_test_suites.sh` (34 PASS / 0 FAIL) all passed, and the Event Viewer held 0 new ERROR/WARNING rows.
+
+![Execute Tests remote execution button](screenshots/issue-1157-execTest-remote-exec-button.png)
+
+![Execute Tests remote execution feedback](screenshots/issue-1157-execTest-remote-exec-done.png)
