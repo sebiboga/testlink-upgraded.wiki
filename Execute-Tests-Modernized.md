@@ -525,3 +525,16 @@ row. Code review APPROVE.
 ![Execute Tests filtered to Logout](issue-1158-execTest-filter-tree-filtered.png)
 
 **Commits:** `c6ef22a0f` (BFF), `7913a2334` (screen + i18n), branch `task/issue-1158`.
+
+## Backward navigation ("move to previous") restored in Execute Tests (Gap #1159, Refs #1159)
+
+**Legacy behaviour:** the 1.9.20 execution controller accepted `move2previous` (`execSetResults.php`: `$args->doMovePrevious = isset($_REQUEST["move2previous"])`, `moveTowards = backward`, `doNavigate = doMoveNext || doMovePrevious`) so a tester could step backwards through the execution set without saving. The modernization ported only the forward direction (`execNextTarget` / `moveToNext` / the `Next` button in `gui/templates/execute/execTest.html`); no predecessor helper or button existed, so the tester had to re-pick from the list to go back.
+
+**Implementation:**
+- `gui/templates/execute/execTest.html` adds `execPrevTarget()` (mirror of `execNextTarget()` at `:1138`): predecessor inside the same `visibleItems()` set used by the grid/tree/export; `unlimited` walks the whole visible list with cyclic wrap, `limited` wraps only among members of the same suite path. Added `moveToPrevious()` (`:1194`, navigate WITHOUT saving, legacy `move2previous`) and a read-only-gated `Previous` button (`fa-arrow-left`, `:1703`) next to `Next` in the form save-row.
+- No BFF change: `api/execute/index.php` already exposes `save_and_move` (init payload `:765`) and the whole visible list, and navigation is computed client-side exactly like the existing forward direction.
+- Two new keys `exe.moveToPrevious` + `exe.noPrevCase` in all 10 locale bundles (en, ro, de, es, fr, it, ja, pt, ru, zh).
+
+**Verification (suite `Task — Issue #1159`, PASS):** fixture `tmp/fixtures_1126.sql` (project 1000 / plan 2000 / suite A / `PATC-1`, `PATC-2`) plus open build 5000. Before the change the execution form had only `Save and move to next` + `Next`. After: a `Previous` button renders; from the first item `PATC-1` it wraps to the last `PATC-2` (unlimited cyclic), from `PATC-2` it opens the direct predecessor `PATC-1`, and `Next` still works forward. Browser console clean; `events` only held the informational login AUDIT row (no new ERROR/WARNING). `python3 -m json.tool` ×10, `bash ai/verify_i18n_coverage.sh` (14651 keys, 9/9 PASS) and `TLU_REQUIRE_SUITE="Issue #1159" bash ai/verify_test_suites.sh` (34 PASS / 0 FAIL) all passed.
+
+![Execute Tests Previous button](issue-1159-execTest-previous.png)
