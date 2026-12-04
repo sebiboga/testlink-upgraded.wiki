@@ -97,3 +97,33 @@ A defect found while testing — the latest saved run's KPIs/charts were not sho
 on page load — is filed as **#2146** and fixed in `c45ed419e`.
 
 Test suite: `tmp/TLU_Test_Cases.md`, suite `Issue #2145` (13 cases, PASS).
+
+## Defect #2148 — plan/build deep-link filtering (fixed)
+
+Opening the viewer with `?tproject_id=…&tplan_id=…&build_id=…` showed the
+addressed plan/build in the toolbar, but the **Saved runs** table and the
+**Latest run** KPIs were computed project-wide: the deep link was used only for
+the cosmetic labels and never appended to the data requests.
+
+![Before: toolbar says Plan A / Build 1, but the list shows Plan B and the KPI strip is the project-wide newest run](issue-2148-before.png)
+
+Root cause: `loadRuns()` called `apiUrl('runs')` with only `tproject_id`, and
+`loadLatestSummary()` then opened `STATE.runs[0].id` — the newest run of the
+whole project (`ORDER BY id DESC`). The BFF already supported the filter
+(`api/jmeterjtl/index.php:392-393`), so no backend change was needed.
+
+Fix (`gui/templates/results/jmeterJtlViewer.html`): the page stores
+`planFilter`/`buildFilter` once (ignoring ids that do not belong to the resolved
+project or are not in the project's options), appends them to `action=runs`
+through `filterExtra()`, preselects and preserves the upload plan/build, adopts
+the upload context after a successful upload, keeps the filter on Refresh and
+Delete, and clears it when the project selector changes.
+
+![After: only the Plan A / Build 1 run and its KPIs](issue-2148-after.png)
+
+Regression matrix (live, `admin`): both filters / plan-only / build-only / none
+/ stale ids / negative ids / other project / Refresh / Delete / upload with the
+preselected context / upload with a changed plan / project switch — all PASS;
+the browser console is empty and the Event Viewer has no new Error/Warning rows.
+Test suite: `TLU_Test_Cases.md`, suite `Regression — Issue #2148` (15 cases).
+Fix commit `85e42a24d` on `fix/issue-2148-jmeter-deep-link`.
