@@ -151,7 +151,7 @@ Fix: a monotonic `loadSeq` generation is captured at the start of `loadInit()`;
 each async callback returns early when its generation is no longer current
 (`seq !== loadSeq`) *before* touching state or the global project id.
 `loadRuns()`/`loadLatestSummary()` inherit the generation, while standalone
-reloads (Delete/Upload) start a new one. The `detail` callbacks additionally
+reloads (Delete/Upload) reuse the current generation. The `detail` callbacks additionally
 drop a response whose `run.testproject_id` differs from the current
 `tproject_id`. The existing `STATE.runs`/`STATE.summary` reset in `loadInit()`
 is kept.
