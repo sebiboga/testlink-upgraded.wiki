@@ -555,3 +555,19 @@ row. Code review APPROVE.
 ![Execute Tests create-issue tracker metadata modal](issue-1160-exectest-create-metadata.png)
 
 **Commits:** `2fa771806` (screen + CHANGELOG + screenshot), branch `task/issue-1160`.
+
+## Copy issues from latest execution restored in Execute Tests (Task #1161, Refs #1161)
+
+The legacy `exec_cfg->copyLatestExecIssues` option (TestLink 1.9.20 `exec_controls.inc.tpl:74-79` / `exec_img_controls.inc.tpl:91-97`) was missing from the modern Execute Tests screen. It is now restored end to end.
+
+**Implementation:**
+- `api/execute/index.php` `?action=init` exposes `copy_latest_exec_issues_enabled` and `copy_latest_exec_issues_default`, read defensively from `exec_cfg->copyLatestExecIssues` (`config.inc.php:1197-1208`).
+- `?action=save` parses `copy_issues` and **re-checks the config `enabled` flag server-side** (a forged payload cannot enable a config-disabled feature); it captures the system-wide latest execution id for the `tcversion_id` (`testcase::getSystemWideLastestExecutionID()` → `MAX(executions.id)`) **before** `write_execution()` — otherwise the fresh row would become the source — and then re-links the source bug ids via the legacy `copyIssues()` (`lib/functions/exec.inc.php:766`), returning `copy_issues: {requested, status_ok, copied}` and writing an AUDIT event. The copy is best-effort and never fails the execution save.
+- `gui/templates/execute/execTest.html` renders the checkbox via `renderCopyIssuesBlock()` right after the Linked Bugs card, only when enabled and pre-checked from `->default`, disabled in read-only mode; `saveExecution()` posts `copy_issues=1` and shows a success toast.
+- New keys `exe.copyLatestIssues` and `exe.copyIssuesDone` in all 10 locale bundles.
+
+**Verification (suite `Task — Issue #1161`, PASS):** fixture `php tmp/fixtures_1161.php` (project *CopyIssues1161* / plan / open build / `CI1161-1`, an OLDER run with `CI-OLD-1` and a LATEST run with `CI-LATEST-1`, `CI-LATEST-2`). Before the change the form had no copy-issues control and the BFF ignored `copy_issues`. After: with the option enabled+default the checkbox renders pre-checked; a browser save created a new execution carrying `CI-LATEST-1`/`CI-LATEST-2` and **not** the older `CI-OLD-1`, and the toast appeared. curl matrix: `copy_issues=1` → `{"requested":1,"status_ok":1,"copied":2}`; with the config disabled a forged `copy_issues=1` → `{"requested":0,...}` and no bugs were copied. `php -l` PASS, i18n gate 9/9 PASS, Event Viewer clean.
+
+![Execute Tests copy issues from latest execution](issue-1161-execTest-copy-issues.png)
+
+**Commits:** `16c503511` (BFF + UI + i18n), branch `task/issue-1161`.
