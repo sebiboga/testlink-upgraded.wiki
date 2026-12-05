@@ -120,10 +120,37 @@ it was reworded to describe the generic fallback (behaviour unchanged).
 - `php -l` clean on both touched files; suite gate `TLU_REQUIRE_SUITE="Issue #2151"`
   → 34 PASS / 0 FAIL.
 
+## Code-review hardening
+
+A review pass caught two follow-on issues, both fixed in `5caa99a21`:
+
+1. `api/execute/index.php:548-555` (`execTestEnrichLinkedBugs()`) only accepted a
+   **string** from `buildViewBugLink()`. With the double now returning the legacy
+   object, the `tcLinkedBugs` card would have lost its clickable URL (the #2150
+   behaviour), because `execTestIssueViewUrl()` returns `''` for non-GitHub
+   adapters. The branch now also accepts an object and extracts the `href` from
+   `->link`; verified
+   `tcLinkedBugs` returns `url=https://issuetracker.example.org/view.php?id=156001001`.
+2. The double's `$opt['raw']` copy omitted `id`. `reports?action=by_status`
+   requests `['id','summary']` and reads `$bug['id']`, which would still warn.
+   Added `'id' => strval($issueID)` (plus the existing summary/status getters);
+   verified with a direct `get_bugs_for_exec(...,['id','summary'])` probe.
+
+`api/reports/index.php:182`'s comment was also tightened: the fragment fallback
+extracts an `href=` from the legacy HTML, it does not turn a bare URL string into
+one.
+
+An unrelated pre-existing defect surfaced while exercising `by_status` (HTTP 500
+`count(): Argument #1 must be Countable|array, null given` at
+`api/reports/index.php:2332` when a project has no custom fields) — filed as a
+separate bug, not fixed here.
+
 ## Files changed
 
 - `lib/issuetrackerintegration/mantisrestInterface.class.php` — `buildViewBugURL()`
-  override + `buildViewBugLink()` returns the legacy object.
+  override + `buildViewBugLink()` returns the legacy object (incl. raw `id`).
+- `api/execute/index.php` — `execTestEnrichLinkedBugs()` accepts the legacy object
+  as well as a bare URL string.
 - `api/reports/index.php` — stale comment only.
 - `tmp/TLU_Test_Cases.md` — suite `Regression — Issue #2151`.
 - `CHANGELOG` — 2.0.1 KEY BUGFIX entry.
