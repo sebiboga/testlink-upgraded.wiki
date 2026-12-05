@@ -163,3 +163,11 @@ it (all remain Beta). Normal switching, double Refresh, Delete/Upload reloads
 and the run-detail modal still work; no new Event Viewer Error/Warning rows.
 Test suite: `TLU_Test_Cases.md`, suite `Regression — Issue #2147`.
 Fix commit `ad6295ab7` on `fix/issue-2147`.
+
+Code-review follow-up: `loadRuns()` no longer starts a new generation on its
+own, so a late Delete/Upload reload cannot cancel an in-flight Refresh (which
+previously could leave the loading spinner stuck); standalone reloads now reuse
+the current `loadSeq`. `upload()` and `deleteRun()` capture the project id and
+drop only cross-project responses (same-project late responses still repaint
+with fresh data), and `openDetail()` also carries a generation guard. Covered by
+suite cases 2147.9–2147.10.
