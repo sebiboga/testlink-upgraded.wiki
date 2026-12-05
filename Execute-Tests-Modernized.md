@@ -91,6 +91,24 @@ Execution-level attachment upload/list + "Copy attachments from latest
 execution" are implemented (see
 [Bugfix-Issue-792-Execute-Tests-Attachments](Bugfix-Issue-792-Execute-Tests-Attachments.md)).
 
+
+### Edit test case on execution (Refs #1162)
+
+Parity with legacy `execSetResults.php:1425-1426` + `execTCaseHeader.inc.tpl`
+(`openTCaseWindow(...,'editOnExec&tplan_id=...')`).
+
+- `api/execute/index.php` computes `grants.edit_testcase` with
+  `hasRight('mgt_modify_tc', tproject_id, tplan_id)` and returns it in both
+  `?action=init` and `?action=tcDetails`.
+- `gui/templates/execute/execTest.html` renders a pencil icon next to the
+  case title only when `grants.edit_testcase` is true; clicking opens
+  `tcView.html?tcase_id=&tcversion_id=&tproject_id=&editOnExec=1&tplan_id=...`
+  in the named `TestCaseSpec` popup (same target as the legacy window).
+- On save the modern `tcEdit.html` posts a `tcedit-saved` message; the exec
+  page listens and reloads the currently open case (`openCase`) so
+  summary/steps/metadata are not stale, then shows a toast.
+- i18n: `exe.showTcaseSpec`, `exe.tcUpdated` in all 10 locale bundles.
+
 ### Bug linking / creation
 
 Issue-tracker integration inside the execution form (legacy `bugAdd.php`
