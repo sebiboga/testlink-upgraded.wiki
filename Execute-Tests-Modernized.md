@@ -377,11 +377,24 @@ is nothing to display. Notes re-render whenever the selected build or platform
 changes. i18n keys `exe.tplanNotes`/`exe.buildNotes`/`exe.platformNotes` added
 to all 10 bundles.
 
-![Execute Tests collapsible notes](img/ExecTest-tplan-notes.png)
+**Per-user view memory (parity with legacy `manageCookies()`):** each section
+remembers its expanded/collapsed state across reloads under the legacy status
+keys `tpn_view_status`, `bn_view_status` and `platform_notes_view_status`
+(`localStorage` plus a legacy-style `TL_execSetResults_<key>` cookie). Default
+is collapsed, matching the `LAST_USER_CHOICE` fallback `0` in
+`config.inc.php:1190-1192`. When `localStorage` is empty the reader falls back
+to the legacy cookie, so the classic screen and the modern screen share the
+same last choice. Headers expose `aria-expanded` and are keyboard-focusable
+(`role="button"`).
 
-**Verification (suite 1163, 7/7 PASS):** all three panels render; plan notes
-toggle collapse/expand; empty build/platform boxes hide; empty-all hides the
-panel; notes follow build selection; console clean; Event Viewer clean.
+![Execute Tests collapsible notes](img/ExecTest-tplan-notes.png)
+![Execute Tests notes per-user view memory](img/ExecTest-notes-view-memory.png)
+
+**Verification (suite 1163, 7/7 PASS legacy baseline + 1163.1–1163.6 PASS view
+memory):** all three panels render; plan notes toggle collapse/expand; empty
+build/platform boxes hide; empty-all hides the panel; notes follow build
+selection; independent per-section state survives reload; legacy-cookie
+fallback restores state; console clean; Event Viewer clean.
 
 ## Linked Requirements section restored (Gap #1151, Refs #1151)
 
