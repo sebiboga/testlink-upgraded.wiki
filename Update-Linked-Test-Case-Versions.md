@@ -173,3 +173,31 @@ Filtered result and the no-match state:
 Verified suite "Task — Issue #1168" in `tmp/TLU_Test_Cases.md` (8/8 PASS):
 unfiltered 4 rows, single-keyword OR 3 rows, two-keyword AND 1 row, reset,
 no-match state, explicit `testcases` set, and the unfiltered/update regression.
+
+## Navigator deep links (Issue #1169)
+The legacy tree opened this screen at three levels (`gui/javascript/testlink_library.js`
+`ST()`/`STS()`, `lib/plan/planUpdateTC.php:63-95`). The modern screen now honors
+the same contract:
+
+* `level=testcase&id=<tc>&version_id=<tcv>` → single-TC spec view (BFF
+  `testcases` restriction), its suite pre-selected, the row highlighted and
+  scrolled, with a focused-case / version notice.
+* `level=testsuite&id=<suite>` → that suite pre-selected and its rows shown.
+* `level=testplan&id=<plan>` → whole-plan bulk view (the default platform).
+* `testproject_id` / `testplan_id` aliases are accepted, so the navigator action
+  card opens the intended plan.
+
+An unlinked or unknown `level=testcase` id shows the localized
+`uptc.deepLinkNotLinked` state. The Plan Navigator
+(`gui/templates/plans/planNav.html`) now appends `level=testsuite&id=<selected
+suite>` to the **Update Linked TC Versions** action card, so a suite selected in
+the tree is carried into the tool. No BFF change was required —
+`updTcRequestedTcSet()` already accepted a `testcases` restriction. Five
+`uptc.deepLink*` keys were added to all 10 locale bundles.
+
+Single-TC deep link and suite deep link:
+
+![test case deep link](images/issue-1169-planupdatetc-testcase-deeplink.png)
+![suite deep link](images/issue-1169-planupdatetc-suite-deeplink.png)
+
+Verified suite "Task — Issue #1169" in `tmp/TLU_Test_Cases.md` (8/8 PASS).
