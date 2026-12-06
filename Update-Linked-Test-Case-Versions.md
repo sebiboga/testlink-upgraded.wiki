@@ -36,7 +36,11 @@ every mutation requires `testplan_planning` (same as legacy `rightsAnd` check).
   * *tick* checkbox + *Target Version* dropdown (`--` default; every active
     sibling version offered, newest tagged).
   * Test Case (external id + name) with links to **Test Specification**
-    (`tcView.html`) and **Execution History** (`execHistory.html`).
+    (`tcView.html`), **Execution History** (`execHistory.html`) and, when the
+    linked version is not the newest active one, **Compare linked vs newest
+    version** (`tcCompare.html?tproject_id=&testcase_id=&version_left=<linked>&version_right=<newest>`,
+    opens in a new tab with the diff preselected — legacy `planUpdateTC.tpl`
+    magnifier parity, issue #1167).
   * Linked Version, Newest Active Version, Status badge (*Latest / Updatable /
     linked version inactive*), Executed counter.
 * Footer: selected count + hint line.
@@ -65,6 +69,9 @@ the supplied `tproject_id` does not match the plan's parent), preventing
 cross-project manipulation.
 
 ![Confirm modal](images/planUpdateTC_confirm_modal.png)
+
+**#1167 compare affordance (updatable row shows compare icon; opens tcCompare preselected):**
+![Compare link](images/issue-1167-planUpdateTC-compare-link.png)
 
 ## 4. Rights Model
 | Right | Effect |
