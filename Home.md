@@ -194,3 +194,5 @@
 **Gata să înveți? Porneste cu [Ce este TestLink](Ce-este-TestLink)!**
 
 
+
+- [Plan Milestones View shim (#1970)](Modernized-planMilestonesView-shim) — legacy planMilestonesView.php redirected to modern planMilestones.html
