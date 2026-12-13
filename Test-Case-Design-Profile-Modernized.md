@@ -21,7 +21,7 @@ the addressed project and rolls the result up by suite.
 | Priority | `tcversions.importance` | high (3) / medium (2) / low (1) / unknown |
 | Execution type | `tcversions.execution_type` | manual (1) / automated (2) / unknown |
 | Estimate | `tcversions.estimated_exec_duration` | minutes; `NULL` or `<= 0` = no estimate |
-| Steps | `nodes_hierarchy` children of the version node (`node_type_id = 5`) | active step count |
+| Steps | `nodes_hierarchy` node type 9 joined to active `tcsteps` rows | active step count |
 | State | `tcversions.active` / `is_open` / `status` | active / inactive |
 | Suite | recursive `nodes_hierarchy` tree | suite path, node types 2 = suite / 3 = case |
 
