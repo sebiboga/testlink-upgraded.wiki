@@ -197,3 +197,5 @@
 
 
 - [Plan Milestones View shim (#1970)](Modernized-planMilestonesView-shim) — legacy planMilestonesView.php redirected to modern planMilestones.html
+
+- [Copy Execute Task Assignment (Modernized)](Copy-Execute-Task-Assignment-Modernized)
