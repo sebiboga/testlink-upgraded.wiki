@@ -25,7 +25,7 @@
 - Suite: `Issue #2189` (17 cases) appended to `tmp/TLU_Test_Cases.md`.
 
 ## Screenshots
-- `docs/screenshots/issue-2189-tcsearchform-en.png`
-- `docs/screenshots/issue-2189-tcsearchform-ro.png`
-- `docs/screenshots/issue-2189-tcsearchform-norights.png`
-- `docs/screenshots/issue-2189-tcsearchform-404.png`
+![EN](issue-2189-tcsearchform-en.png)
+![RO](issue-2189-tcsearchform-ro.png)
+![No rights](issue-2189-tcsearchform-norights.png)
+![Unknown project](issue-2189-tcsearchform-404.png)
