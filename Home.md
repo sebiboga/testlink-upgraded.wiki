@@ -1,6 +1,9 @@
 # Bun venit la TestLink Upgraded v2.0.1 📋
 
+- [Test Plan Requirement Link Freshness (Modernized)](Test-Plan-Requirement-Link-Freshness-Modernized) — read-only plan report comparing requirement/design link freshness and latest execution evidence; build/platform/verdict/search filters, evidence modal and guarded CSV (Refs #2188)
+
 **TestLink** este o platformă de management pentru testarea software-ului care ajută echipele de QA să organizeze, să execute și să urmărească testele sistematic.
+
 
 ## Ce poți face cu TestLink?
 
