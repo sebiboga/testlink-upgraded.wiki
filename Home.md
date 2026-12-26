@@ -32,6 +32,7 @@
 ### 📝 Test Content Creation:
 11. **[Gestionarea Cazurilor de Test](Gestionarea-Cazurilor-de-Test)** - Scriere, organizare, versioning
  12. **[Keywords și Tags](Keywords-si-Tags)** - Organization cu etichete flexibile
+ - **[Test Case Keyword Tagging Drift](Test-Case-Keyword-Tagging-Drift)** - Detectează tag-uri pierdute/adăugate între versiunile de design ale cazurilor de test (Refs #2202)
  12b. **[Compararea Versiunilor Test Cases](Test-Case-Compare-Modernized)** - Diff versiuni (HTML/text) — ecran modernizat
 
 ### 📅 Planning & Coordination:
