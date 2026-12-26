@@ -1,54 +1,39 @@
-# Test Case Keyword Tagging Drift (`tcKeywordDrift`) — Refs #2202
+# Test Case Keyword Tagging Drift (tcKeywordDrift)
 
-Net-new read-only project report answering a question 1.9.20 never exposed: did keyword tags survive redesign? For every test case the BFF reconstructs the keyword tag set of **every** design version (from `testcase_keywords`, joined to project keywords) and compares the latest design against the union of all older versions.
+**Issue:** #2202  
+**Screen:** `gui/templates/testcases/tcKeywordDrift.html`  
+**BFF:** `api/tckeyworddrift/index.php`  
+**Wiring:** `api/aside/index.php` (Test Design), `lib/functions/common.php` (`$actions->tcKeywordDrift`)
 
-## What it shows
+## Purpose
+Read-only project report that compares keyword tags on the latest design version of each test case against the union of tags present on all older design versions. It surfaces tag loss/growth after redesign.
 
-- **6 drift bands** (per case): `lost_all` (every older tag missing on latest), `lost_some` (some older tags missing), `added` (≥2 versions, latest introduced tags not seen before), `stable` (tags unchanged across versions), `single` (only one version exists, so no drift can be measured), `untagged` (no keyword on any version).
-- **5 project verdicts** (precedence): `no_data` → `lost` (any case lost tags) → `growing` (only additions) → `watch` (mixed / needs review) → `stable`.
-- **20 KPI cards** + verdict banner.
-- Filters: test suite (scopes the whole report), drift band, keyword, free-text search. Suite filter narrows scope; band/keyword/search narrow the table rows.
-- 15-column DataTable (case, suite, versions, latest tags, older-union tags, lost/new/stable counts, band, latest version, ...).
-- Per-case detail modal: per-version tag history (which tags on which version, added/lost markers).
-- Guarded UTF-8 CSV export (BOM + `;` separator + formula-injection guard).
+## Bands
+- `lost_all` — latest version has no tags but older versions did.
+- `lost_some` — some older tags are missing on latest.
+- `added` — latest has tags not present on older versions (only for cases with >=2 versions).
+- `stable` — no lost/added differences.
+- `single` — only one design version exists (no drift history).
+- `untagged` — no tags on any version.
 
-## Security / contract
+## Verdict
+Project verdict: `lost` (any lost_all/lost_some), else `drift` (added), else `clean` (stable/single only), else `no_data`.
 
-- BFF: `api/tckeyworddrift/index.php` — `GET|HEAD ?action=init|report|detail|csv&tproject_id=P[&suite_id=S][&band=B][&keyword_id=K][&q=TEXT][&tcase_id=C]`.
-- Session + `bffSameOriginGuard()` + `bffEnforceSession()`.
-- `mgt_view_tc` checked on the **addressed** project **before** resolution (no-oracle #1697). Denials AUDIT-logged.
-- Localized 400/401/403/404/405 state cards.
+## BFF contract
+`GET|HEAD` only. Session + same-origin guard + `bffEnforceSession()`. Right `mgt_view_tc` checked on the addressed `tproject_id` before project resolution (no-oracle), denials AUDIT.
 
-## Wiring / i18n
+- `?action=init&tproject_id=P` — context + filter options (suites, bands, keywords).
+- `?action=report&tproject_id=P[&suite_id=S][&band=B][&keyword_id=K][&q=TEXT]` — summary + rows.
+- `?action=detail&tproject_id=P&tcase_id=C[&suite_id=S]` — per-version keyword history for one case.
+- `?action=csv&tproject_id=P[...]` — UTF-8 BOM CSV (`;` separated, formula-guarded).
 
-- Screen: `gui/templates/testcases/tcKeywordDrift.html` (Dashio, teal header, TLi18n locale switcher).
-- ASIDE: Test Design entry + `$actions->tcKeywordDrift` in `lib/functions/common.php`.
-- i18n: `tkd.*` (111 keys) + `footers.tcKeywordDrift` in all 10 bundles (gate 9/9, 17480 keys) + `$TLS_href_tc_keyword_drift` in 19 server locales.
+Errors: 400 invalid_request, 401 not_authenticated, 403 forbidden, 404 tproject_not_found/not_found, 405 method_not_allowed.
 
-## Files
+## UI
+Dashio teal header, suite/band/keyword/search filters, KPI cards, verdict banner, DataTable rows (external id, name, suite, latest version, versions, latest/lost/added tags, band, history action), per-case detail modal showing each version's tag set, CSV export. State cards for loading/empty/error.
 
-| File | Purpose |
-|---|---|
-| `api/tckeyworddrift/index.php` | Read-only BFF (init/report/detail/csv) |
-| `gui/templates/testcases/tcKeywordDrift.html` | Dashio screen + JS |
-| `gui/templates/i18n/*.json` | `tkd.*` + footer keys (10 bundles) |
-| `api/aside/index.php` | ASIDE Test Design menu entry |
-| `lib/functions/common.php` | `$actions->tcKeywordDrift` |
-| `locale/*/strings.txt` | `$TLS_href_tc_keyword_drift` (19 locales) |
-| `docs/Test-Case-Keyword-Tagging-Drift-Modernized.md` | Docs mirror |
-| `tmp/fixtures_2202.php` | Deterministic fixture (local, untracked) |
+## i18n
+`tkd.*` and `footers.tcKeywordDrift` keys in all 10 locale bundles; `$TLS_href_tc_keyword_drift` in 19 server locale strings. Validated with `bash ai/verify_i18n_coverage.sh`.
 
-## Verification
-
-- Browser-verified EN/RO: normal render, band/keyword/suite filters, detail modal, CSV export, no-right (403), unknown project (404). Console clean.
-- Event Viewer: AUDIT only, 0 new Error/Warning.
-- Suite `Issue #2202` 19/19 PASS in `tmp/TLU_Test_Cases.md`.
-- `bash ai/verify_i18n_coverage.sh` 9/9 PASS.
-
-## Screenshots
-
-![Normal](screenshots/2202-keyword-drift-normal.png)
-![Filtered](screenshots/2202-keyword-drift-filtered.png)
-![Detail modal](screenshots/2202-keyword-drift-detail.png)
-![Romanian](screenshots/2202-keyword-drift-ro.png)
-![No rights](screenshots/2202-keyword-drift-norights.png)
+## Test evidence
+Suite `Issue #2202` in `tmp/TLU_Test_Cases.md` (API contract, band logic, filters, auth/validation, i18n/wiring checks). Screenshots: `docs/screenshots/issue-2202-tckeyworddrift-normal.png`, `docs/screenshots/issue-2202-tckeyworddrift-detail.png`.
